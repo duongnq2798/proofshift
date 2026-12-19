@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_11bcc112de3e3199",
+  "outcome": {
+    "status": "failed"
+  },
+  "exit_code": 1,
+  "exit_classification": "permission_fail",
+  "error": "non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request",
+  "incomplete": {
+    "reason": "fail_on_ask",
+    "had_tool_successes": true
+  },
+  "usage": {
+    "session": {
+      "estimated_usd_micros": 91352
+    }
+  }
+}

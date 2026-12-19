@@ -1,0 +1,320 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  createShellSubagentProfile,
+  FileSubagentSessionStore,
+  LocalSandbox,
+  SubagentSupervisor,
+  type Sandbox,
+  type SubagentSessionRecord,
+} from "@future-agi/omega-core";
+import { z } from "zod";
+import type { SonarIssue, SonarRule } from "./sonar.js";
+
+export const TIRION_STDIN_PROMPT = "Do the task given on stdin.";
+export const MAX_SESSION_ID_LENGTH = 128;
+export const TIMEOUT_MARGIN_S = 60;
+export const MAX_RULE_DESCRIPTION_CHARS = 1200;
+export const DEFAULT_PROVIDER_PROFILE = "anthropic";
+export const DEFAULT_BASE_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_TIMEOUT_S = 900;
+export const DEFAULT_MAX_MODEL_REQUESTS = 40;
+export const DEFAULT_STATE_DIR = ".proofshift";
+
+const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const ENV_PREFIXES = ["TIRION_BUILD_", "TIRION_VORTEX_"];
+const ENV_NAMES = ["HOME", "PATH", "TIRION_HOME"];
+
+export type TirionExitClass =
+  | "ok"
+  | "attempt_failed"
+  | "retryable"
+  | "unknown_session"
+  | "interrupted"
+  | "permission_fail";
+
+export interface TirionArgsOptions {
+  worktree: string;
+  sessionId: string;
+  resultFile: string;
+  providerProfile?: string;
+  baseModel?: string;
+  timeoutS?: number;
+  maxModelRequests?: number;
+}
+
+export interface FixTarget {
+  /** Package directory (relative to the repo root) whose tests may run. */
+  pkg: string;
+  /** Test files in the same package that may be edited. Defaults to a package-wide description. */
+  testFiles?: readonly string[];
+}
+
+const StructuredSchema = z.object({
+  changed_files: z.array(z.string()),
+  summary: z.string(),
+  behavior_risk: z.string(),
+});
+export type TirionStructured = z.infer<typeof StructuredSchema>;
+
+const ResultFileSchema = z.object({
+  final_text: z.string().optional(),
+  outcome: z.object({ status: z.string().optional() }).optional(),
+  session_id: z.string().optional(),
+  exit_classification: z.string().optional(),
+  usage: z
+    .object({ session: z.object({ estimated_usd_micros: z.number().optional() }).optional() })
+    .optional(),
+});
+export type TirionResultFile = z.infer<typeof ResultFileSchema>;
+
+export interface TirionRunResult {
+  class: TirionExitClass;
+  exitCode: number;
+  /** The id we chose (`ps-<issueKey>`). */
+  sessionId: string;
+  /** The `sess_...` id Tirion reports in its result file, for logs only. */
+  tirionSessionId: string | undefined;
+  usdMicros: number;
+  finalText: string;
+  structured: TirionStructured | undefined;
+}
+
+type SupervisorApi = Pick<
+  SubagentSupervisor,
+  "start" | "wait" | "cancel" | "sweepStaleSessions" | "dispose"
+>;
+
+export interface TirionDeps {
+  supervisor: SupervisorApi;
+  sandbox: Sandbox;
+  readFile: (file: string) => Promise<string>;
+}
+
+export interface RunTirionOptions extends TirionArgsOptions {
+  /** The full task text, sent on stdin. */
+  task: string;
+  /** Root of the ProofShift project: sandbox root, and where `.proofshift/` lives. */
+  projectRoot?: string;
+  /** Environment to pick allowed variables from. Defaults to `process.env`. */
+  parentEnv?: NodeJS.ProcessEnv;
+  command?: string;
+}
+
+export function validateSessionId(id: string): string {
+  if (id.length === 0 || id.length > MAX_SESSION_ID_LENGTH) {
+    throw new Error(`Invalid Tirion session id: length must be 1..${MAX_SESSION_ID_LENGTH}`);
+  }
+  if (id.startsWith("sess_")) {
+    throw new Error("Invalid Tirion session id: must not start with 'sess_'");
+  }
+  if (!SESSION_ID_PATTERN.test(id)) {
+    throw new Error("Invalid Tirion session id: use ASCII letters, digits, '.', '_' or '-'");
+  }
+  return id;
+}
+
+export function buildTirionArgs(opts: TirionArgsOptions): string[] {
+  return [
+    "--prompt",
+    TIRION_STDIN_PROMPT,
+    "--cd",
+    opts.worktree,
+    "--session-id",
+    validateSessionId(opts.sessionId),
+    "--resume-existing",
+    "--build-provider-profile",
+    opts.providerProfile ?? DEFAULT_PROVIDER_PROFILE,
+    "--build-base-model",
+    opts.baseModel ?? DEFAULT_BASE_MODEL,
+    "--format",
+    "result-json",
+    "--result-file",
+    opts.resultFile,
+    "--prompt-permission-mode",
+    "fail-on-ask",
+    "--timeout",
+    String(opts.timeoutS ?? DEFAULT_TIMEOUT_S),
+    "--max-model-requests",
+    String(opts.maxModelRequests ?? DEFAULT_MAX_MODEL_REQUESTS),
+  ];
+}
+
+const ENTITIES: Record<string, string> = {
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&nbsp;": " ",
+  "&amp;": "&",
+};
+
+export function trimRuleDescription(html: string, maxChars = MAX_RULE_DESCRIPTION_CHARS): string {
+  const text = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(?:lt|gt|quot|#39|nbsp|amp);/g, (entity) => ENTITIES[entity] ?? entity)
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > maxChars ? `${text.slice(0, maxChars).trimEnd()}…` : text;
+}
+
+function allowedFilesSection(issue: SonarIssue, target: FixTarget): string[] {
+  const tests =
+    target.testFiles && target.testFiles.length > 0
+      ? target.testFiles.map((file) => `- ${file}`)
+      : [`- test files inside the package directory \`${target.pkg}\``];
+  return [`- ${issue.filePath} (the file with the issue)`, ...tests];
+}
+
+export function buildFixPrompt(issue: SonarIssue, rule: SonarRule, target: FixTarget): string {
+  const location = issue.line === undefined ? issue.filePath : `${issue.filePath}:${issue.line}`;
+  return [
+    "Fix exactly one SonarQube issue in this repository.",
+    "",
+    `Rule: ${rule.key} — ${rule.name}`,
+    `Rule description: ${trimRuleDescription(rule.htmlDesc)}`,
+    `Location: ${location}`,
+    `Message: ${issue.message}`,
+    "",
+    "You may change only these files:",
+    ...allowedFilesSection(issue, target),
+    "",
+    "The only command you may run to check your work is exactly:",
+    `npm --prefix ${target.pkg} test`,
+    "",
+    "Rules:",
+    "- Change nothing else. Do not change behavior.",
+    "- Do not commit.",
+    "",
+    "End your answer with a JSON block in a ```json fence:",
+    '{"changed_files": ["..."], "summary": "...", "behavior_risk": "..."}',
+  ].join("\n");
+}
+
+export function parseStructured(finalText: string): TirionStructured | undefined {
+  const blocks = [...finalText.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)];
+  for (const block of blocks.reverse()) {
+    try {
+      const parsed = StructuredSchema.safeParse(JSON.parse(block[1] ?? ""));
+      if (parsed.success) return parsed.data;
+    } catch {
+      // not JSON; try the previous block
+    }
+  }
+  return undefined;
+}
+
+function classifyByResult(result: TirionResultFile | undefined): TirionExitClass {
+  switch (result?.exit_classification) {
+    case "permission_fail":
+      return "permission_fail";
+    case "connection_lost":
+      return "retryable";
+    case "cancelled":
+      return "interrupted";
+    default:
+      return "attempt_failed";
+  }
+}
+
+export function classifyTirionExit(code: number, result?: TirionResultFile): TirionExitClass {
+  switch (code) {
+    case 0:
+      return "ok";
+    case 1:
+      return classifyByResult(result);
+    case 3:
+      return "unknown_session";
+    case 75:
+      return "retryable";
+    case 130:
+    case 143:
+      return "interrupted";
+    default:
+      return "attempt_failed";
+  }
+}
+
+export function buildTirionEnv(parent: NodeJS.ProcessEnv): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [name, value] of Object.entries(parent)) {
+    if (value === undefined) continue;
+    if (ENV_NAMES.includes(name) || ENV_PREFIXES.some((prefix) => name.startsWith(prefix))) {
+      env[name] = value;
+    }
+  }
+  return env;
+}
+
+export function createTirionDeps(projectRoot: string): TirionDeps {
+  const store = new FileSubagentSessionStore(
+    path.join(projectRoot, DEFAULT_STATE_DIR, "subagents.json"),
+  );
+  return {
+    supervisor: new SubagentSupervisor({ store }),
+    sandbox: new LocalSandbox({ mode: "local", root: projectRoot, inheritEnv: false }),
+    readFile: (file) => readFile(file, "utf8"),
+  };
+}
+
+export async function sweepOnStartup(
+  supervisor: Pick<SubagentSupervisor, "sweepStaleSessions">,
+): Promise<readonly SubagentSessionRecord[]> {
+  return supervisor.sweepStaleSessions();
+}
+
+async function readResultFile(
+  deps: TirionDeps,
+  file: string,
+): Promise<TirionResultFile | undefined> {
+  try {
+    const parsed = ResultFileSchema.safeParse(JSON.parse(await deps.readFile(file)));
+    return parsed.success ? parsed.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function classifyRun(session: SubagentSessionRecord, result: TirionResultFile | undefined) {
+  const status = session.result?.status ?? session.status;
+  if (status === "timed_out" || status === "cancelled") return "interrupted";
+  if (session.result === undefined) return "attempt_failed";
+  return classifyTirionExit(session.result.exitCode, result);
+}
+
+export async function runTirion(
+  opts: RunTirionOptions,
+  deps?: TirionDeps,
+): Promise<TirionRunResult> {
+  const projectRoot = path.resolve(opts.projectRoot ?? process.cwd());
+  const d = deps ?? createTirionDeps(projectRoot);
+  const resultFile = path.resolve(projectRoot, opts.resultFile);
+  const worktree = path.resolve(projectRoot, opts.worktree);
+  const timeoutS = opts.timeoutS ?? DEFAULT_TIMEOUT_S;
+  const profile = createShellSubagentProfile({
+    id: opts.sessionId,
+    name: `tirion ${opts.sessionId}`,
+    command: opts.command ?? "tirion",
+    args: buildTirionArgs({ ...opts, worktree, timeoutS, resultFile }),
+    env: buildTirionEnv(opts.parentEnv ?? process.env),
+    timeoutMs: (timeoutS + TIMEOUT_MARGIN_S) * 1000,
+  });
+  const started = await d.supervisor.start({
+    task: opts.task,
+    profile,
+    sandbox: d.sandbox,
+    cwd: worktree,
+  });
+  const session = await d.supervisor.wait(started.id);
+  const result = await readResultFile(d, resultFile);
+  const finalText = result?.final_text ?? "";
+  return {
+    class: classifyRun(session, result),
+    exitCode: session.result?.exitCode ?? -1,
+    sessionId: opts.sessionId,
+    tirionSessionId: result?.session_id,
+    usdMicros: result?.usage?.session?.estimated_usd_micros ?? 0,
+    finalText,
+    structured: parseStructured(finalText),
+  };
+}
