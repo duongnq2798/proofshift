@@ -1,0 +1,32 @@
+{
+  "name": "proofshift",
+  "version": "0.1.0",
+  "description": "Behavior-proven overnight refactoring crew built on Omega and Tirion.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "crew": "node scripts/not-implemented.mjs",
+    "plug-test": "node scripts/not-implemented.mjs",
+    "report": "node scripts/not-implemented.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.5.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
