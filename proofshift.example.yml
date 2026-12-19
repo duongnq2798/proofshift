@@ -1,0 +1,36 @@
+budget_usd: 8 # whole-night ceiling
+max_retries_per_issue: 2 # Tirion rounds per issue, then Refused
+pacing:
+  sonar_poll_seconds: 30
+  sonar_timeout_minutes: 20
+targets:
+  - name: timber
+    repo: duongnq2798/timber-nightshift-target
+    sonar_project: duongnq2798_timber-nightshift-target
+    base_branch: main
+    verify_cpu:
+      - npm run lint
+      - npm run typecheck
+      - npm test -- --workspace {{workspace}}
+      - cd model-builder && npm run lint && npm test
+      - cd orchestrator && npm run lint && npm test
+      # baseline already has 8 defects, so gate on no regression
+      - { cmd: "make monument/silhouette-gate MONUMENT=chua-mot-cot", mode: no-regression }
+      - { cmd: "make monument/silhouette-gate MONUMENT=khue-van-cac", mode: pass }
+    verify_e2e_optional:
+      - npm run test:e2e
+    refuse_paths:
+      - model-builder/src/roof-surface.ts
+      - ".github/workflows/**" # CI/supply-chain policy needs a human
+      - "scripts/gpu/**/*.py" # outside the TS stack
+      - "**/*.secret*"
+    issue_filter:
+      types: [CODE_SMELL, BUG, VULNERABILITY]
+      max_severity: CRITICAL
+      priority_rules: ["typescript:S2871", "typescript:S8786"]
+  - name: express-svc
+    repo: OWNER/express-target
+    sonar_project: OWNER_express-target
+    base_branch: main
+    verify_cpu: ["npm run lint", "npm test"]
+    refuse_paths: ["src/auth/**"]
