@@ -8,6 +8,18 @@ const MAX_RETRIES = 4;
 const BASE_BACKOFF_MS = 500;
 const MAX_RULE_DESC = 4000;
 
+/** The measures the morning report compares at the start and the end of the night. */
+export const REPORT_METRICS = [
+  "ncloc",
+  "bugs",
+  "vulnerabilities",
+  "code_smells",
+  "cognitive_complexity",
+  "sqale_rating",
+  "reliability_rating",
+  "security_rating",
+] as const;
+
 export type IssueType = (typeof ISSUE_TYPES)[number];
 export type GateStatus = "OK" | "ERROR" | "NONE";
 
@@ -183,11 +195,16 @@ export class SonarClient {
     return all.filter((issue) => matchesQuery(issue, query, statuses));
   }
 
-  async getMeasures(project: string, metrics: readonly string[]): Promise<Record<string, string>> {
-    const raw = await this.getJson("/api/measures/component", {
-      component: project,
-      metricKeys: metrics.join(","),
-    });
+  /** `component` is a project key, or `<project>:<file path>` for one file. `scope` reads a pull request or another branch. */
+  async getMeasures(
+    component: string,
+    metrics: readonly string[],
+    scope: { pullRequest?: number; branch?: string } = {},
+  ): Promise<Record<string, string>> {
+    const params: Record<string, string> = { component, metricKeys: metrics.join(",") };
+    if (scope.pullRequest !== undefined) params.pullRequest = String(scope.pullRequest);
+    if (scope.branch !== undefined) params.branch = scope.branch;
+    const raw = await this.getJson("/api/measures/component", params);
     const result: Record<string, string> = {};
     for (const m of MeasuresSchema.parse(raw).component.measures) {
       if (m.value !== undefined) result[m.metric] = m.value;

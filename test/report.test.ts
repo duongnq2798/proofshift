@@ -1,0 +1,319 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  buildReport,
+  discordSummary,
+  loadReportInput,
+  parseReportArgs,
+  postToDiscord,
+  reportCommand,
+} from "../src/report.js";
+import { findCrashes, sonarWaitMs, splitSessions, summarizeSpend } from "../src/report-ledger.js";
+import { collectMeasures } from "../src/report-measures.js";
+import type { ReportInput } from "../src/report-types.js";
+import { CheckpointStore, Ledger, type LedgerEvent } from "../src/store.js";
+import { FIXTURE_DATE, reportFixture } from "./fixtures/report-fixture.js";
+
+const HEADLINE = "Night shift 7h00m · 3 fixed & merged · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
+
+const EMPTY: ReportInput = { date: FIXTURE_DATE, events: [], records: [], targets: [] };
+
+function section(markdown: string, title: string): string {
+  const start = markdown.indexOf(`## ${title}`);
+  const next = markdown.indexOf("\n## ", start + 1);
+  return markdown.slice(start, next === -1 ? undefined : next);
+}
+
+describe("the morning report from the fixture ledger", () => {
+  const built = buildReport(reportFixture());
+
+  it("matches the Markdown snapshot", () => {
+    expect(built.markdown).toMatchSnapshot();
+  });
+
+  it("opens with a one-line headline built from the ledger", () => {
+    expect(built.document.headline).toBe(HEADLINE);
+    expect(built.markdown).toContain(`**${HEADLINE}**`);
+  });
+
+  it("has the seven parts in the order of the spec", () => {
+    const titles = [...built.markdown.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+    expect(titles).toEqual([
+      "Needs you",
+      "What shipped",
+      "Before → after",
+      "What broke, and what we did about it",
+      "What we refused to touch",
+      "Receipt",
+    ]);
+  });
+
+  it("lists at most three items under Needs you, each with a link", () => {
+    const needs = section(built.markdown, "Needs you");
+    const items = needs.split("\n").filter((line) => line.startsWith("- "));
+    expect(items).toHaveLength(3);
+    for (const item of items) expect(item).toMatch(/\]\(https:\/\/(github\.com|sonarcloud\.io)\//);
+    expect(needs).toContain("(now SONAR_PENDING)");
+    expect(needs).toContain("1 more item below");
+  });
+
+  it("shows the merged PRs with complexity, gates, attempts and cost", () => {
+    const shipped = section(built.markdown, "What shipped");
+    expect(shipped).toContain("[#11](https://github.com/owner/timber/pull/11) | S2871 | src/sort.ts | 40 → 31 (-9) | passed | pass, no-regression 8 → 8 defects | 1 | $0.09");
+    expect(shipped).toContain("22 → 17 (-5) | passed (after 1 failed) | pass, no-regression 8 → 8 defects | 2 | $0.20");
+    expect(shipped).toContain("src/render.ts | unknown | passed | pass, no-regression 8 → 8 defects | 1 | $0.11");
+  });
+
+  it("compares the first start with the last end, and says unknown for a missing measure", () => {
+    const table = section(built.markdown, "Before → after");
+    expect(table).toContain("| code_smells | 118 | 109 | -9 |");
+    expect(table).toContain("| cognitive_complexity | 912 | 884 | -28 |");
+    expect(table).toContain("| sqale_rating | B | B | unchanged |");
+    expect(table).toContain("| security_rating | A | unknown | unknown |");
+  });
+
+  it("tells the crash, the failed gate, the permission request and the error", () => {
+    const broke = section(built.markdown, "What broke, and what we did about it");
+    expect(broke).toContain("- **03:12** Crash. This is the last ledger entry before the kill. In flight: S1192 in src/render.ts.");
+    expect(broke).toContain("- **03:14** We restarted after 2m30s down. We resumed cleanly");
+    expect(broke).toContain("Reconcile d4d4d4d4d4: resume:");
+    expect(broke).toContain("Reconcile skipped 6 issues that were already done.");
+    expect(broke).toContain("Sonar gate failed on PR #12 (new_violations). We fixed it and merged.");
+    expect(broke).toContain("Tirion asked for something it may not do unattended. We refused; nobody was woken up.");
+    expect(broke).toContain("Attempt failed before the PR (Tirion ended with permission_fail");
+    expect(broke).toContain("Error from crew on a7a7a7a7a7: workflow cancelled in SONAR_PENDING");
+  });
+
+  it("gives every refusal its one-line reason", () => {
+    const refused = section(built.markdown, "What we refused to touch");
+    expect(refused).toContain("c3c3c3c3c3 · S1854 in .github/workflows/ci.yml — the file matches refuse_paths in the config");
+    expect(refused).toContain("f6f6f6f6f6 · S6544 in src/api.ts — needs a human: changes the public API");
+    expect(refused).toContain("e5e5e5e5e5 · S4144 in src/auth.ts — retries exhausted (Tirion ended with permission_fail");
+    expect(refused).toContain("88b8b8b8b8 · S3358 in src/mesh.ts — behavior regression, retries exhausted (behavior gate failed:");
+  });
+
+  it("adds up the receipt from the ledger", () => {
+    const receipt = section(built.markdown, "Receipt");
+    expect(receipt).toContain("| Total runtime | 7h00m |");
+    expect(receipt).toContain("| Down after a crash | 2m30s |");
+    expect(receipt).toContain("| Tirion runs | 9 |");
+    expect(receipt).toContain("| Omega triage calls | 7 |");
+    expect(receipt).toContain("| Omega (triage) | $0.01 · 12900 tokens |");
+    expect(receipt).toContain("| Tirion | $0.69 · tokens unknown (Tirion reports USD only) |");
+    expect(receipt).toContain("| Total spend | $0.71 |");
+    expect(receipt).toContain("| Waiting on SonarQube | 1h16m |");
+    expect(receipt).toContain("| Working vs waiting (time we were up) | 82% working, 18% waiting |");
+  });
+});
+
+describe("the HTML page", () => {
+  const { html } = buildReport(reportFixture());
+
+  it("is one self-contained page: no script, no asset, a light/dark palette and an A4 print rule", () => {
+    expect(html).not.toMatch(/<script|<link|<img|@import|url\(/);
+    expect(html).toContain("prefers-color-scheme: dark");
+    expect(html).toContain("size: A4");
+    expect(html).toContain("system-ui");
+  });
+
+  it("holds http(s) URLs only as links to GitHub PRs and SonarQube", () => {
+    const urls = html.match(/https?:\/\/[^\s"'<>)]+/g) ?? [];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(url).toMatch(/^https:\/\/(github\.com\/owner\/timber\/pull\/\d+|sonarcloud\.io\/)/);
+  });
+
+  it("says what the Markdown says", () => {
+    expect(html).toContain(`<h1>${HEADLINE.replace("&", "&amp;")}</h1>`);
+    expect(html).toContain('<a href="https://github.com/owner/timber/pull/11">#11</a>');
+  });
+
+  it("escapes what the ledger holds", () => {
+    const input = reportFixture();
+    const events: LedgerEvent[] = [...input.events, { ts: "2026-12-23T05:00:40.000Z", agent: "crew", kind: "error", detail: "<b>&\"x\"" }];
+    expect(buildReport({ ...input, events }).html).toContain("&lt;b&gt;&amp;&quot;x&quot;");
+  });
+});
+
+describe("unknown values", () => {
+  it("prints unknown for everything when there is no ledger and no checkpoint", () => {
+    const { markdown } = buildReport(EMPTY);
+    expect(markdown).toContain("**Night shift unknown · unknown fixed & merged · unknown refused · unknown · unknown**");
+    expect(section(markdown, "What shipped")).toContain("unknown");
+    expect(section(markdown, "Before → after")).toContain("unknown");
+    expect(section(markdown, "Receipt")).toContain("| Total runtime | unknown |");
+    expect(section(markdown, "Receipt")).toContain("| Tirion runs | unknown |");
+  });
+
+  it("prints unknown for the numbers a merged PR has no record of", () => {
+    const input = reportFixture();
+    const events = input.events.filter((event) => event.key !== "a1a1a1a1a1" || event.kind === "transition");
+    const { markdown } = buildReport({ ...input, events });
+    expect(section(markdown, "What shipped")).toContain("| S2871 | src/sort.ts | unknown | unknown | unknown | 1 | unknown |");
+  });
+
+  it("uses the last ledger transition when a checkpoint is missing", () => {
+    const input = reportFixture();
+    const { markdown } = buildReport({ ...input, records: input.records.filter((record) => record.key !== "f6f6f6f6f6") });
+    expect(section(markdown, "What we refused to touch")).toContain("f6f6f6f6f6 · unknown in unknown — needs a human: changes the public API");
+  });
+
+  it("says so when nothing broke and nothing was refused", () => {
+    const events: LedgerEvent[] = [
+      { ts: "2026-12-22T22:00:00.000Z", agent: "crew", kind: "sweep", detail: "0 stale Tirion session(s) swept" },
+      { ts: "2026-12-22T23:00:00.000Z", agent: "crew", kind: "finished", detail: "backlog-empty after 1h00m, 0 issue(s) run" },
+    ];
+    const { markdown } = buildReport({ ...EMPTY, events });
+    expect(markdown).toContain("**Night shift 1h00m · 0 fixed & merged · 0 refused · no crashes · $0.00**");
+    expect(markdown).toContain("Nothing is waiting for you.");
+    expect(markdown).toContain("Nothing broke tonight");
+    expect(markdown).toContain("We refused nothing.");
+    expect(markdown).toContain("We merged nothing.");
+  });
+
+  it("labels a sample", () => {
+    const built = buildReport({ ...reportFixture(), banner: "Sample built from test data." });
+    expect(built.markdown).toContain("> Sample built from test data.");
+    expect(built.html).toContain('<p class="banner">Sample built from test data.</p>');
+  });
+});
+
+describe("the ledger analysis", () => {
+  const input = reportFixture();
+  const sessions = splitSessions(input.events);
+
+  it("finds one crash between two sessions, and none when the last session ended", () => {
+    expect(sessions).toHaveLength(2);
+    const crashes = findCrashes(input.events, sessions);
+    expect(crashes).toHaveLength(1);
+    expect(crashes[0]).toMatchObject({ inFlight: ["d4d4d4d4d4"], clean: true, alreadyDone: 6 });
+    expect(findCrashes(input.events, sessions.slice(1))).toEqual([]);
+  });
+
+  it("does not call a crash clean when an in-flight issue logged an error afterwards", () => {
+    const failure: LedgerEvent = { ts: "2026-12-23T03:15:00.000Z", agent: "crew", kind: "error", detail: "boom", key: "d4d4d4d4d4" };
+    const events = [...input.events, failure].sort((a, b) => a.ts.localeCompare(b.ts));
+    expect(findCrashes(events, splitSessions(events))[0]?.clean).toBe(false);
+  });
+
+  it("counts the wait in SONAR_PENDING, and leaves out the time the crew was down", () => {
+    const events: LedgerEvent[] = [
+      { ts: "2026-12-22T22:00:00.000Z", agent: "crew", kind: "sweep", detail: "" },
+      { ts: "2026-12-22T22:10:00.000Z", agent: "verifier", kind: "transition", key: "k", from: "PR_OPEN", to: "SONAR_PENDING", detail: "" },
+      { ts: "2026-12-22T22:20:00.000Z", agent: "fixer", kind: "step", key: "k", detail: "" },
+      { ts: "2026-12-22T22:30:00.000Z", agent: "crew", kind: "sweep", detail: "" },
+      { ts: "2026-12-22T22:40:00.000Z", agent: "verifier", kind: "transition", key: "k", from: "SONAR_PENDING", to: "GATE_PASSED", detail: "" },
+    ];
+    const crashes = findCrashes(events, splitSessions(events));
+    expect(sonarWaitMs(events, crashes)).toBe(20 * 60_000);
+  });
+
+  it("sums Tirion and Omega spend apart", () => {
+    const spend = summarizeSpend(input.events);
+    expect(spend).toMatchObject({ tirionMicros: 695_000, omegaMicros: 14_500, tirionRuns: 9, triageCalls: 7, omegaTokens: 12_900 });
+    expect(summarizeSpend([]).omegaTokens).toBeUndefined();
+  });
+
+  it("reads the measures the crew logged", () => {
+    const [timber] = collectMeasures(input.events, ["timber"]);
+    expect(timber?.rows.find((row) => row.metric === "ncloc")).toEqual({ metric: "ncloc", before: "4200", after: "4200", change: "0" });
+    expect(collectMeasures([], ["timber"])[0]?.rows.every((row) => row.before === "unknown")).toBe(true);
+  });
+});
+
+describe("the command", () => {
+  let dir: string | undefined;
+
+  afterEach(async () => {
+    if (dir !== undefined) await rm(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
+
+  async function night(): Promise<string> {
+    dir = await mkdtemp(path.join(tmpdir(), "proofshift-report-"));
+    const input = reportFixture();
+    const ledger = new Ledger(dir, FIXTURE_DATE);
+    for (const event of input.events) await ledger.append(event);
+    const store = new CheckpointStore(path.join(dir, ".proofshift", "checkpoints"));
+    for (const record of input.records) await store.save(record);
+    await store.save({ ...input.records[0]!, key: "9999999999" }); // another night's issue: not in this ledger
+    return dir;
+  }
+
+  it("parses and checks its arguments", () => {
+    expect(parseReportArgs([])).toEqual({ config: "proofshift.yml" });
+    expect(parseReportArgs(["--date", "2026-12-22", "--discord-webhook-env", "DISCORD_WEBHOOK_URL"])).toEqual({
+      config: "proofshift.yml",
+      date: "2026-12-22",
+      discordWebhookEnv: "DISCORD_WEBHOOK_URL",
+    });
+    expect(() => parseReportArgs(["--date", "2026-02-31"])).toThrow(/real date/);
+    expect(() => parseReportArgs(["--date", "yesterday"])).toThrow(/YYYY-MM-DD/);
+    expect(() => parseReportArgs(["--discord-webhook-env", "https://discord.com/api/webhooks/1/x"])).toThrow(/NAME/);
+    expect(() => parseReportArgs(["--nope"])).toThrow();
+  });
+
+  it("loads the ledger and only the checkpoints of the issues it mentions", async () => {
+    const root = await night();
+    const { input, warnings } = await loadReportInput({ root, date: FIXTURE_DATE, configFile: "missing.yml", offsetMinutes: 0 });
+    expect(input.events).toHaveLength(reportFixture().events.length);
+    expect(input.records.map((record) => record.key)).not.toContain("9999999999");
+    expect(warnings.join("\n")).toMatch(/no links/);
+  });
+
+  it("writes runs/<date>/morning-report.md and .html", async () => {
+    const root = await night();
+    const lines: string[] = [];
+    await reportCommand(["--date", FIXTURE_DATE], { root, env: {}, print: (line) => lines.push(line) });
+    const markdown = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.md"), "utf8");
+    const html = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.html"), "utf8");
+    expect(markdown).toContain("Night shift 7h00m · 3 fixed & merged");
+    expect(html).toContain("<!doctype html>");
+    expect(lines.some((line) => line.startsWith("wrote "))).toBe(true);
+  });
+
+  it("still writes a report, full of unknowns, for a night with no ledger", async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "proofshift-report-"));
+    const lines: string[] = [];
+    await reportCommand(["--date", "2026-01-01"], { root: dir, env: {}, print: (line) => lines.push(line) });
+    expect((await readFile(path.join(dir, "runs", "2026-01-01", "morning-report.md"), "utf8"))).toContain("Night shift unknown");
+    expect(lines.join("\n")).toMatch(/no ledger events/);
+  });
+});
+
+describe("Discord", () => {
+  const document = buildReport(reportFixture()).document;
+
+  it("summarises the headline and the needs-you list, within Discord's limit", () => {
+    const text = discordSummary(document);
+    expect(text.startsWith(`**${HEADLINE}**`)).toBe(true);
+    expect(text).toContain("Needs you:");
+    expect(text.length).toBeLessThanOrEqual(1900);
+  });
+
+  it("posts JSON to the webhook, and refuses a URL that is not https", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    await postToDiscord("https://discord.example/hook", "hello", fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledWith("https://discord.example/hook", expect.objectContaining({ method: "POST", body: '{"content":"hello"}' }));
+    await expect(postToDiscord("http://discord.example/hook", "x", fetchImpl)).rejects.toThrow(/https/);
+  });
+
+  it("warns instead of failing, and never prints the webhook URL", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "proofshift-report-"));
+    try {
+      const lines: string[] = [];
+      const secret = "https://discord.example/api/webhooks/1/SECRET";
+      const failing = vi.fn().mockResolvedValue(new Response(null, { status: 500 }));
+      const deps = { root: dir, print: (line: string) => lines.push(line), fetch: failing };
+      await reportCommand(["--date", "2026-01-01", "--discord-webhook-env", "HOOK"], { ...deps, env: { HOOK: secret } });
+      await reportCommand(["--date", "2026-01-01", "--discord-webhook-env", "HOOK"], { ...deps, env: {} });
+      const output = lines.join("\n");
+      expect(output).toContain("Discord post failed: Discord answered HTTP 500");
+      expect(output).toContain("HOOK is not set");
+      expect(output).not.toContain("SECRET");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

@@ -202,6 +202,12 @@ export class FakeSonar implements CrewSonar {
     return Promise.resolve(query.pullRequest === undefined ? [...this.issues] : []);
   }
 
+  /** The fixture's project measures: every open issue counts as one code smell. */
+  getMeasures(_component: string, metrics: readonly string[]): Promise<Record<string, string>> {
+    const values: Record<string, string> = { ncloc: "120", code_smells: String(this.issues.length) };
+    return Promise.resolve(Object.fromEntries(metrics.flatMap((metric) => (metric in values ? [[metric, values[metric]]] : []))));
+  }
+
   showRule(ruleKey: string): Promise<SonarRule> {
     return Promise.resolve({
       key: ruleKey,

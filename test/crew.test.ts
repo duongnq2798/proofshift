@@ -236,6 +236,7 @@ interface HarnessOptions {
   /** What a run of one issue does to the record (default: merge it). */
   finish?: (record: IssueRecord, harness: Harness) => Promise<IssueRunResult>;
   shouldStop?: () => boolean;
+  measures?: () => Promise<Record<string, string>>;
 }
 
 /** Reality: worktrees exist at the base commit with no trailer commit; every PR the crew asks about is merged. */
@@ -267,6 +268,7 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
     triageContext: (item) => Promise.resolve({ message: `m ${item.key}`, excerpt: "   1  code" }),
     reconcile: options.reconcile ?? reconcileDepsFor(),
     workflow: { ops: options.workflowOps ?? forbidden("ops") } as unknown as WorkflowDeps,
+    ...(options.measures === undefined ? {} : { measures: options.measures }),
   };
   const built = {} as Harness;
   const defaultFinish = async (item: IssueRecord): Promise<IssueRunResult> => {
@@ -386,6 +388,39 @@ describe("the night loop", () => {
     );
     expect(reconciled.find((event) => event.key === "hung")?.detail).toContain("resumeTirion");
     expect(h.runIssue.mock.calls.map(([item]) => (item as IssueRecord).key)).not.toContain("done");
+  });
+
+  it("logs the target's Sonar measures at the start and at the end of the night", async () => {
+    const store = new MemoryStore();
+    const measures = vi.fn().mockResolvedValueOnce({ ncloc: "100", bugs: "2" }).mockResolvedValueOnce({ ncloc: "100", bugs: "1" });
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], measures });
+    await runCrew(h.deps, NIGHT);
+    const kinds = h.events.map((event) => event.kind);
+    const [start, end] = [kinds.indexOf("measures_start"), kinds.indexOf("measures_end")];
+    expect(h.events[start]?.detail).toBe("target=timber ncloc=100 bugs=2");
+    expect(h.events[end]?.detail).toBe("target=timber ncloc=100 bugs=1");
+    expect(start).toBeLessThan(kinds.indexOf("scan"));
+    expect(end).toBeGreaterThan(kinds.indexOf("transition"));
+    expect(end).toBeLessThan(kinds.indexOf("finished"));
+    expect(kinds.filter((kind) => kind === "measures_start" || kind === "measures_end")).toHaveLength(2);
+  });
+
+  it("logs an error, and carries on, when Sonar cannot give the measures", async () => {
+    const store = new MemoryStore();
+    const measures = vi.fn().mockRejectedValue(new Error("HTTP 503"));
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], measures });
+    const summary = await runCrew(h.deps, NIGHT);
+    expect(summary.issuesRun).toBe(1);
+    const errors = h.events.filter((event) => event.kind === "error").map((event) => event.detail);
+    expect(errors).toEqual(["measures_start timber: HTTP 503", "measures_end timber: HTTP 503"]);
+  });
+
+  it("writes the tokens Triage used into its ledger event", async () => {
+    const store = new MemoryStore();
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")] });
+    await runCrew(h.deps, NIGHT);
+    const triage = h.events.find((event) => event.kind === "triage");
+    expect(triage?.detail).toMatch(/^route=fixer usdMicros=\d+ tokens=\d+ reason=/);
   });
 
   it("honours --max-issues", async () => {

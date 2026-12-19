@@ -2,6 +2,7 @@ import { OmegaSpendBudgetExceededError } from "@future-agi/omega-core";
 import type { Budget } from "./budget.js";
 import type { TargetConfig } from "./config.js";
 import { formatDuration, shortRule } from "./crew-log.js";
+import { formatMeasuresDetail } from "./ledger-format.js";
 import type { RecordStore } from "./memory-store.js";
 import { planAll } from "./planner.js";
 import { ALREADY_DONE_NOTE, reconcileAll, type ReconcileDecision, type ReconcileDeps } from "./reconcile.js";
@@ -23,6 +24,8 @@ export interface TargetRuntime {
   triageContext(record: IssueRecord): Promise<{ message: string; excerpt: string }>;
   reconcile: ReconcileDeps;
   workflow: WorkflowDeps;
+  /** The target's project measures; the crew logs them at the start and at the end of the night. */
+  measures?(): Promise<Record<string, string>>;
 }
 
 export interface CrewDeps {
@@ -116,6 +119,18 @@ class Crew {
     }
   }
 
+  /** Logs `measures_start` or `measures_end` for every target; a Sonar failure is logged, never fatal. */
+  private async logMeasures(kind: "measures_start" | "measures_end"): Promise<void> {
+    for (const runtime of this.deps.targets) {
+      if (runtime.measures === undefined) continue;
+      try {
+        await this.log("crew", kind, formatMeasuresDetail(runtime.target.name, await runtime.measures()));
+      } catch (error) {
+        await this.log("crew", "error", `${kind} ${runtime.target.name}: ${errorText(error)}`);
+      }
+    }
+  }
+
   /** Records a crash left half-way: they run before any new work, whatever the budget says. */
   private async unfinishedFirst(): Promise<void> {
     const unfinished = (await this.deps.store.listUnfinished())
@@ -171,11 +186,12 @@ class Crew {
   /** Returns false when triage cannot go on (budget ceiling, provider failure): the rest stay QUEUED. */
   private async triageOne(record: IssueRecord, runtime: TargetRuntime): Promise<boolean> {
     const before = this.deps.budget.omegaUsdMicros();
+    const tokensBefore = this.deps.budget.omegaTokens();
     try {
       const context = await runtime.triageContext(record);
       const decision = await this.deps.triager.decide({ record, ...context, verify: runtime.target.verify_cpu });
       const spent = this.deps.budget.omegaUsdMicros() - before;
-      await this.applyDecision(record, decision, spent);
+      await this.applyDecision(record, decision, spent, this.deps.budget.omegaTokens() - tokensBefore);
       return true;
     } catch (error) {
       const budget = error instanceof OmegaSpendBudgetExceededError;
@@ -184,9 +200,15 @@ class Crew {
     }
   }
 
-  private async applyDecision(record: IssueRecord, decision: TriageDecision, usdMicros: number): Promise<void> {
+  private async applyDecision(
+    record: IssueRecord,
+    decision: TriageDecision,
+    usdMicros: number,
+    tokens: number,
+  ): Promise<void> {
     const { route, reason } = decision;
-    await this.log("triage", "triage", `route=${route} usdMicros=${usdMicros} reason=${reason}`, { key: record.key });
+    const detail = `route=${route} usdMicros=${usdMicros} tokens=${tokens} reason=${reason}`;
+    await this.log("triage", "triage", detail, { key: record.key });
     if (route === "fixer") return this.deps.triageStore.save(record.key, decision);
     const note = `${route}: ${reason}`;
     const refused = transition(record, "REFUSED", note, this.deps.now());
@@ -279,9 +301,11 @@ class Crew {
 
   async run(): Promise<CrewSummary> {
     await this.startup();
+    await this.logMeasures("measures_start");
     await this.unfinishedFirst();
     const stopReason = await this.loop();
     if (stopReason === "budget") await this.reportBudget();
+    await this.logMeasures("measures_end");
     const elapsed = formatDuration(this.deps.now().getTime() - this.started);
     const kind = stopReason === "signal" ? "shutdown" : "finished";
     await this.log("crew", kind, `${stopReason} after ${elapsed}, ${this.issuesRun} issue(s) run`);

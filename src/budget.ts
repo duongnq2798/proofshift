@@ -62,6 +62,11 @@ export class Budget {
     return Math.round(this.ledger.snapshot().usd * MICROS_PER_USD);
   }
 
+  /** Tokens Triage has used so far (input and output). */
+  omegaTokens(): number {
+    return this.ledger.snapshot().totalTokens;
+  }
+
   addTirionMicros(micros: number): void {
     this.tirionMicros += micros;
   }

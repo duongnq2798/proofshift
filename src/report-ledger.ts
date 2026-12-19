@@ -1,0 +1,189 @@
+import { parseUsdMicros } from "./budget.js";
+import { parseKeyValues } from "./ledger-format.js";
+import type { LedgerEvent } from "./store.js";
+
+const TERMINAL = new Set(["MERGED", "REFUSED"]);
+const END_KINDS = new Set(["finished", "shutdown"]);
+const SKIPPED_PREFIX = "skipped (";
+
+export function timeOf(event: LedgerEvent): number {
+  return Date.parse(event.ts);
+}
+
+/** The events with a readable time stamp, in ledger order. */
+export function usableEvents(events: readonly LedgerEvent[]): LedgerEvent[] {
+  return events.filter((event) => Number.isFinite(timeOf(event)));
+}
+
+// -------------------------------------------------------------- sessions
+
+/** One run of the crew: it starts with its `sweep` event and ends with `finished` or `shutdown`, unless it was killed. */
+export interface Session {
+  events: LedgerEvent[];
+  start: number;
+  last: number;
+  ended: boolean;
+}
+
+function toSession(events: LedgerEvent[]): Session {
+  const times = events.map(timeOf);
+  return {
+    events,
+    start: Math.min(...times),
+    last: Math.max(...times),
+    ended: events.some((event) => END_KINDS.has(event.kind)),
+  };
+}
+
+export function splitSessions(events: readonly LedgerEvent[]): Session[] {
+  const groups: LedgerEvent[][] = [];
+  for (const event of events) {
+    const current = groups.at(-1);
+    if (current === undefined || event.kind === "sweep") groups.push([event]);
+    else current.push(event);
+  }
+  return groups.map(toSession);
+}
+
+/** The state each issue was last seen entering. */
+export function lastStates(events: readonly LedgerEvent[]): Map<string, string> {
+  const states = new Map<string, string>();
+  for (const event of events) {
+    if (event.kind === "transition" && event.key !== undefined && event.to !== undefined) states.set(event.key, event.to);
+  }
+  return states;
+}
+
+// --------------------------------------------------------------- crashes
+
+/** A session that ended without `finished` or `shutdown` and was followed by another one. */
+export interface Crash {
+  /** The last ledger entry before the restart: the kill happened at or just after it. */
+  at: number;
+  restartedAt: number;
+  inFlight: string[];
+  /** What reconcile decided for each saved record on the restart, minus the ones that were already done. */
+  decisions: string[];
+  alreadyDone: number;
+  /** Every issue that was in flight reached MERGED or REFUSED afterwards, with no error logged for it. */
+  clean: boolean;
+}
+
+function inFlightKeys(events: readonly LedgerEvent[], session: Session): string[] {
+  const upToKill = events.filter((event) => timeOf(event) <= session.last);
+  const touched = new Set(session.events.flatMap((event) => (event.key === undefined ? [] : [event.key])));
+  return [...lastStates(upToKill)].filter(([key, state]) => touched.has(key) && !TERMINAL.has(state)).map(([key]) => key);
+}
+
+function resumedCleanly(events: readonly LedgerEvent[], keys: readonly string[], restartedAt: number): boolean {
+  const finals = lastStates(events);
+  return keys.every((key) => {
+    const settled = TERMINAL.has(finals.get(key) ?? "");
+    const failed = events.some((event) => event.kind === "error" && event.key === key && timeOf(event) >= restartedAt);
+    return settled && !failed;
+  });
+}
+
+function describeCrash(events: readonly LedgerEvent[], session: Session, next: Session): Crash {
+  const reconciled = next.events.filter((event) => event.kind === "reconcile");
+  const isDone = (event: LedgerEvent): boolean => event.detail.startsWith(SKIPPED_PREFIX);
+  const inFlight = inFlightKeys(events, session);
+  return {
+    at: session.last,
+    restartedAt: next.start,
+    inFlight,
+    decisions: reconciled.filter((event) => !isDone(event)).map((event) => `${event.key ?? "?"}: ${event.detail}`),
+    alreadyDone: reconciled.filter(isDone).length,
+    clean: resumedCleanly(events, inFlight, next.start),
+  };
+}
+
+export function findCrashes(events: readonly LedgerEvent[], sessions: readonly Session[]): Crash[] {
+  return sessions.flatMap((session, index) => {
+    const next = sessions[index + 1];
+    return next === undefined || session.ended ? [] : [describeCrash(events, session, next)];
+  });
+}
+
+export function downtimeMs(crashes: readonly Crash[]): number {
+  return crashes.reduce((sum, crash) => sum + Math.max(0, crash.restartedAt - crash.at), 0);
+}
+
+// ------------------------------------------------------------ sonar wait
+
+function overlapMs(start: number, end: number, crash: Crash): number {
+  return Math.max(0, Math.min(end, crash.restartedAt) - Math.max(start, crash.at));
+}
+
+/** Time in SONAR_PENDING, without the time the crew was down. */
+function waited(start: number, end: number, crashes: readonly Crash[]): number {
+  const down = crashes.reduce((sum, crash) => sum + overlapMs(start, end, crash), 0);
+  return Math.max(0, end - start - down);
+}
+
+export function sonarWaitMs(events: readonly LedgerEvent[], crashes: readonly Crash[]): number {
+  const since = new Map<string, number>();
+  let total = 0;
+  for (const event of events) {
+    if (event.kind !== "transition" || event.key === undefined) continue;
+    const start = since.get(event.key);
+    if (event.to === "SONAR_PENDING" && start === undefined) since.set(event.key, timeOf(event));
+    if (event.from === "SONAR_PENDING" && event.to !== "SONAR_PENDING" && start !== undefined) {
+      total += waited(start, timeOf(event), crashes);
+      since.delete(event.key);
+    }
+  }
+  // A PR still waiting when the ledger ends has waited until its last entry.
+  const end = Math.max(...events.map(timeOf));
+  for (const start of since.values()) total += waited(start, end, crashes);
+  return total;
+}
+
+// ----------------------------------------------------------------- spend
+
+export interface Spend {
+  tirionMicros: number;
+  omegaMicros: number;
+  /** Undefined when no triage event says how many tokens it used. */
+  omegaTokens: number | undefined;
+  tirionRuns: number;
+  triageCalls: number;
+  /** Tirion usdMicros and runs per issue key. */
+  perKey: Map<string, { micros: number; runs: number }>;
+}
+
+function addKey(perKey: Spend["perKey"], event: LedgerEvent): void {
+  if (event.key === undefined) return;
+  const entry = perKey.get(event.key) ?? { micros: 0, runs: 0 };
+  perKey.set(event.key, { micros: entry.micros + parseUsdMicros(event.detail), runs: entry.runs + 1 });
+}
+
+export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
+  const spend: Spend = {
+    tirionMicros: 0,
+    omegaMicros: 0,
+    omegaTokens: undefined,
+    tirionRuns: 0,
+    triageCalls: 0,
+    perKey: new Map(),
+  };
+  for (const event of events) {
+    if (event.kind === "tirion") {
+      spend.tirionRuns++;
+      spend.tirionMicros += parseUsdMicros(event.detail);
+      addKey(spend.perKey, event);
+    }
+    if (event.kind === "triage" && event.detail.startsWith("route=")) {
+      spend.triageCalls++;
+      spend.omegaMicros += parseUsdMicros(event.detail);
+      const tokens = parseKeyValues(event.detail).get("tokens");
+      if (tokens !== undefined) spend.omegaTokens = (spend.omegaTokens ?? 0) + Number(tokens);
+    }
+  }
+  return spend;
+}
+
+/** The Tirion runs that ended in `permission_fail`. */
+export function permissionFails(events: readonly LedgerEvent[]): LedgerEvent[] {
+  return events.filter((event) => event.kind === "tirion" && parseKeyValues(event.detail).get("class") === "permission_fail");
+}

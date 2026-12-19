@@ -42,7 +42,10 @@ function sonar() {
     getPullRequestGate: vi.fn(async () => ({ status: "OK" as const, conditions: [] })),
     getPullRequestAnalysis: vi.fn(async () => ({ gateStatus: "OK" as const, commitSha: "abc", analysisDate: undefined })),
     searchIssues: vi.fn(async () => []),
-  } satisfies Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues">;
+    getMeasures: vi.fn(async (_component: string, _metrics: readonly string[], scope: { pullRequest?: number } = {}) => ({
+      cognitive_complexity: scope.pullRequest === undefined ? "30" : "24",
+    })),
+  } satisfies Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues" | "getMeasures">;
 }
 
 function options(extra: { run?: Runner } = {}) {
@@ -138,6 +141,20 @@ describe("createWorkflowOps", () => {
       maxSeverity: "BLOCKER",
       pullRequest: 7,
     });
+  });
+
+  it("reads a file's cognitive complexity on the base branch and in the PR", async () => {
+    const opts = options();
+    const ops = createWorkflowOps(opts);
+    expect(await ops.getFileComplexity?.(7, "src/a.ts")).toEqual({ base: 30, head: 24 });
+    expect(opts.sonar.getMeasures).toHaveBeenCalledWith("owner_timber:src/a.ts", ["cognitive_complexity"], { branch: "main" });
+    expect(opts.sonar.getMeasures).toHaveBeenCalledWith("owner_timber:src/a.ts", ["cognitive_complexity"], { pullRequest: 7 });
+  });
+
+  it("leaves a side without a number undefined", async () => {
+    const opts = options();
+    opts.sonar.getMeasures.mockResolvedValue({} as never);
+    expect(await createWorkflowOps(opts).getFileComplexity?.(7, "src/a.ts")).toEqual({ base: undefined, head: undefined });
   });
 
   it("passes the fix context loader and the Tirion deps through", async () => {

@@ -20,6 +20,7 @@ import {
   type MergeOutcome,
   type PrInfo,
 } from "./git.js";
+import { formatComplexityDetail, formatGateDetail } from "./ledger-format.js";
 import { reconcile, type ReconcileDeps } from "./reconcile.js";
 import type { PullRequestAnalysis, PullRequestGate, SonarIssue, SonarRule } from "./sonar.js";
 import {
@@ -100,6 +101,14 @@ export interface WorkflowOps {
   getPullRequestAnalysis(prNumber: number): Promise<PullRequestAnalysis | undefined>;
   /** The open issues of one pull request's analysis. */
   getPullRequestIssues(prNumber: number): Promise<SonarIssue[]>;
+  /** Cognitive complexity of a file on the base branch and in the pull request. Optional: it is only for the report. */
+  getFileComplexity?(prNumber: number, filePath: string): Promise<FileComplexity>;
+}
+
+/** `undefined` for a side Sonar has no value for. */
+export interface FileComplexity {
+  base: number | undefined;
+  head: number | undefined;
 }
 
 export interface WorkflowDeps {
@@ -186,6 +195,16 @@ function firstLine(text: string): string {
 
 function shortSha(sha: string): string {
   return sha.slice(0, 8);
+}
+
+/** ` defects=<base>-><head>`: the defects of every no-regression command, added up; empty without such a command. */
+function defectSummary(outcome: VerifyOutcome): string {
+  const judged = outcome.results.filter((result) => result.baseline !== undefined && result.head !== undefined);
+  if (judged.length === 0) return "";
+  const sum = (counts: number[]): number => counts.reduce((total, count) => total + count, 0);
+  const base = sum(judged.map((result) => result.baseline?.count ?? 0));
+  const head = sum(judged.map((result) => result.head?.count ?? 0));
+  return ` defects=${base}->${head}`;
 }
 
 function failureNote(outcome: VerifyOutcome): string {
@@ -425,7 +444,9 @@ export class IssueRun {
     await this.log({
       kind: "verify",
       agent: "verifier",
-      detail: `${outcome.ok ? "pass" : "fail"}: ${passed}/${outcome.results.length} commands ok, ${outcome.skipped.length} skipped`,
+      detail:
+        `${outcome.ok ? "pass" : "fail"}: ${passed}/${outcome.results.length} commands ok, ${outcome.skipped.length} skipped` +
+        defectSummary(outcome),
     });
     return outcome;
   }
@@ -482,6 +503,30 @@ export class IssueRun {
     await this.move("GATE_FAILED", `quality gate failed on PR #${prNumber}`);
   }
 
+  /** What the morning report reads: the gate's verdict with its failed conditions, and the file's complexity. */
+  private async logGate(prNumber: number, gate: PullRequestGate): Promise<void> {
+    const failed = gate.conditions.filter((condition) => condition.status === "ERROR").map((condition) => condition.metricKey);
+    await this.log({ kind: "gate", agent: "verifier", detail: formatGateDetail(prNumber, gate.status, failed) });
+    await this.logComplexity(prNumber);
+  }
+
+  /** Best effort: no event when Sonar has no value for either side, or the call fails. */
+  private async logComplexity(prNumber: number): Promise<void> {
+    const { ops } = this.deps;
+    if (ops.getFileComplexity === undefined) return;
+    try {
+      const { base, head } = await ops.getFileComplexity(prNumber, this.record.filePath);
+      if (base === undefined || head === undefined) return;
+      await this.log({
+        kind: "complexity",
+        agent: "verifier",
+        detail: formatComplexityDetail(prNumber, this.record.filePath, base, head),
+      });
+    } catch {
+      // The report prints "unknown" for it.
+    }
+  }
+
   /** Polls until the gate is OK or ERROR for the head we pushed (not an older analysis), or the timeout. */
   private async pollGate(): Promise<GateVerdict> {
     const { prNumber, headSha } = this.record;
@@ -491,7 +536,10 @@ export class IssueRun {
       const analysis = await this.deps.ops.getPullRequestAnalysis(prNumber);
       if (analysis?.commitSha === headSha) {
         const gate = await this.deps.ops.getPullRequestGate(prNumber);
-        if (gate.status !== "NONE") return gate.status;
+        if (gate.status !== "NONE") {
+          await this.logGate(prNumber, gate);
+          return gate.status;
+        }
       }
       if (this.deps.now().getTime() >= deadline) return "TIMEOUT";
       await this.deps.sleep(this.deps.sonarPollMs);

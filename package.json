@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "crew": "tsx src/cli.ts crew",
     "plug-test": "tsx scripts/plug-test.ts",
-    "report": "node scripts/not-implemented.mjs"
+    "report": "tsx scripts/report.ts",
+    "report:sample": "tsx scripts/sample-report.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ISSUE_TYPES } from "../src/config.js";
-import { parseFilePath, SonarClient, SonarError, type SonarClientOptions } from "../src/sonar.js";
+import { parseFilePath, REPORT_METRICS, SonarClient, SonarError, type SonarClientOptions } from "../src/sonar.js";
 
 const FIXTURES = path.resolve(import.meta.dirname, "fixtures/sonar");
 const PROJECT = "duongnq2798_timber-nightshift-target";
@@ -138,6 +138,33 @@ describe("getMeasures", () => {
     expect(measures["bugs"]).toBe("13");
     expect(measures["code_smells"]).toBe("39");
     expect(measures["sqale_rating"]).toBe("1.0");
+  });
+});
+
+describe("getMeasures scope", () => {
+  it("asks for one file, in a pull request or on a branch", async () => {
+    const { client, calls } = makeClient(() => json(fixture("measures.json")));
+    await client.getMeasures(`${PROJECT}:src/a.ts`, ["cognitive_complexity"], { pullRequest: 7 });
+    await client.getMeasures(`${PROJECT}:src/a.ts`, ["cognitive_complexity"], { branch: "main" });
+    await client.getMeasures(PROJECT, ["ncloc"]);
+    expect(calls[0]!.url.searchParams.get("component")).toBe(`${PROJECT}:src/a.ts`);
+    expect(calls[0]!.url.searchParams.get("pullRequest")).toBe("7");
+    expect(calls[0]!.url.searchParams.has("branch")).toBe(false);
+    expect(calls[1]!.url.searchParams.get("branch")).toBe("main");
+    expect(calls[2]!.url.searchParams.has("pullRequest")).toBe(false);
+  });
+
+  it("lists the metrics the morning report compares", () => {
+    expect(REPORT_METRICS).toEqual([
+      "ncloc",
+      "bugs",
+      "vulnerabilities",
+      "code_smells",
+      "cognitive_complexity",
+      "sqale_rating",
+      "reliability_rating",
+      "security_rating",
+    ]);
   });
 });
 

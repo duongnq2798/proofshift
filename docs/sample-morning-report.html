@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night-shift handover · 2026-12-22</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6a675f; --rule: #dedbd2; --accent: #b4540a; --band: #f1eee6;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17171a; --fg: #e8e6df; --muted: #9a978d; --rule: #34343a; --accent: #f0a45d; --band: #1f1f24; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+.eyebrow { margin: 0; color: var(--muted); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+h1 { margin: .35rem 0 1.5rem; padding-bottom: 1rem; border-bottom: 3px solid var(--accent); font-size: 1.55rem; line-height: 1.3; }
+h2 { margin: 2rem 0 .6rem; color: var(--accent); font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; }
+h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+.banner { margin: 0 0 1.25rem; padding: .6rem .9rem; border-left: 4px solid var(--accent); background: var(--band); }
+.note { color: var(--muted); font-size: .88rem; }
+a { color: var(--accent); }
+table { width: 100%; margin: .6rem 0; border-collapse: collapse; font-size: .88rem; }
+th, td { padding: .35rem .5rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; }
+ul { margin: .4rem 0; padding-left: 1.2rem; }
+li { margin: .25rem 0; }
+ul.timeline { padding-left: 0; list-style: none; border-left: 2px solid var(--rule); }
+ul.timeline li { position: relative; padding-left: 1rem; }
+ul.timeline li.cont { padding-left: 4.2rem; color: var(--muted); }
+ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+@page { size: A4; margin: 16mm; }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #444; --rule: #bbb; --accent: #8a3f05; --band: #f3f3f3; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  table, tr, li { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Night-shift handover · 2026-12-22</p>
+<p class="banner">Sample built from test data (test/fixtures/report-fixture.ts), not from a real night. Every issue, number and link in it is made up.</p>
+<h1>Night shift 7h00m · 3 fixed &amp; merged · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71</h1>
+<section>
+<h2>Needs you</h2>
+<ul>
+<li><a href="https://github.com/owner/timber/pull/14">Something failed oddly on S2871 in src/util.ts (now SONAR_PENDING): workflow cancelled in SONAR_PENDING; the next run resumes it</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-f6f6f6f6f6&amp;open=AX-f6f6f6f6f6">We refused S6544 in src/api.ts: needs a human: changes the public API. It needs your decision.</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-e5e5e5e5e5&amp;open=AX-e5e5e5e5e5">We refused S4144 in src/auth.ts: retries exhausted (Tirion ended with permission_fail (exit 4) and left no change.). It needs your decision.</a></li>
+</ul>
+<p>1 more item below; we kept this list to 3.</p>
+</section>
+<section>
+<h2>What shipped</h2>
+<p>We merged 3 PRs.</p>
+<table>
+<tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th></tr>
+<tr><td><a href="https://github.com/owner/timber/pull/11">#11</a></td><td>S2871</td><td>src/sort.ts</td><td>40 → 31 (-9)</td><td>passed</td><td>pass, no-regression 8 → 8 defects</td><td>1</td><td>$0.09</td></tr>
+<tr><td><a href="https://github.com/owner/timber/pull/12">#12</a></td><td>S3776</td><td>src/parse.ts</td><td>22 → 17 (-5)</td><td>passed (after 1 failed)</td><td>pass, no-regression 8 → 8 defects</td><td>2</td><td>$0.20</td></tr>
+<tr><td><a href="https://github.com/owner/timber/pull/13">#13</a></td><td>S1192</td><td>src/render.ts</td><td>unknown</td><td>passed</td><td>pass, no-regression 8 → 8 defects</td><td>1</td><td>$0.11</td></tr>
+</table>
+<p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
+</section>
+<section>
+<h2>Before → after</h2>
+<h3>timber</h3>
+<table>
+<tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>ncloc</td><td>4200</td><td>4200</td><td>0</td></tr>
+<tr><td>bugs</td><td>3</td><td>3</td><td>0</td></tr>
+<tr><td>vulnerabilities</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>code_smells</td><td>118</td><td>109</td><td>-9</td></tr>
+<tr><td>cognitive_complexity</td><td>912</td><td>884</td><td>-28</td></tr>
+<tr><td>sqale_rating</td><td>B</td><td>B</td><td>unchanged</td></tr>
+<tr><td>reliability_rating</td><td>B</td><td>B</td><td>unchanged</td></tr>
+<tr><td>security_rating</td><td>A</td><td>unknown</td><td>unknown</td></tr>
+</table>
+<p>After is Sonar's latest analysis of the base branch when the shift ended. Merges Sonar had not analysed yet are not in it.</p>
+</section>
+<section>
+<h2>What broke, and what we did about it</h2>
+<ul class="timeline">
+<li><time>23:07</time><a href="https://github.com/owner/timber/pull/12">S3776 in src/parse.ts: Sonar gate failed on PR #12 (new_violations). We fixed it and merged.</a></li>
+<li><time>23:34</time>S4144 in src/auth.ts: Tirion asked for something it may not do unattended. We refused; nobody was woken up.</li>
+<li><time>23:34</time><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-e5e5e5e5e5&amp;open=AX-e5e5e5e5e5">S4144 in src/auth.ts: Attempt failed before the PR (Tirion ended with permission_fail (exit 4) and left no change.). Final outcome: refused.</a></li>
+<li><time>23:38</time>S4144 in src/auth.ts: Tirion asked for something it may not do unattended. We refused; nobody was woken up.</li>
+<li><time>23:38</time><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-e5e5e5e5e5&amp;open=AX-e5e5e5e5e5">S4144 in src/auth.ts: Attempt failed before the PR (Tirion ended with permission_fail (exit 4) and left no change.). Final outcome: refused.</a></li>
+<li><time>00:38</time><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-88b8b8b8b8&amp;open=AX-88b8b8b8b8">S3358 in src/mesh.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=khue-van-cac). Final outcome: refused.</a></li>
+<li><time>00:45</time><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-88b8b8b8b8&amp;open=AX-88b8b8b8b8">S3358 in src/mesh.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=khue-van-cac). Final outcome: refused.</a></li>
+<li><time>03:12</time>Crash. This is the last ledger entry before the kill. In flight: S1192 in src/render.ts.</li>
+<li><time>03:14</time>We restarted after 2m30s down. We resumed cleanly: everything in flight reached MERGED or REFUSED with no error.</li>
+<li class="cont">Reconcile d4d4d4d4d4: resume: no commit with the key trailer yet; tirion --resume ps-d4d4d4d4d4</li>
+<li class="cont">Reconcile skipped 6 issues that were already done.</li>
+<li><time>05:00</time>Error from crew on a7a7a7a7a7: workflow cancelled in SONAR_PENDING; the next run resumes it</li>
+</ul>
+</section>
+<section>
+<h2>What we refused to touch</h2>
+<p>We left 4 issues alone.</p>
+<ul>
+<li><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-c3c3c3c3c3&amp;open=AX-c3c3c3c3c3">c3c3c3c3c3 · S1854 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-f6f6f6f6f6&amp;open=AX-f6f6f6f6f6">f6f6f6f6f6 · S6544 in src/api.ts — needs a human: changes the public API</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-e5e5e5e5e5&amp;open=AX-e5e5e5e5e5">e5e5e5e5e5 · S4144 in src/auth.ts — retries exhausted (Tirion ended with permission_fail (exit 4) and left no change.)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=owner_timber&amp;issues=AX-88b8b8b8b8&amp;open=AX-88b8b8b8b8">88b8b8b8b8 · S3358 in src/mesh.ts — behavior regression, retries exhausted (behavior gate failed: make monument/silhouette-gate MONUMENT=khue-van-cac)</a></li>
+</ul>
+</section>
+<section>
+<h2>Receipt</h2>
+<table>
+<tr><th>What</th><th>Value</th></tr>
+<tr><td>Total runtime</td><td>7h00m</td></tr>
+<tr><td>Down after a crash</td><td>2m30s</td></tr>
+<tr><td>Waiting on SonarQube</td><td>1h16m</td></tr>
+<tr><td>Working vs waiting (time we were up)</td><td>82% working, 18% waiting</td></tr>
+<tr><td>Tirion runs</td><td>9</td></tr>
+<tr><td>Omega triage calls</td><td>7</td></tr>
+<tr><td>Omega (triage)</td><td>$0.01 · 12900 tokens</td></tr>
+<tr><td>Tirion</td><td>$0.69 · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Total spend</td><td>$0.71</td></tr>
+</table>
+</section>
+</main>
+</body>
+</html>

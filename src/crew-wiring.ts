@@ -9,7 +9,7 @@ import { CrewLedger, localDate } from "./crew-log.js";
 import { blobSha, defaultRunner, type Runner } from "./git.js";
 import { MemoryStore, type RecordStore } from "./memory-store.js";
 import type { ScoutGit } from "./scout.js";
-import { SonarClient } from "./sonar.js";
+import { REPORT_METRICS, SonarClient } from "./sonar.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
 import { createTirionDeps, DEFAULT_STATE_DIR, sweepOnStartup } from "./tirion.js";
 import {
@@ -26,7 +26,7 @@ import { runIssue, type WorkflowDeps } from "./workflow.js";
 /** The Sonar calls the crew makes. `SonarClient` is the real one; the plug-test fixture brings a fake. */
 export type CrewSonar = Pick<
   SonarClient,
-  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis"
+  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis" | "getMeasures"
 >;
 
 /** Replaces the outside world: for the plug-test fixture and for tests. Unset means the real thing. */
@@ -166,6 +166,7 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     },
     reconcile: workflow.reconcile,
     workflow,
+    measures: () => sonar.getMeasures(target.sonar_project, REPORT_METRICS),
   };
 }
 

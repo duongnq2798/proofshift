@@ -18,7 +18,7 @@ import type { ReconcileDeps } from "./reconcile.js";
 import type { SonarClient } from "./sonar.js";
 import { runTirion, type TirionDeps } from "./tirion.js";
 import { runVerify } from "./verify.js";
-import type { FixContext, WorkflowOps } from "./workflow.js";
+import type { FileComplexity, FixContext, WorkflowOps } from "./workflow.js";
 
 export interface WorkflowOpsOptions {
   target: TargetConfig;
@@ -26,7 +26,7 @@ export interface WorkflowOpsOptions {
   repoDir: string;
   /** Directory holding one worktree per key. */
   worktreeRoot: string;
-  sonar: Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues">;
+  sonar: Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues" | "getMeasures">;
   loadFixContext: (record: Parameters<WorkflowOps["loadFixContext"]>[0]) => Promise<FixContext>;
   tirionDeps?: TirionDeps;
   /** The executable that stands in for `tirion` (the plug-test fixture's fake). */
@@ -77,6 +77,22 @@ export function createReconcileDeps(
   };
 }
 
+/** Cognitive complexity of one file on the base branch and in the pull request; a side Sonar has no value for is undefined. */
+async function fileComplexity(
+  options: Pick<WorkflowOpsOptions, "target" | "sonar">,
+  prNumber: number,
+  filePath: string,
+): Promise<FileComplexity> {
+  const { target, sonar } = options;
+  const component = `${target.sonar_project}:${filePath}`;
+  const read = async (scope: { pullRequest?: number; branch?: string }): Promise<number | undefined> => {
+    const value = (await sonar.getMeasures(component, ["cognitive_complexity"], scope))["cognitive_complexity"];
+    return value === undefined || !Number.isFinite(Number(value)) ? undefined : Number(value);
+  };
+  const [base, head] = [await read({ branch: target.base_branch }), await read({ pullRequest: prNumber })];
+  return { base, head };
+}
+
 /** Binds the workflow's side effects to one target: its repo slug, Sonar project and verify settings. */
 export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
   const { target, repoDir, worktreeRoot, sonar, run } = options;
@@ -97,6 +113,7 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
     mergePr: (prNumber, expectedHeadSha) => mergePr(target.repo, prNumber, expectedHeadSha, run),
     getPullRequestGate: (prNumber) => sonar.getPullRequestGate(target.sonar_project, prNumber),
     getPullRequestAnalysis: (prNumber) => sonar.getPullRequestAnalysis(target.sonar_project, prNumber),
+    getFileComplexity: (prNumber, filePath) => fileComplexity(options, prNumber, filePath),
     getPullRequestIssues: (prNumber) =>
       sonar.searchIssues(target.sonar_project, {
         types: target.issue_filter.types,

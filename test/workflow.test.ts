@@ -149,7 +149,7 @@ const ISSUE: SonarIssue = {
 interface Fakes {
   deps: WorkflowDeps;
   world: World;
-  ops: { [K in keyof WorkflowOps]: ReturnType<typeof vi.fn<WorkflowOps[K]>> };
+  ops: { [K in keyof WorkflowOps]-?: ReturnType<typeof vi.fn<NonNullable<WorkflowOps[K]>>> };
 }
 
 let stateDir: string;
@@ -209,7 +209,7 @@ function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
     getPullRequestGate: vi.fn<WorkflowOps["getPullRequestGate"]>(async () => ({
       status: world.gateFor(world.pr?.headRefOid ?? ""),
       conditions: [
-        { status: "ERROR", metricKey: "new_reliability_rating", comparator: "GT", errorThreshold: "1", actualValue: "2" },
+        { status: world.gateFor(world.pr?.headRefOid ?? "") === "ERROR" ? "ERROR" : "OK", metricKey: "new_reliability_rating", comparator: "GT", errorThreshold: "1", actualValue: "2" },
         { status: "OK", metricKey: "new_coverage" },
       ],
     })),
@@ -219,6 +219,7 @@ function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
       world.staleAnalysisPolls = Math.max(0, world.staleAnalysisPolls - 1);
       return { gateStatus: world.gateFor(head), commitSha, analysisDate: undefined };
     }),
+    getFileComplexity: vi.fn<NonNullable<WorkflowOps["getFileComplexity"]>>(async () => ({ base: 12, head: 9 })),
     getPullRequestIssues: vi.fn<WorkflowOps["getPullRequestIssues"]>(async () => [
       { ...ISSUE, key: "AX9", rule: "typescript:S1000", severity: "MAJOR", message: "New smell" },
     ]),
@@ -350,6 +351,42 @@ describe("runIssue happy path", () => {
     expect(existsSync(`${omegaCheckpointFile(stateDir, KEY)}.tmp`)).toBe(false);
     const artifacts = JSON.parse(readFileSync(artifactsFile(stateDir, KEY), "utf8")) as { tirion: { summary: string } };
     expect(artifacts.tirion.summary).toBe("sort with a comparator");
+  });
+
+  it("logs what the morning report reads: the gate verdict, the file's complexity and the defect counts", async () => {
+    const f = makeFakes(makeWorld());
+    const judged: VerifyItemResult = {
+      ...verifyResult(true),
+      mode: "no-regression",
+      head: { count: 8, lines: [] },
+      baseline: { count: 8, lines: [], cmd: "make gate", baseSha: BASE, exitCode: 1, recordedAt: "t" },
+    };
+    f.world.verifyOutcomes = [{ ok: true, results: [verifyResult(true), judged], skipped: [] }];
+    await runIssue(queued(), f.deps);
+    const detail = (kind: string): string | undefined => f.world.ledger.find((e) => e.kind === kind)?.detail;
+    expect(detail("verify")).toBe("pass: 2/2 commands ok, 0 skipped defects=8->8");
+    expect(detail("gate")).toBe("pr=7 status=OK failed=none");
+    expect(detail("complexity")).toBe("pr=7 file=pkg/src/a.ts base=12 head=9");
+    expect(f.ops.getFileComplexity).toHaveBeenCalledWith(7, "pkg/src/a.ts");
+  });
+
+  it("names the failed conditions in the gate event, and logs no complexity Sonar has no value for", async () => {
+    const world = makeWorld();
+    world.gateFor = (head) => (head === sha(1) ? "ERROR" : "OK");
+    const f = makeFakes(world);
+    f.ops.getFileComplexity.mockResolvedValue({ base: 12, head: undefined });
+    await runIssue(queued(), f.deps);
+    const gates = world.ledger.filter((e) => e.kind === "gate").map((e) => e.detail);
+    expect(gates).toEqual(["pr=7 status=ERROR failed=new_reliability_rating", "pr=7 status=OK failed=none"]);
+    expect(world.ledger.some((e) => e.kind === "complexity")).toBe(false);
+  });
+
+  it("does not let a failing complexity lookup stop the issue", async () => {
+    const f = makeFakes(makeWorld());
+    f.ops.getFileComplexity.mockRejectedValue(new Error("HTTP 404"));
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("MERGED");
+    expect(f.world.ledger.some((e) => e.kind === "complexity")).toBe(false);
   });
 
   it("waits for the analysis of the pushed head before reading the gate", async () => {
