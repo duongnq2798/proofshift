@@ -1,11 +1,12 @@
 import { access } from "node:fs/promises";
+import type { ModelProvider } from "@future-agi/omega-core";
 import path from "node:path";
 import { Budget, restoredMicros } from "./budget.js";
 import type { ProofShiftConfig, TargetConfig } from "./config.js";
 import type { CrewDeps, TargetRuntime } from "./crew.js";
 import { createFixContextLoader, IssueDirectory } from "./crew-context.js";
 import { CrewLedger, localDate } from "./crew-log.js";
-import { blobSha, defaultRunner } from "./git.js";
+import { blobSha, defaultRunner, type Runner } from "./git.js";
 import { MemoryStore, type RecordStore } from "./memory-store.js";
 import type { ScoutGit } from "./scout.js";
 import { SonarClient } from "./sonar.js";
@@ -22,6 +23,23 @@ import {
 import { createReconcileDeps, createWorkflowOps } from "./workflow-ops.js";
 import { runIssue, type WorkflowDeps } from "./workflow.js";
 
+/** The Sonar calls the crew makes. `SonarClient` is the real one; the plug-test fixture brings a fake. */
+export type CrewSonar = Pick<
+  SonarClient,
+  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis"
+>;
+
+/** Replaces the outside world: for the plug-test fixture and for tests. Unset means the real thing. */
+export interface CrewOverrides {
+  sonar?: CrewSonar;
+  /** Stands in for `gh`. */
+  gh?: Runner;
+  /** Stands in for the `tirion` executable. */
+  tirionCommand?: string;
+  /** The model behind Triage. */
+  triage?: ModelProvider;
+}
+
 export interface CrewWiringOptions {
   config: ProofShiftConfig;
   projectRoot: string;
@@ -32,6 +50,7 @@ export interface CrewWiringOptions {
   /** Only this target (by name); all targets when undefined. */
   targetName?: string;
   verifyAll?: boolean;
+  overrides?: CrewOverrides;
   now?: () => Date;
 }
 
@@ -81,7 +100,7 @@ const dryRunGit: ScoutGit = {
 
 interface Shared {
   options: CrewWiringOptions;
-  sonar: SonarClient;
+  sonar: CrewSonar;
   store: RecordStore;
   ledger: CrewLedger;
   stateDir: string;
@@ -109,7 +128,17 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
       return (await exists(worktree)) ? worktree : repoDir;
     },
   });
-  const opsOptions = { target, repoDir, worktreeRoot, sonar, loadFixContext, ...(tirionDeps ? { tirionDeps } : {}) };
+  const { gh, tirionCommand } = options.overrides ?? {};
+  const opsOptions = {
+    target,
+    repoDir,
+    worktreeRoot,
+    sonar,
+    loadFixContext,
+    ...(tirionDeps ? { tirionDeps } : {}),
+    ...(gh ? { run: gh } : {}),
+    ...(tirionCommand ? { tirionCommand } : {}),
+  };
   const { pacing, max_retries_per_issue: maxRetries } = options.config;
   const workflow: WorkflowDeps = {
     target,
@@ -140,7 +169,8 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
   };
 }
 
-function triageProvider(options: CrewWiringOptions) {
+function triageProvider(options: CrewWiringOptions): ModelProvider {
+  if (options.overrides?.triage !== undefined) return options.overrides.triage;
   const real = createAnthropicTriageProvider(options.env);
   if (real !== undefined) return real;
   if (!options.dryRun) throw new Error("ANTHROPIC_API_KEY is not set; Triage needs a model (see .env.example)");
@@ -162,7 +192,8 @@ export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDe
     lookup: (key) => store.load(key),
     observe: (event) => budget.observe(event),
   });
-  const shared: Shared = { options, sonar: new SonarClient({ token: options.env["SONAR_TOKEN"] ?? "" }), store, ledger, stateDir, now };
+  const shared: Shared = { options, sonar: options.overrides?.sonar ?? new SonarClient({ token: options.env["SONAR_TOKEN"] ?? "" }),
+    store, ledger, stateDir, now };
   const tirionDeps = options.dryRun ? undefined : createTirionDeps(options.projectRoot);
   return {
     targets: pickTargets(options.config, options.targetName).map((target) => targetRuntime(shared, target, tirionDeps)),

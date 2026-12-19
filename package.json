@@ -13,7 +13,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "crew": "tsx src/cli.ts crew",
-    "plug-test": "node scripts/not-implemented.mjs",
+    "plug-test": "tsx scripts/plug-test.ts",
     "report": "node scripts/not-implemented.mjs"
   },
   "dependencies": {

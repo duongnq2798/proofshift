@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./config.js";
 import { runCrew } from "./crew.js";
-import { createCrewDeps } from "./crew-wiring.js";
+import { createCrewDeps, type CrewOverrides } from "./crew-wiring.js";
 
 export const DEFAULT_CONFIG_FILE = "proofshift.yml";
 export const DEFAULT_HOURS = 7;
@@ -69,7 +69,8 @@ function installSignalHandlers(print: (line: string) => void): () => boolean {
   return () => stopping;
 }
 
-async function crewCommand(argv: readonly string[]): Promise<void> {
+/** `crew`. The plug-test fixture calls it with `overrides` that swap Sonar, `gh` and Tirion for fakes. */
+export async function crewCommand(argv: readonly string[], overrides?: CrewOverrides): Promise<void> {
   const args = parseCrewArgs(argv);
   if (existsSync(".env")) process.loadEnvFile(".env");
   const print = (line: string): void => console.log(line);
@@ -82,6 +83,7 @@ async function crewCommand(argv: readonly string[]): Promise<void> {
     shouldStop: installSignalHandlers(print),
     dryRun: args.dryRun,
     verifyAll: args.verifyAll,
+    ...(overrides === undefined ? {} : { overrides }),
     ...(args.target === undefined ? {} : { targetName: args.target }),
   });
   const summary = await runCrew(deps, {

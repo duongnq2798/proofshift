@@ -29,6 +29,8 @@ export interface WorkflowOpsOptions {
   sonar: Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues">;
   loadFixContext: (record: Parameters<WorkflowOps["loadFixContext"]>[0]) => Promise<FixContext>;
   tirionDeps?: TirionDeps;
+  /** The executable that stands in for `tirion` (the plug-test fixture's fake). */
+  tirionCommand?: string;
   /** Runs `gh`. Defaults to the real one. */
   run?: Runner;
 }
@@ -87,7 +89,8 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
       findCommitWithTrailer(worktree, branch, key, baseSha, attempt),
     commit: commitWithTrailers,
     changedFiles,
-    runTirion: (opts) => runTirion(opts, options.tirionDeps),
+    runTirion: (opts) =>
+      runTirion(options.tirionCommand === undefined ? opts : { command: options.tirionCommand, ...opts }, options.tirionDeps),
     runVerify,
     pushBranch,
     createPr: (input) => createPr(target.repo, input, run),
