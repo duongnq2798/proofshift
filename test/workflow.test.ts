@@ -1,0 +1,662 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parseConfig } from "../src/config.js";
+import type { PrInfo } from "../src/git.js";
+import type { GateStatus, SonarIssue } from "../src/sonar.js";
+import type { IssueRecord } from "../src/state.js";
+import type { LedgerEvent } from "../src/store.js";
+import type { TirionExitClass, TirionRunResult } from "../src/tirion.js";
+import type { VerifyItemResult, VerifyOutcome } from "../src/verify.js";
+import {
+  artifactsFile,
+  loadOmegaCheckpoint,
+  omegaCheckpointFile,
+  runIssue,
+  writeJsonAtomic,
+  type WorkflowDeps,
+  type WorkflowOps,
+} from "../src/workflow.js";
+
+const KEY = "abc1234567";
+const BASE = "b".repeat(40);
+const ROOT = "/wt";
+
+const TARGET = parseConfig({
+  targets: [
+    {
+      name: "timber",
+      repo: "owner/timber",
+      sonar_project: "owner_timber",
+      verify_cpu: ["npm run lint", { cmd: "make gate", mode: "no-regression" }],
+    },
+  ],
+}).targets[0]!;
+
+function queued(extra: Partial<IssueRecord> = {}): IssueRecord {
+  return {
+    key: KEY,
+    target: "timber",
+    sonarIssueKey: "AX1",
+    rule: "typescript:S2871",
+    severity: "CRITICAL",
+    filePath: "pkg/src/a.ts",
+    line: 3,
+    baseSha: BASE,
+    state: "QUEUED",
+    attempt: 0,
+    tirionSessionId: `ps-${KEY}`,
+    branch: `proofshift/${KEY}`,
+    history: [],
+    ...extra,
+  };
+}
+
+function sha(n: number): string {
+  return `c${n}`.padEnd(40, "0");
+}
+
+function tirionResult(cls: TirionExitClass = "ok", extra: Partial<TirionRunResult> = {}): TirionRunResult {
+  return {
+    class: cls,
+    exitCode: cls === "ok" ? 0 : 1,
+    sessionId: `ps-${KEY}`,
+    tirionSessionId: "sess_1",
+    usdMicros: 90_000,
+    finalText: "done",
+    structured: { changed_files: ["pkg/src/a.ts"], summary: "sort with a comparator", behavior_risk: "none" },
+    ...extra,
+  };
+}
+
+function verifyResult(ok: boolean): VerifyItemResult {
+  return {
+    cmd: "npm run lint",
+    mode: "pass",
+    exitCode: ok ? 0 : 1,
+    durationMs: 1200,
+    outputTail: ok ? "clean" : "1 problem",
+    ok,
+    ...(ok ? {} : { reason: "exit code 1" }),
+  };
+}
+
+function verifyOutcome(ok: boolean): VerifyOutcome {
+  return { ok, results: [verifyResult(ok)], skipped: [] };
+}
+
+/** One TirionRunResult plus whether it leaves a diff in the worktree. */
+interface TirionStep {
+  result: TirionRunResult;
+  diff: boolean;
+}
+
+interface World {
+  exists: boolean;
+  head: string;
+  pendingDiff: boolean;
+  commits: { attempt: number; sha: string }[];
+  pushed: number;
+  pr: PrInfo | undefined;
+  prState: string;
+  changed: string[];
+  tirionSteps: TirionStep[];
+  verifyOutcomes: VerifyOutcome[];
+  /** The gate verdict for a given head sha. */
+  gateFor: (head: string) => GateStatus;
+  /** Number of polls that still answer with the previous analysis. */
+  staleAnalysisPolls: number;
+  saved: IssueRecord[];
+  ledger: LedgerEvent[];
+  clock: number;
+  sleeps: number[];
+}
+
+function makeWorld(): World {
+  return {
+    exists: false,
+    head: BASE,
+    pendingDiff: false,
+    commits: [],
+    pushed: 0,
+    pr: undefined,
+    prState: "OPEN",
+    changed: ["pkg/src/a.ts"],
+    tirionSteps: [],
+    verifyOutcomes: [],
+    gateFor: () => "OK",
+    staleAnalysisPolls: 0,
+    saved: [],
+    ledger: [],
+    clock: Date.parse("2026-12-22T20:00:00Z"),
+    sleeps: [],
+  };
+}
+
+const ISSUE: SonarIssue = {
+  key: "AX1",
+  rule: "typescript:S2871",
+  severity: "CRITICAL",
+  type: "BUG",
+  component: "p:pkg/src/a.ts",
+  filePath: "pkg/src/a.ts",
+  line: 3,
+  message: "Provide a compare function",
+  status: "OPEN",
+};
+
+interface Fakes {
+  deps: WorkflowDeps;
+  world: World;
+  ops: { [K in keyof WorkflowOps]: ReturnType<typeof vi.fn<WorkflowOps[K]>> };
+}
+
+let stateDir: string;
+
+function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
+  const nextTirion = (): TirionStep => world.tirionSteps.shift() ?? { result: tirionResult(), diff: true };
+  const ops = {
+    loadFixContext: vi.fn<WorkflowOps["loadFixContext"]>(async () => ({
+      issue: ISSUE,
+      rule: { key: "typescript:S2871", name: "Compare function", htmlDesc: "<p>Use one.</p>" },
+      target: { pkg: "pkg" },
+      allowedPaths: ["pkg/src/a.ts", "pkg/test/**"],
+    })),
+    ensureWorktree: vi.fn<WorkflowOps["ensureWorktree"]>(async (key) => {
+      world.exists = true;
+      return path.resolve(ROOT, key);
+    }),
+    resetWorktree: vi.fn<WorkflowOps["resetWorktree"]>(async () => {
+      world.head = BASE;
+      world.commits = [];
+    }),
+    headSha: vi.fn<WorkflowOps["headSha"]>(async () => world.head),
+    findAttemptCommit: vi.fn<WorkflowOps["findAttemptCommit"]>(
+      async (_wt, _branch, _key, _base, attempt) => world.commits.find((c) => c.attempt === attempt)?.sha,
+    ),
+    commit: vi.fn<WorkflowOps["commit"]>(async (_wt, info) => {
+      if (!world.pendingDiff) return undefined;
+      world.pendingDiff = false;
+      const commit = { attempt: info.attempt, sha: sha(world.commits.length + 1) };
+      world.commits.push(commit);
+      world.head = commit.sha;
+      return commit.sha;
+    }),
+    changedFiles: vi.fn<WorkflowOps["changedFiles"]>(async () => world.changed),
+    runTirion: vi.fn<WorkflowOps["runTirion"]>(async () => {
+      const step = nextTirion();
+      world.pendingDiff = step.diff;
+      return step.result;
+    }),
+    runVerify: vi.fn<WorkflowOps["runVerify"]>(async () => world.verifyOutcomes.shift() ?? verifyOutcome(true)),
+    pushBranch: vi.fn<WorkflowOps["pushBranch"]>(async () => {
+      world.pushed += 1;
+    }),
+    createPr: vi.fn<WorkflowOps["createPr"]>(async () => {
+      world.pr = {
+        number: 7,
+        headRefOid: world.head,
+        state: world.prState,
+        url: "https://example.test/pr/7",
+      };
+      return world.pr;
+    }),
+    mergePr: vi.fn<WorkflowOps["mergePr"]>(async () => {
+      if (world.pr) world.pr = { ...world.pr, state: "MERGED" };
+      return "merged";
+    }),
+    getPullRequestGate: vi.fn<WorkflowOps["getPullRequestGate"]>(async () => ({
+      status: world.gateFor(world.pr?.headRefOid ?? ""),
+      conditions: [
+        { status: "ERROR", metricKey: "new_reliability_rating", comparator: "GT", errorThreshold: "1", actualValue: "2" },
+        { status: "OK", metricKey: "new_coverage" },
+      ],
+    })),
+    getPullRequestAnalysis: vi.fn<WorkflowOps["getPullRequestAnalysis"]>(async () => {
+      const head = world.pr?.headRefOid ?? "";
+      const commitSha = world.staleAnalysisPolls > 0 ? "old".padEnd(40, "0") : head;
+      world.staleAnalysisPolls = Math.max(0, world.staleAnalysisPolls - 1);
+      return { gateStatus: world.gateFor(head), commitSha, analysisDate: undefined };
+    }),
+    getPullRequestIssues: vi.fn<WorkflowOps["getPullRequestIssues"]>(async () => [
+      { ...ISSUE, key: "AX9", rule: "typescript:S1000", severity: "MAJOR", message: "New smell" },
+    ]),
+  };
+  const deps: WorkflowDeps = {
+    target: TARGET,
+    maxRetries: 2,
+    sonarPollMs: 30_000,
+    sonarTimeoutMs: 20 * 60_000,
+    projectRoot: stateDir,
+    stateDir,
+    ops,
+    store: {
+      save: async (record) => {
+        world.saved.push(structuredClone(record));
+      },
+    },
+    ledger: {
+      append: async (event) => {
+        world.ledger.push(event);
+      },
+    },
+    reconcile: {
+      worktreeRoot: ROOT,
+      fs: { exists: async () => world.exists },
+      git: {
+        headSha: async () => world.head,
+        isDirty: async () => false,
+        findCommitWithTrailer: async () => world.commits.at(-1)?.sha,
+        findRemoteBranch: async () => (world.pushed > 0 ? world.head : undefined),
+      },
+      gh: { findPrByHead: async () => world.pr },
+      sonar: {
+        getPullRequestAnalysis: async () => ({
+          gateStatus: world.gateFor(world.pr?.headRefOid ?? ""),
+          commitSha: world.pr?.headRefOid ?? "",
+          analysisDate: undefined,
+        }),
+      },
+      warn: () => undefined,
+    },
+    now: () => new Date(world.clock),
+    sleep: async (ms) => {
+      world.sleeps.push(ms);
+      world.clock += ms;
+    },
+    ...overrides,
+  };
+  return { deps, world, ops };
+}
+
+function lastSaved(world: World): IssueRecord {
+  const record = world.saved.at(-1);
+  if (record === undefined) throw new Error("nothing saved");
+  return record;
+}
+
+function transitions(world: World): string[] {
+  return world.ledger.filter((e) => e.kind === "transition").map((e) => `${e.from}>${e.to}`);
+}
+
+beforeEach(() => {
+  stateDir = mkdtempSync(path.join(tmpdir(), "ps-workflow-"));
+});
+
+afterEach(() => {
+  rmSync(stateDir, { recursive: true, force: true });
+});
+
+describe("runIssue happy path", () => {
+  it("reaches MERGED and calls Tirion once", async () => {
+    const f = makeFakes(makeWorld());
+    const result = await runIssue(queued(), f.deps);
+    expect(result).toMatchObject({ status: "succeeded", resumed: false });
+    expect(result.record.state).toBe("MERGED");
+    expect(result.record).toMatchObject({ prNumber: 7, headSha: sha(1), attempt: 0 });
+    expect(lastSaved(f.world)).toEqual(result.record);
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(1);
+    expect(f.ops.createPr).toHaveBeenCalledTimes(1);
+    expect(f.ops.mergePr).toHaveBeenCalledWith(7, sha(1));
+    expect(transitions(f.world)).toEqual([
+      "QUEUED>WORKTREE_READY",
+      "WORKTREE_READY>TIRION_RUNNING",
+      "TIRION_RUNNING>LOCAL_VERIFIED",
+      "LOCAL_VERIFIED>PR_OPEN",
+      "PR_OPEN>SONAR_PENDING",
+      "SONAR_PENDING>GATE_PASSED",
+      "GATE_PASSED>MERGED",
+    ]);
+  });
+
+  it("sends Tirion the session id and the fix prompt, and commits with attempt 1", async () => {
+    const f = makeFakes(makeWorld());
+    await runIssue(queued(), f.deps);
+    const options = f.ops.runTirion.mock.calls[0]![0];
+    expect(options.sessionId).toBe(`ps-${KEY}`);
+    expect(options.worktree).toBe(path.resolve(ROOT, KEY));
+    expect(options.task).toContain("Rule: typescript:S2871");
+    expect(options.task).toContain("npm --prefix pkg test");
+    expect(options.task).not.toContain("failed");
+    expect(f.ops.commit.mock.calls[0]![1]).toMatchObject({ key: KEY, attempt: 1, issueKey: "AX1", rule: "typescript:S2871" });
+  });
+
+  it("runs the behavior gate with the package as workspace and shows the table in the PR body", async () => {
+    const f = makeFakes(makeWorld());
+    f.world.verifyOutcomes = [verifyOutcome(true)];
+    await runIssue(queued(), f.deps);
+    const [, items, options] = f.ops.runVerify.mock.calls[0]!;
+    expect(items).toBe(TARGET.verify_cpu);
+    expect(options).toMatchObject({ key: KEY, baseSha: BASE, vars: { workspace: "pkg" }, all: false });
+    expect(options.baselineDir).toBe(path.join(stateDir, "baselines"));
+    const pr = f.ops.createPr.mock.calls[0]![0];
+    expect(pr).toMatchObject({ branch: `proofshift/${KEY}`, base: "main" });
+    expect(pr.title).toBe("fix(typescript:S2871): sort with a comparator");
+    expect(pr.body).toContain("`npm run lint`");
+    expect(pr.body).toContain("Provide a compare function");
+    expect(pr.body).toContain("sort with a comparator");
+    expect(pr.body).toContain(`ProofShift-Key: ${KEY}`);
+  });
+
+  it("saves the record and a ledger event after every step, and the Omega checkpoint to disk", async () => {
+    const f = makeFakes(makeWorld());
+    await runIssue(queued(), f.deps);
+    const steps = f.world.ledger.filter((e) => e.kind === "step").map((e) => e.detail.split(" ")[0]);
+    expect(steps).toEqual(["prepare", "fix", "verify", "pr", "gate", "merge"]);
+    expect(f.world.ledger.find((e) => e.kind === "tirion")?.detail).toContain("usdMicros=90000");
+    expect(existsSync(omegaCheckpointFile(stateDir, KEY))).toBe(true);
+    expect(existsSync(`${omegaCheckpointFile(stateDir, KEY)}.tmp`)).toBe(false);
+    const artifacts = JSON.parse(readFileSync(artifactsFile(stateDir, KEY), "utf8")) as { tirion: { summary: string } };
+    expect(artifacts.tirion.summary).toBe("sort with a comparator");
+  });
+
+  it("waits for the analysis of the pushed head before reading the gate", async () => {
+    const world = makeWorld();
+    world.staleAnalysisPolls = 2;
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("MERGED");
+    expect(world.sleeps).toEqual([30_000, 30_000]);
+  });
+});
+
+describe("runIssue is idempotent", () => {
+  it("does nothing for a MERGED or REFUSED record", async () => {
+    for (const state of ["MERGED", "REFUSED"] as const) {
+      const f = makeFakes(makeWorld());
+      const record = queued({ state, prNumber: 7 });
+      const result = await runIssue(record, f.deps);
+      expect(result).toEqual({ record, status: "skipped", resumed: false });
+      for (const op of Object.values(f.ops)) expect(op).not.toHaveBeenCalled();
+      expect(f.world.saved).toEqual([]);
+      expect(f.world.ledger).toEqual([]);
+    }
+  });
+
+  it("does nothing when run again after a merge", async () => {
+    const f = makeFakes(makeWorld());
+    const first = await runIssue(queued(), f.deps);
+    const calls = f.ops.runTirion.mock.calls.length;
+    const events = f.world.ledger.length;
+    const again = await runIssue(first.record, f.deps);
+    expect(again.status).toBe("skipped");
+    expect(f.ops.runTirion.mock.calls.length).toBe(calls);
+    expect(f.ops.mergePr).toHaveBeenCalledTimes(1);
+    expect(f.world.ledger).toHaveLength(events);
+  });
+
+  it("resumes from the checkpoint after fix without calling Tirion again", async () => {
+    const f = makeFakes(makeWorld());
+    f.ops.runVerify.mockRejectedValueOnce(new Error("power cut"));
+    const crashed = await runIssue(queued(), f.deps);
+    expect(crashed.status).toBe("failed");
+    expect(crashed.record.state).toBe("TIRION_RUNNING");
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+
+    const resumed = await runIssue(lastSaved(f.world), f.deps);
+    expect(resumed).toMatchObject({ status: "succeeded", resumed: true });
+    expect(resumed.record.state).toBe("MERGED");
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.commit).toHaveBeenCalledTimes(1);
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(2);
+    expect(f.ops.createPr).toHaveBeenCalledTimes(1);
+  });
+
+  it("re-runs a fix step that crashed after the commit without running Tirion again", async () => {
+    const f = makeFakes(makeWorld());
+    f.ops.changedFiles.mockRejectedValueOnce(new Error("power cut"));
+    const crashed = await runIssue(queued(), f.deps);
+    expect(crashed.status).toBe("failed");
+    expect(f.world.commits).toHaveLength(1);
+
+    const resumed = await runIssue(lastSaved(f.world), f.deps);
+    expect(resumed.record.state).toBe("MERGED");
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.commit).toHaveBeenCalledTimes(1);
+    expect(f.world.commits).toHaveLength(1);
+  });
+
+  it("does not open a second PR or merge twice when the merge step is re-run", async () => {
+    const f = makeFakes(makeWorld());
+    f.ops.mergePr.mockRejectedValueOnce(new Error("network"));
+    const crashed = await runIssue(queued(), f.deps);
+    expect(crashed.status).toBe("failed");
+    expect(crashed.record.state).toBe("GATE_PASSED");
+    const resumed = await runIssue(lastSaved(f.world), f.deps);
+    expect(resumed.record.state).toBe("MERGED");
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(1);
+    expect(f.ops.createPr).toHaveBeenCalledTimes(1);
+    expect(f.ops.mergePr).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts fresh when the saved checkpoint has nothing left to run", async () => {
+    const f = makeFakes(makeWorld());
+    await runIssue(queued(), f.deps);
+    expect(await loadOmegaCheckpoint(omegaCheckpointFile(stateDir, KEY))).toBeUndefined();
+  });
+
+  it("recreates a worktree that vanished before the fix", async () => {
+    const f = makeFakes(makeWorld());
+    const record = queued({ state: "WORKTREE_READY" });
+    const result = await runIssue(record, f.deps);
+    expect(result.record.state).toBe("MERGED");
+    expect(f.ops.ensureWorktree).toHaveBeenCalledTimes(1);
+  });
+
+  it("adopts a PR that someone merged meanwhile", async () => {
+    const world = makeWorld();
+    world.prState = "MERGED";
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", prNumber: 7 });
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+    expect(transitions(world).slice(-4)).toEqual([
+      "LOCAL_VERIFIED>PR_OPEN",
+      "PR_OPEN>SONAR_PENDING",
+      "SONAR_PENDING>GATE_PASSED",
+      "GATE_PASSED>MERGED",
+    ]);
+  });
+});
+
+describe("retries", () => {
+  it("retries once after a gate ERROR, tells Tirion why, then merges", async () => {
+    const world = makeWorld();
+    world.gateFor = (head) => (head === sha(1) ? "ERROR" : "OK");
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("MERGED");
+    expect(result.record.attempt).toBe(1);
+    expect(result.record.headSha).toBe(sha(2));
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    const retryTask = f.ops.runTirion.mock.calls[1]![0].task;
+    expect(retryTask).toContain("quality gate failed");
+    expect(retryTask).toContain("new_reliability_rating");
+    expect(retryTask).toContain("typescript:S1000");
+    expect(f.ops.commit.mock.calls.map(([, info]) => info.attempt)).toEqual([1, 2]);
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(2);
+    expect(f.ops.createPr).toHaveBeenCalledTimes(2);
+    expect(f.ops.mergePr).toHaveBeenCalledWith(7, sha(2));
+    expect(transitions(world)).toContain("SONAR_PENDING>GATE_FAILED");
+    expect(transitions(world)).toContain("GATE_FAILED>TIRION_RUNNING");
+  });
+
+  it("retries after a failed behavior gate with the failing output", async () => {
+    const world = makeWorld();
+    world.verifyOutcomes = [verifyOutcome(false), verifyOutcome(true)];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    const retryTask = f.ops.runTirion.mock.calls[1]![0].task;
+    expect(retryTask).toContain("failed the local behavior checks");
+    expect(retryTask).toContain("1 problem");
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses when the retries are exhausted", async () => {
+    const world = makeWorld();
+    world.verifyOutcomes = [verifyOutcome(false), verifyOutcome(false), verifyOutcome(false)];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "retries exhausted", attempt: 2 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    expect(f.ops.pushBranch).not.toHaveBeenCalled();
+    expect(f.ops.createPr).not.toHaveBeenCalled();
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+  });
+
+  it("refuses after gate failures once the retries are used up", async () => {
+    const world = makeWorld();
+    world.gateFor = () => "ERROR";
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "retries exhausted", attempt: 2 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+  });
+
+  it("refuses at the first failure when no retry is allowed", async () => {
+    const world = makeWorld();
+    world.verifyOutcomes = [verifyOutcome(false)];
+    const f = makeFakes(world, { maxRetries: 0 });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("REFUSED");
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses when the gate never answers in time", async () => {
+    const world = makeWorld();
+    world.gateFor = () => "NONE";
+    const f = makeFakes(world, { sonarTimeoutMs: 90_000 });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "SonarQube gate timed out" });
+    expect(world.sleeps).toEqual([30_000, 30_000, 30_000]);
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+  });
+});
+
+describe("refusals", () => {
+  it("refuses an out-of-scope diff and lists the files", async () => {
+    const world = makeWorld();
+    world.changed = ["pkg/src/a.ts", "pkg/src/b.ts", ".github/workflows/ci.yml"];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("REFUSED");
+    expect(result.record.refusedReason).toBe("out-of-scope changes: pkg/src/b.ts, .github/workflows/ci.yml");
+    expect(f.ops.runVerify).not.toHaveBeenCalled();
+    expect(f.ops.pushBranch).not.toHaveBeenCalled();
+  });
+
+  it("allows the test files the context names", async () => {
+    const world = makeWorld();
+    world.changed = ["pkg/src/a.ts", "pkg/test/a.test.ts"];
+    const f = makeFakes(world);
+    expect((await runIssue(queued(), f.deps)).record.state).toBe("MERGED");
+  });
+
+  it("refuses when Tirion changes nothing on the first attempt", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult(), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "Tirion made no changes" });
+    expect(f.ops.runVerify).not.toHaveBeenCalled();
+  });
+
+  it("refuses a PR that was closed without a merge", async () => {
+    const world = makeWorld();
+    world.prState = "CLOSED";
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "PR #7 is CLOSED" });
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+  });
+});
+
+describe("Tirion outcomes", () => {
+  it("reruns after exit 75 without counting an attempt", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("retryable", { exitCode: 75 }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 0 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    expect(f.ops.resetWorktree).not.toHaveBeenCalled();
+  });
+
+  it("resets the worktree and reruns after an unknown session, without counting", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("unknown_session", { exitCode: 3 }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 0 });
+    expect(f.ops.resetWorktree).toHaveBeenCalledWith(path.resolve(ROOT, KEY), BASE);
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a failed run and retries", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("attempt_failed", { finalText: "gave up" }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+    expect(f.ops.runTirion.mock.calls[1]![0].task).toContain("gave up");
+    expect(f.ops.commit.mock.calls.at(-1)![1].attempt).toBe(2);
+  });
+
+  it("sends a permission_fail with a diff on to the behavior gate", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("permission_fail"), diff: true }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 0 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts a permission_fail without a diff as an attempt", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("permission_fail"), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+  });
+
+  it("stops the run, keeping the state, when Tirion is interrupted", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("interrupted", { exitCode: 143 }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.status).toBe("failed");
+    expect(result.record.state).toBe("TIRION_RUNNING");
+    expect(result.record.attempt).toBe(0);
+    const resumed = await runIssue(lastSaved(world), f.deps);
+    expect(resumed.record.state).toBe("MERGED");
+  });
+});
+
+describe("writeJsonAtomic and loadOmegaCheckpoint", () => {
+  it("writes a file with no temp file left and reads a live checkpoint back", async () => {
+    const file = path.join(stateDir, "nested", "cp.json");
+    await writeJsonAtomic(file, { nextNodeIds: ["verify"], n: 1 });
+    expect(existsSync(`${file}.tmp`)).toBe(false);
+    expect(await loadOmegaCheckpoint(file)).toMatchObject({ nextNodeIds: ["verify"] });
+  });
+
+  it("ignores a missing, torn or finished checkpoint", async () => {
+    const file = path.join(stateDir, "cp.json");
+    expect(await loadOmegaCheckpoint(file)).toBeUndefined();
+    await writeJsonAtomic(file, { nextNodeIds: [] });
+    expect(await loadOmegaCheckpoint(file)).toBeUndefined();
+    await writeJsonAtomic(file, { other: true });
+    expect(await loadOmegaCheckpoint(file)).toBeUndefined();
+  });
+
+  it("keeps a failed checkpoint: its failed step runs again", async () => {
+    const file = path.join(stateDir, "cp.json");
+    await writeJsonAtomic(file, { phase: "failed", nextNodeIds: [] });
+    expect(await loadOmegaCheckpoint(file)).toMatchObject({ phase: "failed" });
+  });
+});

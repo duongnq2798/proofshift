@@ -58,6 +58,15 @@ describe("searchIssues", () => {
     expect(new Set(issues.map((i) => i.key)).size).toBe(69);
   });
 
+  it("asks for the issues of one pull request when `pullRequest` is set", async () => {
+    const { client, calls } = makeClient(issuesHandler);
+    await client.searchIssues(PROJECT, { types: ALL_TYPES, maxSeverity: "BLOCKER", pullRequest: 7 });
+    expect(calls.every((c) => c.url.searchParams.get("pullRequest") === "7")).toBe(true);
+    const plain = makeClient(issuesHandler);
+    await plain.client.searchIssues(PROJECT, { types: ALL_TYPES, maxSeverity: "BLOCKER" });
+    expect(plain.calls[0]!.url.searchParams.has("pullRequest")).toBe(false);
+  });
+
   it("stops after one page when the first page holds everything", async () => {
     const single = JSON.stringify({
       paging: { pageIndex: 1, pageSize: 500, total: 0 },

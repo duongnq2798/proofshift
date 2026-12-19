@@ -188,24 +188,22 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Finds a commit on `branch` (optionally only `baseSha..branch`) carrying the key trailer. */
+/**
+ * Finds a commit on `branch` (optionally only `baseSha..branch`) carrying the key trailer, and, when
+ * `attempt` is given, that attempt's trailer as well.
+ */
 export async function findCommitWithTrailer(
   worktree: string,
   branch: string,
   key: string,
   baseSha?: string,
+  attempt?: number,
 ): Promise<string | undefined> {
   const range = baseSha === undefined ? branch : `${baseSha}..${branch}`;
+  const greps = [`--grep=^${TRAILER_KEY}: ${escapeRegExp(key)}$`];
+  if (attempt !== undefined) greps.push(`--grep=^${TRAILER_ATTEMPT}: ${attempt}$`, "--all-match");
   try {
-    const out = await git(worktree, [
-      "log",
-      range,
-      "-E",
-      `--grep=^${TRAILER_KEY}: ${escapeRegExp(key)}$`,
-      "--format=%H",
-      "-n",
-      "1",
-    ]);
+    const out = await git(worktree, ["log", range, "-E", ...greps, "--format=%H", "-n", "1"]);
     return out.trim() || undefined;
   } catch {
     return undefined;

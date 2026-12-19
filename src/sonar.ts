@@ -52,6 +52,8 @@ export interface IssueQuery {
   types: readonly IssueType[];
   maxSeverity: Severity;
   statuses?: readonly string[];
+  /** Only the issues of this pull request's analysis. */
+  pullRequest?: number;
 }
 
 export interface SonarClientOptions {
@@ -162,7 +164,7 @@ export class SonarClient {
   async searchIssues(project: string, query: IssueQuery): Promise<SonarIssue[]> {
     const statuses = query.statuses ?? DEFAULT_STATUSES;
     const severities = SEVERITIES.filter((s) => severityRank(s) <= severityRank(query.maxSeverity));
-    const base = {
+    const base: Record<string, string> = {
       componentKeys: project,
       resolved: "false",
       ps: String(PAGE_SIZE),
@@ -170,6 +172,7 @@ export class SonarClient {
       severities: severities.join(","),
       statuses: statuses.join(","),
     };
+    if (query.pullRequest !== undefined) base.pullRequest = String(query.pullRequest);
     const all: SonarIssue[] = [];
     for (let page = 1; ; page++) {
       const body = IssuePageSchema.parse(await this.getJson("/api/issues/search", { ...base, p: String(page) }));

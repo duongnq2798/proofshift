@@ -1,0 +1,104 @@
+import { access } from "node:fs/promises";
+import type { TargetConfig } from "./config.js";
+import {
+  changedFiles,
+  commitWithTrailers,
+  createPr,
+  defaultRunner,
+  ensureWorktree,
+  findCommitWithTrailer,
+  findPrByHead,
+  findRemoteBranch,
+  mergePr,
+  pushBranch,
+  resetWorktree,
+  type Runner,
+} from "./git.js";
+import type { ReconcileDeps } from "./reconcile.js";
+import type { SonarClient } from "./sonar.js";
+import { runTirion, type TirionDeps } from "./tirion.js";
+import { runVerify } from "./verify.js";
+import type { FixContext, WorkflowOps } from "./workflow.js";
+
+export interface WorkflowOpsOptions {
+  target: TargetConfig;
+  /** The clone of the target repo that owns the worktrees. */
+  repoDir: string;
+  /** Directory holding one worktree per key. */
+  worktreeRoot: string;
+  sonar: Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues">;
+  loadFixContext: (record: Parameters<WorkflowOps["loadFixContext"]>[0]) => Promise<FixContext>;
+  tirionDeps?: TirionDeps;
+  /** Runs `gh`. Defaults to the real one. */
+  run?: Runner;
+}
+
+async function gitOut(cwd: string, args: readonly string[]): Promise<string> {
+  return (await defaultRunner("git", args, { cwd })).stdout;
+}
+
+export async function headSha(worktree: string): Promise<string> {
+  return (await gitOut(worktree, ["rev-parse", "HEAD"])).trim();
+}
+
+export async function isDirty(worktree: string): Promise<boolean> {
+  return (await gitOut(worktree, ["status", "--porcelain"])).trim() !== "";
+}
+
+async function pathExists(target: string): Promise<boolean> {
+  return access(target).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** The real git, GitHub and SonarQube checks behind `reconcile`. */
+export function createReconcileDeps(
+  options: Pick<WorkflowOpsOptions, "target" | "repoDir" | "worktreeRoot" | "sonar" | "run">,
+  warn: (message: string) => void = () => undefined,
+): ReconcileDeps {
+  const { target, repoDir } = options;
+  return {
+    worktreeRoot: options.worktreeRoot,
+    fs: { exists: pathExists },
+    git: {
+      headSha,
+      isDirty,
+      findCommitWithTrailer,
+      findRemoteBranch: (branch) => findRemoteBranch(repoDir, branch),
+    },
+    gh: { findPrByHead: (branch) => findPrByHead(target.repo, branch, options.run) },
+    sonar: {
+      getPullRequestAnalysis: (prNumber) => options.sonar.getPullRequestAnalysis(target.sonar_project, prNumber),
+    },
+    warn,
+  };
+}
+
+/** Binds the workflow's side effects to one target: its repo slug, Sonar project and verify settings. */
+export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
+  const { target, repoDir, worktreeRoot, sonar, run } = options;
+  return {
+    loadFixContext: options.loadFixContext,
+    ensureWorktree: (key, baseSha) => ensureWorktree(repoDir, key, baseSha, worktreeRoot),
+    resetWorktree,
+    headSha,
+    findAttemptCommit: (worktree, branch, key, baseSha, attempt) =>
+      findCommitWithTrailer(worktree, branch, key, baseSha, attempt),
+    commit: commitWithTrailers,
+    changedFiles,
+    runTirion: (opts) => runTirion(opts, options.tirionDeps),
+    runVerify,
+    pushBranch,
+    createPr: (input) => createPr(target.repo, input, run),
+    mergePr: (prNumber, expectedHeadSha) => mergePr(target.repo, prNumber, expectedHeadSha, run),
+    getPullRequestGate: (prNumber) => sonar.getPullRequestGate(target.sonar_project, prNumber),
+    getPullRequestAnalysis: (prNumber) => sonar.getPullRequestAnalysis(target.sonar_project, prNumber),
+    getPullRequestIssues: (prNumber) =>
+      sonar.searchIssues(target.sonar_project, {
+        types: target.issue_filter.types,
+        maxSeverity: "BLOCKER",
+        pullRequest: prNumber,
+      }),
+  };
+}

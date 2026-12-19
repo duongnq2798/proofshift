@@ -177,6 +177,19 @@ describe("trailer commits", () => {
     expect(await findCommitWithTrailer(again, "proofshift/missing", "k7")).toBeUndefined();
   });
 
+  it("finds a commit by attempt number", async () => {
+    const wt = await ensureWorktree(env.repo, "k6", env.baseSha, env.root);
+    editFile(wt, "export const a = 61;\n");
+    const first = await commitWithTrailers(wt, info("k6", 1));
+    editFile(wt, "export const a = 62;\n");
+    const second = await commitWithTrailers(wt, info("k6", 2));
+    const branch = "proofshift/k6";
+    expect(await findCommitWithTrailer(wt, branch, "k6", env.baseSha, 1)).toBe(first);
+    expect(await findCommitWithTrailer(wt, branch, "k6", env.baseSha, 2)).toBe(second);
+    expect(await findCommitWithTrailer(wt, branch, "k6", env.baseSha, 3)).toBeUndefined();
+    expect(await findCommitWithTrailer(wt, branch, "other", env.baseSha, 1)).toBeUndefined();
+  });
+
   it("writes all four trailers and keeps the summary on one subject line", async () => {
     const wt = await ensureWorktree(env.repo, "k8", env.baseSha, env.root);
     editFile(wt, "export const a = 8;\n");
