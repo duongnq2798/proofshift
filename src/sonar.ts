@@ -1,0 +1,272 @@
+import { z } from "zod";
+import { ISSUE_TYPES, SEVERITIES, severityRank, type Severity } from "./config.js";
+
+export const DEFAULT_SONAR_URL = "https://sonarcloud.io";
+export const DEFAULT_STATUSES = ["OPEN", "CONFIRMED", "REOPENED"];
+const PAGE_SIZE = 500;
+const MAX_RETRIES = 4;
+const BASE_BACKOFF_MS = 500;
+const MAX_RULE_DESC = 4000;
+
+export type IssueType = (typeof ISSUE_TYPES)[number];
+export type GateStatus = "OK" | "ERROR" | "NONE";
+
+export interface SonarIssue {
+  key: string;
+  rule: string;
+  severity: Severity;
+  type: IssueType;
+  component: string;
+  filePath: string;
+  line: number | undefined;
+  message: string;
+  status: string;
+}
+
+export interface GateCondition {
+  status: string;
+  metricKey: string;
+  comparator?: string;
+  errorThreshold?: string;
+  actualValue?: string;
+}
+
+export interface PullRequestGate {
+  status: GateStatus;
+  conditions: GateCondition[];
+}
+
+export interface PullRequestAnalysis {
+  gateStatus: GateStatus;
+  commitSha: string;
+  analysisDate: string | undefined;
+}
+
+export interface SonarRule {
+  key: string;
+  name: string;
+  htmlDesc: string;
+}
+
+export interface IssueQuery {
+  types: readonly IssueType[];
+  maxSeverity: Severity;
+  statuses?: readonly string[];
+}
+
+export interface SonarClientOptions {
+  baseUrl?: string;
+  token?: string;
+  fetch?: typeof fetch;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+export class SonarError extends Error {
+  constructor(
+    message: string,
+    readonly httpStatus?: number,
+  ) {
+    super(message);
+    this.name = "SonarError";
+  }
+}
+
+const IssueSchema = z.object({
+  key: z.string(),
+  rule: z.string(),
+  severity: z.enum(SEVERITIES),
+  type: z.enum(ISSUE_TYPES),
+  component: z.string(),
+  line: z.number().optional(),
+  message: z.string(),
+  status: z.string(),
+});
+
+const IssuePageSchema = z.object({
+  paging: z.object({ pageIndex: z.number(), pageSize: z.number(), total: z.number() }),
+  issues: z.array(IssueSchema),
+});
+
+const MeasuresSchema = z.object({
+  component: z.object({ measures: z.array(z.object({ metric: z.string(), value: z.string().optional() })) }),
+});
+
+const GateSchema = z.object({
+  projectStatus: z.object({
+    status: z.string(),
+    conditions: z
+      .array(
+        z.object({
+          status: z.string(),
+          metricKey: z.string(),
+          comparator: z.string().optional(),
+          errorThreshold: z.string().optional(),
+          actualValue: z.string().optional(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+const PullRequestListSchema = z.object({
+  pullRequests: z.array(
+    z.object({
+      key: z.string(),
+      status: z.object({ qualityGateStatus: z.string().optional() }).optional(),
+      analysisDate: z.string().optional(),
+      commit: z.object({ sha: z.string() }).optional(),
+    }),
+  ),
+});
+
+const RuleSchema = z.object({
+  rule: z.object({
+    key: z.string(),
+    name: z.string(),
+    htmlDesc: z.string().optional(),
+    descriptionSections: z.array(z.object({ content: z.string() })).optional(),
+  }),
+});
+
+function toGateStatus(value: string | undefined): GateStatus {
+  return value === "OK" || value === "ERROR" ? value : "NONE";
+}
+
+/** The `filePath` of an issue is the part of `component` after `project:`. */
+export function parseFilePath(component: string): string {
+  const colon = component.indexOf(":");
+  return colon === -1 ? component : component.slice(colon + 1);
+}
+
+function isRetryable(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+function trimDescription(html: string): string {
+  return html.length > MAX_RULE_DESC ? html.slice(0, MAX_RULE_DESC) : html;
+}
+
+export class SonarClient {
+  private readonly baseUrl: string;
+  private readonly token: string | undefined;
+  private readonly fetchImpl: typeof fetch;
+  private readonly sleep: (ms: number) => Promise<void>;
+
+  constructor(options: SonarClientOptions = {}) {
+    this.baseUrl = (options.baseUrl ?? DEFAULT_SONAR_URL).replace(/\/+$/, "");
+    this.token = options.token ? options.token : undefined;
+    this.fetchImpl = options.fetch ?? globalThis.fetch;
+    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  }
+
+  async searchIssues(project: string, query: IssueQuery): Promise<SonarIssue[]> {
+    const statuses = query.statuses ?? DEFAULT_STATUSES;
+    const severities = SEVERITIES.filter((s) => severityRank(s) <= severityRank(query.maxSeverity));
+    const base = {
+      componentKeys: project,
+      resolved: "false",
+      ps: String(PAGE_SIZE),
+      types: query.types.join(","),
+      severities: severities.join(","),
+      statuses: statuses.join(","),
+    };
+    const all: SonarIssue[] = [];
+    for (let page = 1; ; page++) {
+      const body = IssuePageSchema.parse(await this.getJson("/api/issues/search", { ...base, p: String(page) }));
+      all.push(...body.issues.map(toIssue));
+      const { pageIndex, pageSize, total } = body.paging;
+      if (body.issues.length === 0 || pageIndex * pageSize >= total) break;
+    }
+    return all.filter((issue) => matchesQuery(issue, query, statuses));
+  }
+
+  async getMeasures(project: string, metrics: readonly string[]): Promise<Record<string, string>> {
+    const raw = await this.getJson("/api/measures/component", {
+      component: project,
+      metricKeys: metrics.join(","),
+    });
+    const result: Record<string, string> = {};
+    for (const m of MeasuresSchema.parse(raw).component.measures) {
+      if (m.value !== undefined) result[m.metric] = m.value;
+    }
+    return result;
+  }
+
+  async getPullRequestGate(project: string, prNumber: number): Promise<PullRequestGate> {
+    const raw = await this.getJson("/api/qualitygates/project_status", {
+      projectKey: project,
+      pullRequest: String(prNumber),
+    });
+    const { status, conditions } = GateSchema.parse(raw).projectStatus;
+    return { status: toGateStatus(status), conditions };
+  }
+
+  async getPullRequestAnalysis(project: string, prNumber: number): Promise<PullRequestAnalysis | undefined> {
+    const raw = await this.getJson("/api/project_pull_requests/list", { project });
+    const pr = PullRequestListSchema.parse(raw).pullRequests.find((p) => p.key === String(prNumber));
+    if (!pr?.commit) return undefined;
+    return {
+      gateStatus: toGateStatus(pr.status?.qualityGateStatus),
+      commitSha: pr.commit.sha,
+      analysisDate: pr.analysisDate,
+    };
+  }
+
+  async showRule(ruleKey: string, organization: string): Promise<SonarRule> {
+    const raw = await this.getJson("/api/rules/show", { key: ruleKey, organization });
+    const { rule } = RuleSchema.parse(raw);
+    // Some responses carry no `htmlDesc`; fall back to the description sections.
+    const html = rule.htmlDesc ?? (rule.descriptionSections ?? []).map((s) => s.content).join("\n");
+    return { key: rule.key, name: rule.name, htmlDesc: trimDescription(html) };
+  }
+
+  private async getJson(endpoint: string, params: Record<string, string>): Promise<unknown> {
+    const url = `${this.baseUrl}${endpoint}?${new URLSearchParams(params).toString()}`;
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (this.token) headers["Authorization"] = `Bearer ${this.token}`;
+    const response = await this.fetchWithRetry(url, headers);
+    return response.json();
+  }
+
+  private async fetchWithRetry(url: string, headers: Record<string, string>): Promise<Response> {
+    for (let attempt = 0; ; attempt++) {
+      const response = await this.fetchImpl(url, { headers });
+      if (response.ok) return response;
+      if (!isRetryable(response.status) || attempt >= MAX_RETRIES) throw toError(response, url);
+      await this.sleep(BASE_BACKOFF_MS * 2 ** attempt);
+    }
+  }
+}
+
+function toIssue(raw: z.infer<typeof IssueSchema>): SonarIssue {
+  return {
+    key: raw.key,
+    rule: raw.rule,
+    severity: raw.severity,
+    type: raw.type,
+    component: raw.component,
+    filePath: parseFilePath(raw.component),
+    line: raw.line,
+    message: raw.message,
+    status: raw.status,
+  };
+}
+
+function matchesQuery(issue: SonarIssue, query: IssueQuery, statuses: readonly string[]): boolean {
+  return (
+    query.types.includes(issue.type) &&
+    severityRank(issue.severity) <= severityRank(query.maxSeverity) &&
+    statuses.includes(issue.status)
+  );
+}
+
+function toError(response: Response, url: string): SonarError {
+  const { status } = response;
+  if (status === 401 || status === 403) {
+    return new SonarError(
+      `SonarQube request denied (HTTP ${status}) for ${url}: a SONAR_TOKEN may be needed for this project`,
+      status,
+    );
+  }
+  return new SonarError(`SonarQube request failed (HTTP ${status}) for ${url}`, status);
+}
