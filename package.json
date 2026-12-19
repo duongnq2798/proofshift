@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint .",
-    "crew": "node scripts/not-implemented.mjs",
+    "crew": "tsx src/cli.ts crew",
     "plug-test": "node scripts/not-implemented.mjs",
     "report": "node scripts/not-implemented.mjs"
   },

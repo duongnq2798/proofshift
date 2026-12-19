@@ -1,0 +1,180 @@
+import { access } from "node:fs/promises";
+import path from "node:path";
+import { Budget, restoredMicros } from "./budget.js";
+import type { ProofShiftConfig, TargetConfig } from "./config.js";
+import type { CrewDeps, TargetRuntime } from "./crew.js";
+import { createFixContextLoader, IssueDirectory } from "./crew-context.js";
+import { CrewLedger, localDate } from "./crew-log.js";
+import { blobSha, defaultRunner } from "./git.js";
+import { MemoryStore, type RecordStore } from "./memory-store.js";
+import type { ScoutGit } from "./scout.js";
+import { SonarClient } from "./sonar.js";
+import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
+import { createTirionDeps, DEFAULT_STATE_DIR, sweepOnStartup } from "./tirion.js";
+import {
+  createAnthropicTriageProvider,
+  createFakeTriageProvider,
+  createTriager,
+  excerptAround,
+  FileTriageStore,
+  MemoryTriageStore,
+} from "./triage.js";
+import { createReconcileDeps, createWorkflowOps } from "./workflow-ops.js";
+import { runIssue, type WorkflowDeps } from "./workflow.js";
+
+export interface CrewWiringOptions {
+  config: ProofShiftConfig;
+  projectRoot: string;
+  env: NodeJS.ProcessEnv;
+  print: (line: string) => void;
+  shouldStop: () => boolean;
+  dryRun: boolean;
+  /** Only this target (by name); all targets when undefined. */
+  targetName?: string;
+  verifyAll?: boolean;
+  now?: () => Date;
+}
+
+const DRY_RUN_SHA = "0".repeat(40);
+const DRY_RUN_EXCERPT = "(code excerpt not read in a dry run)";
+const noopLedger = { append: (): Promise<void> => Promise.resolve() };
+
+function pickTargets(config: ProofShiftConfig, name: string | undefined): TargetConfig[] {
+  if (name === undefined) return config.targets;
+  const found = config.targets.filter((target) => target.name === name);
+  if (found.length === 0) {
+    throw new Error(`Unknown target "${name}"; the config has: ${config.targets.map((t) => t.name).join(", ")}`);
+  }
+  return found;
+}
+
+async function exists(target: string): Promise<boolean> {
+  return access(target).then(
+    () => true,
+    () => false,
+  );
+}
+
+async function inRepo(repoDir: string, file: string, args: readonly string[]): Promise<string> {
+  return (await defaultRunner(file, args, { cwd: repoDir })).stdout;
+}
+
+/** The real git behind Scout: the clone is made when missing, and the base branch is fetched. */
+function repoGit(target: TargetConfig, repoDir: string): ScoutGit {
+  return {
+    async baseSha() {
+      if (!(await exists(path.join(repoDir, ".git")))) {
+        await defaultRunner("gh", ["repo", "clone", target.repo, repoDir]);
+      }
+      await inRepo(repoDir, "git", ["fetch", "origin", target.base_branch]);
+      return (await inRepo(repoDir, "git", ["rev-parse", `origin/${target.base_branch}`])).trim();
+    },
+    blobSha: (baseSha, filePath) => blobSha(repoDir, baseSha, filePath),
+  };
+}
+
+/** Dry run: no clone, no fetch, no git at all. The keys it prints are placeholders. */
+const dryRunGit: ScoutGit = {
+  baseSha: () => Promise.resolve(DRY_RUN_SHA),
+  blobSha: () => Promise.resolve("dry-run"),
+};
+
+interface Shared {
+  options: CrewWiringOptions;
+  sonar: SonarClient;
+  store: RecordStore;
+  ledger: CrewLedger;
+  stateDir: string;
+  now: () => Date;
+}
+
+function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnType<typeof createTirionDeps> | undefined): TargetRuntime {
+  const { options, sonar, stateDir } = shared;
+  const repoDir = path.resolve(options.projectRoot, target.workdir ?? path.join(DEFAULT_STATE_DIR, "repos", target.name));
+  const worktreeRoot = path.join(stateDir, "worktrees", target.name);
+  const directory = new IssueDirectory(target, sonar);
+  const remembering = {
+    searchIssues: async (...args: Parameters<SonarClient["searchIssues"]>) => {
+      const issues = await sonar.searchIssues(...args);
+      directory.remember(issues);
+      return issues;
+    },
+  };
+  const loadFixContext = createFixContextLoader({
+    target,
+    directory,
+    sonar,
+    rootFor: async (record) => {
+      const worktree = path.join(worktreeRoot, record.key);
+      return (await exists(worktree)) ? worktree : repoDir;
+    },
+  });
+  const opsOptions = { target, repoDir, worktreeRoot, sonar, loadFixContext, ...(tirionDeps ? { tirionDeps } : {}) };
+  const { pacing, max_retries_per_issue: maxRetries } = options.config;
+  const workflow: WorkflowDeps = {
+    target,
+    maxRetries,
+    sonarPollMs: pacing.sonar_poll_seconds * 1000,
+    sonarTimeoutMs: pacing.sonar_timeout_minutes * 60_000,
+    ...(options.verifyAll === undefined ? {} : { verifyAll: options.verifyAll }),
+    projectRoot: options.projectRoot,
+    stateDir,
+    ops: createWorkflowOps(opsOptions),
+    store: shared.store,
+    ledger: shared.ledger,
+    reconcile: createReconcileDeps(opsOptions, (message) => options.print(`warning: ${message}`)),
+    now: shared.now,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  };
+  return {
+    target,
+    scout: { sonar: remembering, git: options.dryRun ? dryRunGit : repoGit(target, repoDir) },
+    triageContext: async (record) => {
+      const issue = await directory.find(record);
+      if (options.dryRun) return { message: issue.message, excerpt: DRY_RUN_EXCERPT };
+      const source = await inRepo(repoDir, "git", ["show", `${record.baseSha}:${record.filePath}`]);
+      return { message: issue.message, excerpt: excerptAround(source, record.line) };
+    },
+    reconcile: workflow.reconcile,
+    workflow,
+  };
+}
+
+function triageProvider(options: CrewWiringOptions) {
+  const real = createAnthropicTriageProvider(options.env);
+  if (real !== undefined) return real;
+  if (!options.dryRun) throw new Error("ANTHROPIC_API_KEY is not set; Triage needs a model (see .env.example)");
+  options.print("warning: no ANTHROPIC_API_KEY: dry run uses a fake Triage that sends every issue to the fixer");
+  return createFakeTriageProvider();
+}
+
+/** Builds the crew's real dependencies: stores, ledger, budget, Triage model, and one runtime per target. */
+export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDeps> {
+  const now = options.now ?? (() => new Date());
+  const stateDir = path.join(options.projectRoot, DEFAULT_STATE_DIR);
+  const store: RecordStore = options.dryRun ? new MemoryStore() : new CheckpointStore(path.join(stateDir, "checkpoints"));
+  const sink = options.dryRun ? noopLedger : new Ledger(options.projectRoot, localDate(now()));
+  const earlier: LedgerEvent[] = options.dryRun ? [] : await (sink as Ledger).read();
+  const budget = new Budget(options.config.budget_usd, restoredMicros(earlier));
+  const ledger = new CrewLedger({
+    sink,
+    print: options.print,
+    lookup: (key) => store.load(key),
+    observe: (event) => budget.observe(event),
+  });
+  const shared: Shared = { options, sonar: new SonarClient({ token: options.env["SONAR_TOKEN"] ?? "" }), store, ledger, stateDir, now };
+  const tirionDeps = options.dryRun ? undefined : createTirionDeps(options.projectRoot);
+  return {
+    targets: pickTargets(options.config, options.targetName).map((target) => targetRuntime(shared, target, tirionDeps)),
+    store,
+    triageStore: options.dryRun ? new MemoryTriageStore() : new FileTriageStore(path.join(stateDir, "triage")),
+    triager: createTriager(budget.wrap(triageProvider(options))),
+    budget,
+    ledger,
+    print: options.print,
+    now,
+    shouldStop: options.shouldStop,
+    sweep: () => (tirionDeps === undefined ? Promise.resolve([]) : sweepOnStartup(tirionDeps.supervisor)),
+    runIssue,
+  };
+}

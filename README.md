@@ -15,7 +15,13 @@ npm run lint
 npm run typecheck
 ```
 
-Copy the example environment file to `.env` and fill in the values when running the crew (not implemented yet).
+Copy the example environment file to `.env` and fill in the values when running the crew.
+
+```sh
+npm run crew -- --config proofshift.yml --hours 7 [--target timber] [--max-issues N] [--dry-run]
+```
+
+The crew sweeps stale Tirion sessions and reconciles saved issues, then loops Scout → Triage → Planner → one issue at a time until the deadline, the budget or the backlog runs out. `--dry-run` prints the plan without touching git or Tirion. SIGINT/SIGTERM stops new work and lets the issue in flight finish (a second signal exits at once; reconcile recovers the rest).
 
 ## Tools used to build this
 
