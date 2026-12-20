@@ -49,16 +49,19 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <body>
 <main>
 <p class="eyebrow">Night-shift handover · 2026-12-20</p>
-<h1>Night shift 1h04m · 11 Sonar issues fixed (13 PRs merged, 2 of them duplicate no-ops) · 1 refused · 0 still open · no crashes · $1.01 + unknown</h1>
+<h1>Night shift 4h13m · 14 Sonar issues fixed (16 PRs merged, 2 of them duplicate no-ops) · 18 refused · 49 still open · no crashes · $1.21 + unknown</h1>
 <section>
 <h2>Needs you</h2>
 <ul>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">S4036 in src/verify.ts: needs a human decision: PATH handling in verify.ts</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
 </ul>
+<p>6 more items below; we kept this list to 3.</p>
 </section>
 <section>
 <h2>What shipped</h2>
-<p>We merged 13 PRs: 11 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.</p>
+<p>We merged 16 PRs: 14 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.</p>
 <table>
 <tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/1">#1</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 3 (0)</td><td>passed</td><td>pass</td><td>2</td><td>unknown</td><td>fixed</td></tr>
@@ -74,6 +77,9 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/12">#12</a></td><td>S8786</td><td>src/tirion.ts</td><td>25 → 30 (+5)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/15">#15</a></td><td>S8786</td><td>src/tirion.ts</td><td>30 → 30 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/16">#16</a></td><td>S2310</td><td>src/git.ts</td><td>44 → 44 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/2">#2</a></td><td>S2871</td><td>orchestrator/src/escalation.ts</td><td>26 → 28 (+2)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.06</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/3">#3</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>65 → 70 (+5)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/4">#4</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>70 → 75 (+5)</td><td>passed (after 1 failed)</td><td>pass, no-regression 9 → 9 defects</td><td>2</td><td>$0.10</td><td>fixed</td></tr>
 </table>
 <p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
 </section>
@@ -90,6 +96,18 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
 <tr><td>reliability_rating</td><td>D</td><td>A</td><td>better</td></tr>
 <tr><td>security_rating</td><td>B</td><td>B</td><td>unchanged</td></tr>
+</table>
+<h3>timber</h3>
+<table>
+<tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>ncloc</td><td>68924</td><td>68927</td><td>+3</td></tr>
+<tr><td>bugs</td><td>13</td><td>11</td><td>-2</td></tr>
+<tr><td>vulnerabilities</td><td>17</td><td>17</td><td>0</td></tr>
+<tr><td>code_smells</td><td>39</td><td>39</td><td>0</td></tr>
+<tr><td>cognitive_complexity</td><td>6365</td><td>6372</td><td>+7</td></tr>
+<tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
+<tr><td>reliability_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
+<tr><td>security_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
 </table>
 <p>After is Sonar's latest analysis of the base branch when the shift ended. Merges Sonar had not analysed yet are not in it.</p>
 </section>
@@ -114,31 +132,52 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><time>12:25</time>2 duplicate PRs closed (superseded). Cause: key included the file blob; fixed in P12b.</li>
 <li><time>12:25</time><a href="https://github.com/duongnq2798/proofshift/pull/11">S8786 in src/tirion.ts: retired, not run again (resolved upstream: no longer open in SonarQube). PR #11 closed (superseded), branch kept.</a></li>
 <li><time>12:32</time><a href="https://github.com/duongnq2798/proofshift/pull/17">S2310 in src/git.ts: retired, not run again (resolved upstream: no longer open in SonarQube). PR #17 closed (superseded), branch kept.</a></li>
+<li><time>15:25</time>operator note, written 2026-12-20T15:44:09+07:00: Before the Timber run, a dry run showed the verify command 'npm test -- --workspace &lt;pkg&gt;' crashes on the target's Vitest 5, so every Timber issue would have been refused. Fixed in config before the run (c69de9c): root 'npm test', plus lint+test for source-scraper and texture-pipeline.</li>
+<li><time>15:38</time>operator note, written 2026-12-20T15:44:12+07:00: PR #4 (e93fbd2a91) attempt 1 was built on the scan-time base 6a1305e, before PR #3 merged. SonarQube failed the PR gate on line 88, which PR #3 had already fixed on main, and attempt 2 repeated that fix. The rebase before merge made the final diff correct, but it cost one Tirion round. Fixed in P12d.</li>
+<li><time>15:38</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/4">S2871 in orchestrator/src/vlm-views.ts: Sonar gate failed on PR #4 (new_reliability_rating). We fixed it and merged.</a></li>
 </ul>
 </section>
 <section>
 <h2>What we refused to touch</h2>
-<p>We left 1 issue alone.</p>
+<p>We left 18 issues alone.</p>
 <ul>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue5&amp;open=AaKNU-fQJ7EgO8WESue5">626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue6&amp;open=AaKNU-fQJ7EgO8WESue6">5251eeea6b · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufF&amp;open=AaKNU-fcJ7EgO8WESufF">0579427f24 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufE&amp;open=AaKNU-fcJ7EgO8WESufE">d7803a0645 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufD&amp;open=AaKNU-fcJ7EgO8WESufD">e2f0785bcd · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufC&amp;open=AaKNU-fcJ7EgO8WESufC">8ecb6a4039 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufB&amp;open=AaKNU-fcJ7EgO8WESufB">c147b56ad5 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufG&amp;open=AaKNU-fcJ7EgO8WESufG">a5f89d2bdc · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufH&amp;open=AaKNU-fcJ7EgO8WESufH">9b30ea8954 · S8543 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">3d1bc0eb11 · S2871 in model-builder/src/check.ts — needs a human: rules: next to a refused path (model-builder/src/check.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">1d1afdbef0 · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bHJ7EgO8WESueE&amp;open=AaKNU-bHJ7EgO8WESueE">dd9842d99d · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bHJ7EgO8WESueF&amp;open=AaKNU-bHJ7EgO8WESueF">beada629b8 · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueH&amp;open=AaKNU-ckJ7EgO8WESueH">df7718b9e2 · S8786 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fUJ7EgO8WESue7&amp;open=AaKNU-fUJ7EgO8WESue7">7af6e86f1a · S5443 in scripts/build-og-card.mjs — needs a human: rules: CRITICAL vulnerability needs a human</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueI&amp;open=AaKNU-ckJ7EgO8WESueI">922677f47f · S5145 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">305e896ca4 · S4036 in orchestrator/src/executors.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
 </ul>
 </section>
 <section>
 <h2>Receipt</h2>
 <table>
 <tr><th>What</th><th>Value</th></tr>
-<tr><td>Total runtime</td><td>1h04m</td></tr>
-<tr><td>Crew runs</td><td>3 runs, 40m06s in total</td></tr>
+<tr><td>Total runtime</td><td>4h13m</td></tr>
+<tr><td>Crew runs</td><td>4 runs, 56m42s in total</td></tr>
 <tr><td>Run 1</td><td>11:28 → 11:31 (3m22s), ended by signal</td></tr>
 <tr><td>Run 2</td><td>11:42 → 12:12 (29m43s), ended by signal</td></tr>
 <tr><td>Run 3</td><td>12:25 → 12:32 (7m01s), ended by backlog-empty</td></tr>
+<tr><td>Run 4</td><td>15:25 → 15:42 (16m36s), ended by max-issues</td></tr>
 <tr><td>Down after a crash</td><td>0s</td></tr>
-<tr><td>Waiting on SonarQube</td><td>14m59s</td></tr>
-<tr><td>Working vs waiting (time we were up)</td><td>77% working, 23% waiting</td></tr>
-<tr><td>Tirion runs</td><td>24</td></tr>
-<tr><td>Omega triage</td><td>21 calls, rule-based, $0, no model tokens</td></tr>
-<tr><td>Tirion</td><td>$1.01 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only)</td></tr>
-<tr><td>Total spend</td><td>$1.01 + unknown</td></tr>
+<tr><td>Waiting on SonarQube</td><td>22m20s</td></tr>
+<tr><td>Working vs waiting (time we were up)</td><td>91% working, 9% waiting</td></tr>
+<tr><td>Tirion runs</td><td>28</td></tr>
+<tr><td>Omega triage</td><td>81 calls, rule-based, $0, no model tokens</td></tr>
+<tr><td>Tirion</td><td>$1.21 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Total spend</td><td>$1.21 + unknown</td></tr>
 </table>
 </section>
 </main>

@@ -481,3 +481,229 @@
 {"ts":"2026-12-20T05:47:32.543Z","agent":"operator","kind":"operator_note","about":"2026-12-20T04:31:00.000Z","detail":"Stopped run 1 by hand (SIGINT). Every Tirion run ended attempt_failed: the result-file folder did not exist, so we read no result, and Tirion's sandbox cannot run our git tests. A correct one-line diff was thrown away. Fixed in P12a (c7e8a62)."}
 {"ts":"2026-12-20T05:47:35.150Z","agent":"operator","kind":"operator_note","about":"2026-12-20T04:42:00.000Z","detail":"The requeue of 71c92f021a did not take effect (no requeued event in the ledger). The same Sonar issue was fixed anyway in PR #2 under a new key."}
 {"ts":"2026-12-20T05:47:37.887Z","agent":"operator","kind":"operator_note","about":"2026-12-20T05:12:00.000Z","detail":"Stopped run 2 by hand (SIGINT). One Sonar issue was live under two keys after its file changed: PR #4 duplicated #3, PR #9 duplicated #8, and #11/#13/#14 were opened from stale bases. Fixed in P12b (57b4b39). Run 3 closed the stale PRs with a comment and kept their branches."}
+{"ts":"2026-12-20T08:25:27.381Z","agent":"crew","kind":"sweep","detail":"0 stale Tirion session(s) swept"}
+{"ts":"2026-12-20T08:25:27.864Z","agent":"crew","kind":"measures_start","detail":"target=timber reliability_rating=4.0 bugs=13 code_smells=39 cognitive_complexity=6365 security_rating=4.0 ncloc=68924 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T08:26:09.366Z","agent":"scout","key":"44eda8bd41","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.395Z","agent":"scout","key":"626257bd08","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:09.417Z","agent":"scout","key":"5251eeea6b","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:09.441Z","agent":"scout","key":"7af6e86f1a","kind":"queued","detail":"Make sure publicly writable directories are used safely here."}
+{"ts":"2026-12-20T08:26:09.463Z","agent":"scout","key":"82cc622a0d","kind":"queued","detail":"This conditional operation returns the same value whether the condition is \"true\" or \"false\"."}
+{"ts":"2026-12-20T08:26:09.487Z","agent":"scout","key":"493cb3eadb","kind":"queued","detail":"Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?"}
+{"ts":"2026-12-20T08:26:09.510Z","agent":"scout","key":"6b261adbc3","kind":"queued","detail":"Log Injection via unsanitized user input"}
+{"ts":"2026-12-20T08:26:09.532Z","agent":"scout","key":"40d2bd24fb","kind":"queued","detail":"Log Injection via unsanitized user input"}
+{"ts":"2026-12-20T08:26:09.552Z","agent":"scout","key":"7279b0ef2c","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.574Z","agent":"scout","key":"7954c9e5d6","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.599Z","agent":"scout","key":"e804f1d9f0","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.633Z","agent":"scout","key":"885c601a66","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.656Z","agent":"scout","key":"240d609d89","kind":"queued","detail":"Provide a compare function to avoid sorting elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.705Z","agent":"scout","key":"affb345bd4","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.729Z","agent":"scout","key":"e93fbd2a91","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.748Z","agent":"scout","key":"cfe14c31a7","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.765Z","agent":"scout","key":"458b60f276","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.784Z","agent":"scout","key":"c4b23c8935","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.802Z","agent":"scout","key":"39bc651321","kind":"queued","detail":"Make sure the \"PATH\" variable only contains fixed, unwriteable directories."}
+{"ts":"2026-12-20T08:26:09.819Z","agent":"scout","key":"3d1bc0eb11","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.849Z","agent":"scout","key":"dd9842d99d","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.867Z","agent":"scout","key":"beada629b8","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:09.885Z","agent":"scout","key":"b38cc46019","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.903Z","agent":"scout","key":"d44a69bf67","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.920Z","agent":"scout","key":"4db01f7ec8","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.937Z","agent":"scout","key":"eb66fd0ab6","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.958Z","agent":"scout","key":"5dd89d9b3e","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.975Z","agent":"scout","key":"daf9632ce5","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:09.997Z","agent":"scout","key":"079306f9a3","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.015Z","agent":"scout","key":"41bfb643c5","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.036Z","agent":"scout","key":"c8b5115906","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.099Z","agent":"scout","key":"76415bc4bf","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.149Z","agent":"scout","key":"79a928df5b","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.202Z","agent":"scout","key":"fad71e95bd","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.223Z","agent":"scout","key":"0a95ab5373","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.244Z","agent":"scout","key":"0dadacf4cc","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.264Z","agent":"scout","key":"fde99cb714","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.287Z","agent":"scout","key":"72166fe1a1","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.308Z","agent":"scout","key":"5ab62faf60","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.334Z","agent":"scout","key":"36a241bc5f","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.356Z","agent":"scout","key":"7ab2642941","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.377Z","agent":"scout","key":"0579427f24","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.398Z","agent":"scout","key":"305e896ca4","kind":"queued","detail":"Make sure the \"PATH\" variable only contains fixed, unwriteable directories."}
+{"ts":"2026-12-20T08:26:10.417Z","agent":"scout","key":"8f8a0fd0dc","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.436Z","agent":"scout","key":"9391c342d5","kind":"queued","detail":"Log Injection via unsanitized user input"}
+{"ts":"2026-12-20T08:26:10.458Z","agent":"scout","key":"47973cd2ad","kind":"queued","detail":"Do not use an object literal as default for parameter `spec`."}
+{"ts":"2026-12-20T08:26:10.476Z","agent":"scout","key":"d7803a0645","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.495Z","agent":"scout","key":"49b0e1a430","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.513Z","agent":"scout","key":"1d1afdbef0","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:10.533Z","agent":"scout","key":"df7718b9e2","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.553Z","agent":"scout","key":"922677f47f","kind":"queued","detail":"Log Injection via unsanitized user input"}
+{"ts":"2026-12-20T08:26:10.572Z","agent":"scout","key":"e2f0785bcd","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.592Z","agent":"scout","key":"8ecb6a4039","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.611Z","agent":"scout","key":"36544e532c","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.631Z","agent":"scout","key":"b55fad7ee5","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.650Z","agent":"scout","key":"aea1bae6b6","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.670Z","agent":"scout","key":"0b369f571b","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.689Z","agent":"scout","key":"68eda475c6","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:10.712Z","agent":"scout","key":"1b62d55f88","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:10.737Z","agent":"scout","key":"67c304cffc","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:26:10.758Z","agent":"scout","key":"04c53b37c5","kind":"queued","detail":"Use `Math.trunc` instead of `| 0`."}
+{"ts":"2026-12-20T08:26:10.778Z","agent":"scout","key":"6484f52be7","kind":"queued","detail":"Use `Math.trunc` instead of `| 0`."}
+{"ts":"2026-12-20T08:26:10.798Z","agent":"scout","key":"658d8550d6","kind":"queued","detail":"Make sure the \"PATH\" variable only contains fixed, unwriteable directories."}
+{"ts":"2026-12-20T08:26:10.822Z","agent":"scout","key":"1ce61c89ee","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.842Z","agent":"scout","key":"a601915d4f","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:26:10.869Z","agent":"scout","key":"d9ad904975","kind":"queued","detail":"Use `Math.trunc` instead of `| 0`."}
+{"ts":"2026-12-20T08:26:10.895Z","agent":"scout","key":"c147b56ad5","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.924Z","agent":"scout","key":"a5f89d2bdc","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.951Z","agent":"scout","key":"9b30ea8954","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"refuse_paths"}
+{"ts":"2026-12-20T08:26:10.996Z","agent":"scout","kind":"scan","detail":"timber: 69 issues, 60 queued, 9 refused (refuse_paths), 0 known, 0 without a file at base"}
+{"ts":"2026-12-20T08:26:13.418Z","agent":"scout","kind":"scan","detail":"timber: 69 issues, 0 queued, 0 refused (refuse_paths), 69 known, 0 without a file at base"}
+{"ts":"2026-12-20T08:26:13.710Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: next to a refused path (model-builder/src/check.ts)","mode":"rules","key":"3d1bc0eb11"}
+{"ts":"2026-12-20T08:26:13.717Z","agent":"triage","kind":"transition","detail":"needs_human: rules: next to a refused path (model-builder/src/check.ts)","mode":"rules","key":"3d1bc0eb11","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:13.731Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: next to a refused path (model-builder/src/hypergraph.ts)","mode":"rules","key":"1d1afdbef0"}
+{"ts":"2026-12-20T08:26:13.738Z","agent":"triage","kind":"transition","detail":"needs_human: rules: next to a refused path (model-builder/src/hypergraph.ts)","mode":"rules","key":"1d1afdbef0","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:13.751Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: next to a refused path (model-builder/src/hypergraph.ts)","mode":"rules","key":"dd9842d99d"}
+{"ts":"2026-12-20T08:26:13.758Z","agent":"triage","kind":"transition","detail":"needs_human: rules: next to a refused path (model-builder/src/hypergraph.ts)","mode":"rules","key":"dd9842d99d","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:13.769Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: next to a refused path (model-builder/src/hypergraph.ts)","mode":"rules","key":"beada629b8"}
+{"ts":"2026-12-20T08:26:13.776Z","agent":"triage","kind":"transition","detail":"needs_human: rules: next to a refused path (model-builder/src/hypergraph.ts)","mode":"rules","key":"beada629b8","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:13.794Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"44eda8bd41"}
+{"ts":"2026-12-20T08:26:13.811Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"240d609d89"}
+{"ts":"2026-12-20T08:26:13.830Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"e93fbd2a91"}
+{"ts":"2026-12-20T08:26:13.845Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"cfe14c31a7"}
+{"ts":"2026-12-20T08:26:13.860Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"68eda475c6"}
+{"ts":"2026-12-20T08:26:13.874Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"1b62d55f88"}
+{"ts":"2026-12-20T08:26:13.888Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S2871 is a mechanical fix","mode":"rules","key":"67c304cffc"}
+{"ts":"2026-12-20T08:26:13.901Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"1ce61c89ee"}
+{"ts":"2026-12-20T08:26:13.918Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"a601915d4f"}
+{"ts":"2026-12-20T08:26:13.933Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: next to a refused path (model-builder/src/vlm-diff.ts)","mode":"rules","key":"df7718b9e2"}
+{"ts":"2026-12-20T08:26:13.942Z","agent":"triage","kind":"transition","detail":"needs_human: rules: next to a refused path (model-builder/src/vlm-diff.ts)","mode":"rules","key":"df7718b9e2","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:13.955Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"c4b23c8935"}
+{"ts":"2026-12-20T08:26:13.971Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"7279b0ef2c"}
+{"ts":"2026-12-20T08:26:13.988Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"7954c9e5d6"}
+{"ts":"2026-12-20T08:26:14.002Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"458b60f276"}
+{"ts":"2026-12-20T08:26:14.018Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"76415bc4bf"}
+{"ts":"2026-12-20T08:26:14.034Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"79a928df5b"}
+{"ts":"2026-12-20T08:26:14.049Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"7ab2642941"}
+{"ts":"2026-12-20T08:26:14.066Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"b38cc46019"}
+{"ts":"2026-12-20T08:26:14.082Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"079306f9a3"}
+{"ts":"2026-12-20T08:26:14.097Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"41bfb643c5"}
+{"ts":"2026-12-20T08:26:14.110Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"d44a69bf67"}
+{"ts":"2026-12-20T08:26:14.135Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"c8b5115906"}
+{"ts":"2026-12-20T08:26:14.158Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"fad71e95bd"}
+{"ts":"2026-12-20T08:26:14.171Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"0a95ab5373"}
+{"ts":"2026-12-20T08:26:14.185Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"4db01f7ec8"}
+{"ts":"2026-12-20T08:26:14.199Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"eb66fd0ab6"}
+{"ts":"2026-12-20T08:26:14.213Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"5dd89d9b3e"}
+{"ts":"2026-12-20T08:26:14.228Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"daf9632ce5"}
+{"ts":"2026-12-20T08:26:14.243Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"0dadacf4cc"}
+{"ts":"2026-12-20T08:26:14.257Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"fde99cb714"}
+{"ts":"2026-12-20T08:26:14.272Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"72166fe1a1"}
+{"ts":"2026-12-20T08:26:14.290Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"5ab62faf60"}
+{"ts":"2026-12-20T08:26:14.303Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"36a241bc5f"}
+{"ts":"2026-12-20T08:26:14.316Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"e804f1d9f0"}
+{"ts":"2026-12-20T08:26:14.329Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"8f8a0fd0dc"}
+{"ts":"2026-12-20T08:26:14.343Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"885c601a66"}
+{"ts":"2026-12-20T08:26:14.357Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"affb345bd4"}
+{"ts":"2026-12-20T08:26:14.372Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"36544e532c"}
+{"ts":"2026-12-20T08:26:14.386Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"b55fad7ee5"}
+{"ts":"2026-12-20T08:26:14.403Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"aea1bae6b6"}
+{"ts":"2026-12-20T08:26:14.418Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"0b369f571b"}
+{"ts":"2026-12-20T08:26:14.432Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S8786 is a mechanical fix","mode":"rules","key":"49b0e1a430"}
+{"ts":"2026-12-20T08:26:14.445Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=no rule matched; default to trying","mode":"rules","key":"39bc651321"}
+{"ts":"2026-12-20T08:26:14.459Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=no rule matched; default to trying","mode":"rules","key":"658d8550d6"}
+{"ts":"2026-12-20T08:26:14.472Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S5145 is a mechanical fix","mode":"rules","key":"6b261adbc3"}
+{"ts":"2026-12-20T08:26:14.486Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S5145 is a mechanical fix","mode":"rules","key":"40d2bd24fb"}
+{"ts":"2026-12-20T08:26:14.500Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S7767 is a mechanical fix","mode":"rules","key":"04c53b37c5"}
+{"ts":"2026-12-20T08:26:14.515Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S7767 is a mechanical fix","mode":"rules","key":"6484f52be7"}
+{"ts":"2026-12-20T08:26:14.529Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=no rule matched; default to trying","mode":"rules","key":"82cc622a0d"}
+{"ts":"2026-12-20T08:26:14.545Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=no rule matched; default to trying","mode":"rules","key":"493cb3eadb"}
+{"ts":"2026-12-20T08:26:14.562Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S7767 is a mechanical fix","mode":"rules","key":"d9ad904975"}
+{"ts":"2026-12-20T08:26:14.579Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: CRITICAL vulnerability needs a human","mode":"rules","key":"7af6e86f1a"}
+{"ts":"2026-12-20T08:26:14.587Z","agent":"triage","kind":"transition","detail":"needs_human: rules: CRITICAL vulnerability needs a human","mode":"rules","key":"7af6e86f1a","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:14.598Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: next to a refused path (model-builder/src/vlm-diff.ts)","mode":"rules","key":"922677f47f"}
+{"ts":"2026-12-20T08:26:14.605Z","agent":"triage","kind":"transition","detail":"needs_human: rules: next to a refused path (model-builder/src/vlm-diff.ts)","mode":"rules","key":"922677f47f","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:14.615Z","agent":"triage","kind":"triage","detail":"route=needs_human mode=rules usdMicros=0 tokens=0 reason=rules: S4036 (PATH) outside test/ and scripts/","mode":"rules","key":"305e896ca4"}
+{"ts":"2026-12-20T08:26:14.622Z","agent":"triage","kind":"transition","detail":"needs_human: rules: S4036 (PATH) outside test/ and scripts/","mode":"rules","key":"305e896ca4","from":"QUEUED","to":"REFUSED"}
+{"ts":"2026-12-20T08:26:14.633Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S5145 is a mechanical fix","mode":"rules","key":"9391c342d5"}
+{"ts":"2026-12-20T08:26:14.646Z","agent":"triage","kind":"triage","detail":"route=fixer mode=rules usdMicros=0 tokens=0 reason=rules: S7737 is a mechanical fix","mode":"rules","key":"47973cd2ad"}
+{"ts":"2026-12-20T08:26:50.657Z","key":"44eda8bd41","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T08:26:50.673Z","key":"44eda8bd41","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T08:26:50.678Z","key":"44eda8bd41","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T08:26:50.693Z","key":"44eda8bd41","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T08:27:15.753Z","key":"44eda8bd41","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=64245"}
+{"ts":"2026-12-20T08:27:15.785Z","key":"44eda8bd41","kind":"commit","agent":"fixer","detail":"committed f4717df0 tirion_self=ok"}
+{"ts":"2026-12-20T08:27:15.807Z","key":"44eda8bd41","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T08:28:10.319Z","key":"44eda8bd41","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T08:28:10.326Z","key":"44eda8bd41","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T08:28:10.332Z","key":"44eda8bd41","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T08:28:18.142Z","key":"44eda8bd41","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #2 open for f4717df0"}
+{"ts":"2026-12-20T08:28:18.150Z","key":"44eda8bd41","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T08:28:18.780Z","key":"44eda8bd41","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T08:29:20.855Z","key":"44eda8bd41","kind":"gate","agent":"verifier","detail":"pr=2 status=OK failed=none"}
+{"ts":"2026-12-20T08:29:22.052Z","key":"44eda8bd41","kind":"complexity","agent":"verifier","detail":"pr=2 file=orchestrator/src/escalation.ts base=26 head=28"}
+{"ts":"2026-12-20T08:29:22.075Z","key":"44eda8bd41","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for f4717df0"}
+{"ts":"2026-12-20T08:29:22.080Z","key":"44eda8bd41","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T08:29:30.004Z","key":"44eda8bd41","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #2 merged"}
+{"ts":"2026-12-20T08:29:30.009Z","key":"44eda8bd41","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T08:30:00.668Z","key":"240d609d89","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T08:30:00.694Z","key":"240d609d89","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T08:30:00.699Z","key":"240d609d89","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T08:30:00.714Z","key":"240d609d89","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T08:30:19.647Z","key":"240d609d89","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=34034"}
+{"ts":"2026-12-20T08:30:19.683Z","key":"240d609d89","kind":"commit","agent":"fixer","detail":"committed f5d9a6fa tirion_self=ok"}
+{"ts":"2026-12-20T08:30:19.704Z","key":"240d609d89","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T08:31:02.189Z","key":"240d609d89","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T08:31:02.196Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T08:31:02.202Z","key":"240d609d89","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T08:31:10.308Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #3 open for f5d9a6fa"}
+{"ts":"2026-12-20T08:31:10.313Z","key":"240d609d89","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T08:31:10.952Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T08:32:33.319Z","key":"240d609d89","kind":"gate","agent":"verifier","detail":"pr=3 status=OK failed=none"}
+{"ts":"2026-12-20T08:32:33.770Z","key":"240d609d89","kind":"complexity","agent":"verifier","detail":"pr=3 file=orchestrator/src/vlm-views.ts base=65 head=70"}
+{"ts":"2026-12-20T08:32:33.787Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for f5d9a6fa"}
+{"ts":"2026-12-20T08:32:33.792Z","key":"240d609d89","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T08:32:36.964Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"LOCAL_VERIFIED","detail":"main moved to 2162bb90: rebased, verifying again"}
+{"ts":"2026-12-20T08:33:15.641Z","key":"240d609d89","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T08:33:19.520Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #3 open for 3d83691c"}
+{"ts":"2026-12-20T08:33:19.531Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T08:34:42.974Z","key":"240d609d89","kind":"gate","agent":"verifier","detail":"pr=3 status=OK failed=none"}
+{"ts":"2026-12-20T08:34:43.801Z","key":"240d609d89","kind":"complexity","agent":"verifier","detail":"pr=3 file=orchestrator/src/vlm-views.ts base=65 head=70"}
+{"ts":"2026-12-20T08:34:43.827Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 3d83691c"}
+{"ts":"2026-12-20T08:34:50.403Z","key":"240d609d89","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #3 merged"}
+{"ts":"2026-12-20T08:34:50.408Z","key":"240d609d89","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T08:35:20.050Z","key":"e93fbd2a91","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T08:35:20.072Z","key":"e93fbd2a91","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T08:35:20.078Z","key":"e93fbd2a91","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T08:35:20.091Z","key":"e93fbd2a91","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T08:35:41.296Z","key":"e93fbd2a91","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=36500"}
+{"ts":"2026-12-20T08:35:41.336Z","key":"e93fbd2a91","kind":"commit","agent":"fixer","detail":"committed 85064936 tirion_self=ok"}
+{"ts":"2026-12-20T08:35:41.365Z","key":"e93fbd2a91","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T08:36:30.106Z","key":"e93fbd2a91","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T08:36:30.112Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T08:36:30.118Z","key":"e93fbd2a91","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T08:36:38.541Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #4 open for 85064936"}
+{"ts":"2026-12-20T08:36:38.565Z","key":"e93fbd2a91","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T08:36:39.214Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T08:38:01.586Z","key":"e93fbd2a91","kind":"gate","agent":"verifier","detail":"pr=4 status=ERROR failed=new_reliability_rating"}
+{"ts":"2026-12-20T08:38:02.091Z","key":"e93fbd2a91","kind":"complexity","agent":"verifier","detail":"pr=4 file=orchestrator/src/vlm-views.ts base=70 head=70"}
+{"ts":"2026-12-20T08:38:02.918Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_FAILED","detail":"quality gate failed on PR #4"}
+{"ts":"2026-12-20T08:38:02.924Z","key":"e93fbd2a91","kind":"transition","agent":"fixer","from":"GATE_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-20T08:38:22.914Z","key":"e93fbd2a91","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=59309"}
+{"ts":"2026-12-20T08:38:22.946Z","key":"e93fbd2a91","kind":"commit","agent":"fixer","detail":"committed 87e7bd32 tirion_self=ok"}
+{"ts":"2026-12-20T08:39:00.639Z","key":"e93fbd2a91","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T08:39:00.645Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T08:39:04.431Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #4 open for 87e7bd32"}
+{"ts":"2026-12-20T08:39:04.436Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T08:40:06.726Z","key":"e93fbd2a91","kind":"gate","agent":"verifier","detail":"pr=4 status=OK failed=none"}
+{"ts":"2026-12-20T08:40:07.164Z","key":"e93fbd2a91","kind":"complexity","agent":"verifier","detail":"pr=4 file=orchestrator/src/vlm-views.ts base=70 head=75"}
+{"ts":"2026-12-20T08:40:07.175Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 87e7bd32"}
+{"ts":"2026-12-20T08:40:07.180Z","key":"e93fbd2a91","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T08:40:10.454Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"LOCAL_VERIFIED","detail":"main moved to 1db24b07: rebased, verifying again"}
+{"ts":"2026-12-20T08:40:48.743Z","key":"e93fbd2a91","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T08:40:52.720Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #4 open for 1573acc4"}
+{"ts":"2026-12-20T08:40:52.727Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T08:41:56.848Z","key":"e93fbd2a91","kind":"gate","agent":"verifier","detail":"pr=4 status=OK failed=none"}
+{"ts":"2026-12-20T08:41:57.362Z","key":"e93fbd2a91","kind":"complexity","agent":"verifier","detail":"pr=4 file=orchestrator/src/vlm-views.ts base=70 head=75"}
+{"ts":"2026-12-20T08:41:57.381Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 1573acc4"}
+{"ts":"2026-12-20T08:42:03.267Z","key":"e93fbd2a91","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #4 merged"}
+{"ts":"2026-12-20T08:42:03.279Z","key":"e93fbd2a91","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T08:42:03.699Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=11 code_smells=39 cognitive_complexity=6372 security_rating=4.0 ncloc=68927 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T08:42:03.705Z","agent":"crew","kind":"finished","detail":"max-issues after 16m36s, 3 issue(s) run"}
+{"ts":"2026-12-20T08:44:09.545Z","agent":"operator","kind":"operator_note","about":"2026-12-20T08:25:00.000Z","detail":"Before the Timber run, a dry run showed the verify command 'npm test -- --workspace <pkg>' crashes on the target's Vitest 5, so every Timber issue would have been refused. Fixed in config before the run (c69de9c): root 'npm test', plus lint+test for source-scraper and texture-pipeline."}
+{"ts":"2026-12-20T08:44:12.124Z","agent":"operator","kind":"operator_note","about":"2026-12-20T08:38:02.000Z","detail":"PR #4 (e93fbd2a91) attempt 1 was built on the scan-time base 6a1305e, before PR #3 merged. SonarQube failed the PR gate on line 88, which PR #3 had already fixed on main, and attempt 2 repeated that fix. The rebase before merge made the final diff correct, but it cost one Tirion round. Fixed in P12d."}
