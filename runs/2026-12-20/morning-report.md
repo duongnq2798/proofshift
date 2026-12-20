@@ -1,6 +1,6 @@
 # Night-shift handover · 2026-12-20
 
-**7 crew runs, 1h17m of work · 19 Sonar issues fixed (21 PRs merged, 2 of them duplicate no-ops) · 19 refused · 43 still open · no crashes · $2.05 + unknown**
+**13 crew runs, 1h33m of work · 23 Sonar issues fixed (25 PRs merged, 2 of them duplicate no-ops) · 17 refused · 39 still open · 1 resolved upstream · 3 crashes at 16:37, 16:47 and 16:58, resumed cleanly · $2.29 + unknown**
 
 ## Needs you
 
@@ -8,11 +8,11 @@
 - [S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-ciJ7EgO8WESueG&open=AaKNU-ciJ7EgO8WESueG)
 - [S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-bGJ7EgO8WESueD&open=AaKNU-bGJ7EgO8WESueD)
 
-7 more items below; we kept this list to 3.
+5 more items below; we kept this list to 3.
 
 ## What shipped
 
-We merged 21 PRs: 19 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.
+We merged 25 PRs: 23 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.
 
 | PR | Rule | File | Δ cognitive complexity | Sonar PR gate | Behavior gate | Tirion attempts | Cost | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,6 +37,10 @@ We merged 21 PRs: 19 fixed a Sonar issue, 2 were duplicates of an earlier merge 
 | [#7](https://github.com/duongnq2798/timber-nightshift-target/pull/7) | S8786 | orchestrator/src/detail/audit.ts | 94 → 94 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
 | [#8](https://github.com/duongnq2798/timber-nightshift-target/pull/8) | S2871 | source-scraper/src/report.ts | 51 → 56 (+5) | passed | pass, no-regression 9 → 9 defects | 3 | $0.25 | fixed |
 | [#9](https://github.com/duongnq2798/timber-nightshift-target/pull/9) | S2871 | source-scraper/src/report.ts | 56 → 56 (0) | passed | pass, no-regression 9 → 9 defects | 3 | $0.22 | fixed |
+| [#10](https://github.com/duongnq2798/timber-nightshift-target/pull/10) | S8786 | orchestrator/src/detail/research-loop.ts | 41 → 47 (+6) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
+| [#11](https://github.com/duongnq2798/timber-nightshift-target/pull/11) | S8786 | orchestrator/src/executors.ts | 44 → 44 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
+| [#12](https://github.com/duongnq2798/timber-nightshift-target/pull/12) | S8786 | orchestrator/src/research/fetch-proof.ts | 9 → 16 (+7) | passed | pass, no-regression 9 → 9 defects | 1 | $0.07 | fixed |
+| [#13](https://github.com/duongnq2798/timber-nightshift-target/pull/13) | S8786 | orchestrator/src/research/judge.ts | 31 → 31 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
 
 Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.
 
@@ -59,11 +63,11 @@ We merged 21 PRs: 19 fixed a Sonar issue, 2 were duplicates of an earlier merge 
 
 | Measure | Before | After | Change |
 | --- | --- | --- | --- |
-| ncloc | 68924 | 68934 | +10 |
-| bugs | 13 | 9 | -4 |
+| ncloc | 68924 | 68957 | +33 |
+| bugs | 13 | 7 | -6 |
 | vulnerabilities | 17 | 17 | 0 |
-| code_smells | 39 | 37 | -2 |
-| cognitive_complexity | 6365 | 6388 | +23 |
+| code_smells | 39 | 33 | -6 |
+| cognitive_complexity | 6365 | 6401 | +36 |
 | sqale_rating | A | A | unchanged |
 | reliability_rating | D | D | unchanged |
 | security_rating | D | D | unchanged |
@@ -100,14 +104,74 @@ After is Sonar's latest analysis of the base branch when the shift ended. Merges
 - **15:57** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). We fixed it and merged.](https://github.com/duongnq2798/timber-nightshift-target/pull/8)
 - **15:59** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). We fixed it and merged.](https://github.com/duongnq2798/timber-nightshift-target/pull/9)
 - **15:59** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (Tirion ended with ok (exit 0) and left no change.). We fixed it and merged.](https://github.com/duongnq2798/timber-nightshift-target/pull/9)
-- **16:00** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). Final outcome: refused.](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
-- **16:01** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (Tirion ended with ok (exit 0) and left no change.). Final outcome: refused.](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
+- **16:00** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). Tirion made no changes; the issue was already fixed in #8.](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
+- **16:01** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (Tirion ended with ok (exit 0) and left no change.). Tirion made no changes; the issue was already fixed in #8.](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
 - **16:16** [S2871 in source-scraper/src/report.ts: an operator requeued it after we refused it (reason: false regression from a crashed baseline (P12f fixed it)).](https://github.com/duongnq2798/timber-nightshift-target/pull/8)
 - **16:23** operator note, written 2026-12-20T16:24:49+07:00: 67c304cffc (S2871, report.ts:117) ended 'Tirion made no changes': PR #9 had already fixed line 117 together with line 116, and SonarQube had not analysed the new main yet. SonarQube later showed no S2871 left in report.ts. Fixed in P12g.
+- **16:37** Crash. This is the last ledger entry before the kill. In flight: S8786 in orchestrator/src/detail/research-loop.ts.
+- **16:37** We restarted after 4s down. We resumed cleanly: everything in flight reached MERGED or REFUSED with no error.
+  - Reconcile 04c53b37c5: start: not started yet
+  - Reconcile 079306f9a3: start: not started yet
+  - Reconcile 0a95ab5373: start: not started yet
+  - Reconcile 0b369f571b: start: not started yet
+  - Reconcile 0dadacf4cc: start: not started yet
+  - Reconcile 2003e6e76d: start: not started yet
+  - Reconcile 3298a1fc64: start: not started yet
+  - Reconcile 36544e532c: start: not started yet
+  - Reconcile 36a241bc5f: start: not started yet
+  - Reconcile 39bc651321: start: not started yet
+  - Reconcile 40d2bd24fb: start: not started yet
+  - Reconcile 41bfb643c5: start: not started yet
+  - Reconcile 458b60f276: start: not started yet
+  - Reconcile 47973cd2ad: start: not started yet
+  - Reconcile 493cb3eadb: start: not started yet
+  - Reconcile 49b0e1a430: start: not started yet
+  - Reconcile 4db01f7ec8: start: not started yet
+  - Reconcile 5ab62faf60: start: not started yet
+  - Reconcile 5dd89d9b3e: start: not started yet
+  - Reconcile 6484f52be7: start: not started yet
+  - Reconcile 658d8550d6: start: not started yet
+  - Reconcile 6b261adbc3: start: not started yet
+  - Reconcile 72166fe1a1: start: not started yet
+  - Reconcile 7279b0ef2c: resumeTirion: no trailer commit, clean worktree: resume Tirion
+  - Reconcile 76415bc4bf: start: not started yet
+  - Reconcile 7954c9e5d6: start: not started yet
+  - Reconcile 79a928df5b: start: not started yet
+  - Reconcile 7ab2642941: start: not started yet
+  - Reconcile 82cc622a0d: start: not started yet
+  - Reconcile 885c601a66: start: not started yet
+  - Reconcile 8f8a0fd0dc: start: not started yet
+  - Reconcile 9391c342d5: start: not started yet
+  - Reconcile aea1bae6b6: start: not started yet
+  - Reconcile b38cc46019: start: not started yet
+  - Reconcile b55fad7ee5: start: not started yet
+  - Reconcile c8b5115906: start: not started yet
+  - Reconcile d44a69bf67: start: not started yet
+  - Reconcile d9ad904975: start: not started yet
+  - Reconcile daf9632ce5: start: not started yet
+  - Reconcile df11e446d9: start: not started yet
+  - Reconcile e804f1d9f0: start: not started yet
+  - Reconcile eb66fd0ab6: start: not started yet
+  - Reconcile fad71e95bd: start: not started yet
+  - Reconcile fde99cb714: start: not started yet
+  - Reconcile skipped 28 issues that were already done.
+- **16:41** [S8786 in orchestrator/src/detail/research-loop.ts: retired, not run again (resolved upstream: no longer open in SonarQube).](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-diJ7EgO8WESuei&open=AaKNU-diJ7EgO8WESuei)
+- **16:47** Crash. This is the last ledger entry before the kill. In flight: S8786 in orchestrator/src/executors.ts.
+- **16:47** We restarted after 5s down. We resumed cleanly: everything in flight reached MERGED or REFUSED with no error.
+  - Reconcile 458b60f276: pollGate: PR #11 still open
+  - Reconcile skipped 30 issues that were already done.
+- **16:56** [S8786 in orchestrator/src/research/fetch-proof.ts: retired, not run again (superseded by 79620298e6 (file changed since it was queued)).](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-dRJ7EgO8WESueY&open=AaKNU-dRJ7EgO8WESueY)
+- **16:58** Crash. This is the last ledger entry before the kill. In flight: S8786 in orchestrator/src/research/judge.ts.
+- **16:58** We restarted after 5s down. We resumed cleanly: everything in flight reached MERGED or REFUSED with no error.
+  - Reconcile 46fa62741b: start: not started yet
+  - Reconcile 79620298e6: start: not started yet
+  - Reconcile 7ab2642941: openPr: no remote branch and no PR
+  - Reconcile skipped 33 issues that were already done.
+- **17:09** [S8786 in orchestrator/src/research/pipeline.ts: an operator requeued it after we refused it (reason: setup was killed by the plug-test's own shutdown, not a real failure (P12k)).](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-dCJ7EgO8WESueM&open=AaKNU-dCJ7EgO8WESueM)
 
 ## What we refused to touch
 
-We left 19 issues alone.
+We left 17 issues alone.
 
 - [3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/](https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&issues=AaKNsjZ7Pz3OZibHMZBy&open=AaKNsjZ7Pz3OZibHMZBy)
 - [626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fQJ7EgO8WESue5&open=AaKNU-fQJ7EgO8WESue5)
@@ -126,14 +190,12 @@ We left 19 issues alone.
 - [df7718b9e2 · S8786 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-ckJ7EgO8WESueH&open=AaKNU-ckJ7EgO8WESueH)
 - [7af6e86f1a · S5443 in scripts/build-og-card.mjs — needs a human: rules: CRITICAL vulnerability needs a human](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fUJ7EgO8WESue7&open=AaKNU-fUJ7EgO8WESue7)
 - [922677f47f · S5145 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-ckJ7EgO8WESueI&open=AaKNU-ckJ7EgO8WESueI)
-- [305e896ca4 · S4036 in orchestrator/src/executors.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-dsJ7EgO8WESuel&open=AaKNU-dsJ7EgO8WESuel)
-- [67c304cffc · S2871 in source-scraper/src/report.ts — Tirion made no changes](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
 
 ## Receipt
 
 | What | Value |
 | --- | --- |
-| Crew runs | 7 runs |
+| Crew runs | 13 runs |
 | Run 1 | 11:28 → 11:31 (3m22s), ended by signal |
 | Run 2 | 11:42 → 12:12 (29m43s), ended by signal |
 | Run 3 | 12:25 → 12:32 (7m01s), ended by backlog-empty |
@@ -141,12 +203,18 @@ We left 19 issues alone.
 | Run 5 | 15:55 → 16:01 (5m32s), ended by max-issues |
 | Run 6 | 16:06 → 16:15 (8m34s), ended by max-issues |
 | Run 7 | 16:16 → 16:23 (6m58s), ended by max-issues |
-| Working time (sum of the crew runs) | 1h17m |
-| First event to last event (includes idle time between runs) | 4h55m |
-| Down after a crash | 0s |
-| Waiting on SonarQube | 27m53s |
-| Working vs waiting (time we were up) | 64% working, 36% waiting |
-| Tirion runs | 40 |
+| Run 8 | 16:36 → 16:37 (39s), killed (no finish entry) |
+| Run 9 | 16:37 → 16:41 (4m01s), ended by max-issues |
+| Run 10 | 16:45 → 16:47 (1m56s), killed (no finish entry) |
+| Run 11 | 16:47 → 16:52 (4m59s), ended by max-issues |
+| Run 12 | 16:56 → 16:58 (1m48s), killed (no finish entry) |
+| Run 13 | 16:58 → 17:00 (2m05s), ended by signal |
+| Working time (sum of the crew runs) | 1h33m |
+| First event to last event (includes idle time between runs) | 5h41m |
+| Down after a crash | 13s |
+| Waiting on SonarQube | 32m38s |
+| Working vs waiting (time we were up) | 65% working, 35% waiting |
+| Tirion runs | 45 |
 | Omega triage | 81 calls, rule-based, $0, no model tokens |
-| Tirion | $2.05 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only) |
-| Total spend | $2.05 + unknown |
+| Tirion | $2.29 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only) |
+| Total spend | $2.29 + unknown |

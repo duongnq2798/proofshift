@@ -1678,3 +1678,4 @@
 {"ts":"2026-12-20T10:00:20.166Z","key":"b38cc46019","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
 {"ts":"2026-12-20T10:00:20.517Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=7 code_smells=33 cognitive_complexity=6401 security_rating=4.0 ncloc=68957 vulnerabilities=17 sqale_rating=1.0"}
 {"ts":"2026-12-20T10:00:20.531Z","agent":"crew","kind":"shutdown","detail":"signal after 2m05s, 2 issue(s) run"}
+{"ts":"2026-12-20T10:09:57.627Z","agent":"operator","key":"b38cc46019","kind":"requeued","detail":"setup was killed by the plug-test's own shutdown, not a real failure (P12k)"}
