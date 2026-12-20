@@ -108,9 +108,9 @@ describe("extractDefects", () => {
     const defects = extractDefects(out);
     expect(defects.count).toBe(4);
     expect(defects.lines).toEqual([
+      "✗ keeps order",
       "FAIL test/a.test.ts > sorts",
       "src/a.ts - error TS2345: bad argument",
-      "✗ keeps order",
     ]);
   });
 
