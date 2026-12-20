@@ -8,6 +8,8 @@ targets:
     repo: duongnq2798/timber-nightshift-target
     sonar_project: duongnq2798_timber-nightshift-target
     base_branch: main
+    # optional: run once in each fresh issue worktree before anything else; skipped while its marker matches
+    setup: ["npm ci --ignore-scripts --no-audit --no-fund"]
     verify_cpu:
       - npm run lint
       - npm run typecheck

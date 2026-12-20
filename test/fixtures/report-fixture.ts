@@ -15,7 +15,8 @@ function ts(when: string): string {
 }
 
 function ev(when: string, agent: string, kind: string, detail: string, key?: string): LedgerEvent {
-  return { ts: ts(when), agent, kind, detail, ...(key === undefined ? {} : { key }) };
+  const mode = kind === "triage" ? { mode: "model" as const } : {};
+  return { ts: ts(when), agent, kind, detail, ...mode, ...(key === undefined ? {} : { key }) };
 }
 
 function tr(when: string, key: string, from: IssueState, to: IssueState, detail: string): LedgerEvent {

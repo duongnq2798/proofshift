@@ -223,10 +223,16 @@ describe("fix context", () => {
 
 describe("crew arguments", () => {
   it("parses flags and applies defaults", () => {
-    expect(parseCrewArgs([])).toEqual({ config: "proofshift.yml", hours: 7, dryRun: false, verifyAll: false });
+    expect(parseCrewArgs([])).toEqual({ config: "proofshift.yml", hours: 7, dryRun: false, verifyAll: false, triage: "model" });
     expect(
       parseCrewArgs(["--config", "x.yml", "--hours", "1.5", "--target", "timber", "--max-issues", "3", "--dry-run"]),
-    ).toEqual({ config: "x.yml", hours: 1.5, target: "timber", maxIssues: 3, dryRun: true, verifyAll: false });
+    ).toEqual({ config: "x.yml", hours: 1.5, target: "timber", maxIssues: 3, dryRun: true, verifyAll: false, triage: "model" });
+  });
+
+  it("takes --triage model or rules and nothing else", () => {
+    expect(parseCrewArgs(["--triage", "rules"]).triage).toBe("rules");
+    expect(parseCrewArgs(["--triage", "model"]).triage).toBe("model");
+    expect(() => parseCrewArgs(["--triage", "magic"])).toThrow('--triage must be "model" or "rules"');
   });
 
   it("rejects bad values and unknown flags", () => {

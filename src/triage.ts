@@ -32,6 +32,8 @@ export interface TriageDecision {
 export interface TriageInput {
   record: IssueRecord;
   message: string;
+  /** Sonar's issue type (`CODE_SMELL`, `BUG`, `VULNERABILITY`), when known. */
+  type?: string;
   /** About 40 numbered lines of the file around the issue. */
   excerpt: string;
   verify: readonly VerifyItem[];
@@ -70,6 +72,8 @@ export function buildTriageInput(input: TriageInput): string {
   const where = record.line > 0 ? `${record.filePath}:${record.line}` : record.filePath;
   return [
     `Rule: ${record.rule} (${shortRule(record.rule)}), severity ${record.severity}`,
+    ...(input.type === undefined ? [] : [`Type: ${input.type}`]),
+    `Target: ${record.target}`,
     `Message: ${input.message}`,
     `File: ${where}`,
     "",
@@ -151,14 +155,20 @@ export function decisionFromOutput(output: RunOutput): TriageDecision {
   return { route: "skip", reason: "triage made no handoff" };
 }
 
+/** Who made a triage decision: the Anthropic model, or the deterministic rule provider. */
+export type TriageMode = "model" | "rules";
+
 export interface Triager {
+  /** Recorded on every triage ledger event, so a rules decision is never shown as a model decision. */
+  readonly mode: TriageMode;
   decide(input: TriageInput): Promise<TriageDecision>;
 }
 
 /** Runs the Omega triage app: one run per issue, one handoff at most. */
-export function createTriager(provider: ModelProvider): Triager {
+export function createTriager(provider: ModelProvider, mode: TriageMode = "model"): Triager {
   const app = createTriageApp(provider);
   return {
+    mode,
     async decide(input) {
       const output = await app.run("triage", buildTriageInput(input), { maxHandoffs: 1 });
       return decisionFromOutput(output);
@@ -175,14 +185,12 @@ function lastUserText(request: ModelRequest): string {
 }
 
 /**
- * A model that decides without a network: it calls `omega_handoff` with the route `choose` picks, then
- * answers `noted`. For tests and for a dry run with no provider key.
+ * A provider that decides without a network or a model: it calls `omega_handoff` with the route `choose`
+ * picks, then answers `noted`. The Omega agents, handoffs and approval policy around it are the real ones.
  */
-export function createFakeTriageProvider(
-  choose: (prompt: string) => TriageDecision = () => ({ route: "fixer", reason: "fake triage: safe to try" }),
-): ModelProvider {
+export function createDeterministicProvider(id: string, choose: (prompt: string) => TriageDecision): ModelProvider {
   return {
-    id: TRIAGE_MODEL,
+    id,
     supports: ["text"],
     billing: "free",
     // Omega's spend ledger refuses a provider that declares neither an output-token cap nor an input estimator.
@@ -197,6 +205,13 @@ export function createFakeTriageProvider(
       return Promise.resolve({ content: "", toolCalls: [call] } as ModelResponse);
     },
   };
+}
+
+/** For tests and for a dry run with no provider key. */
+export function createFakeTriageProvider(
+  choose: (prompt: string) => TriageDecision = () => ({ route: "fixer", reason: "fake triage: safe to try" }),
+): ModelProvider {
+  return createDeterministicProvider(TRIAGE_MODEL, choose);
 }
 
 /**

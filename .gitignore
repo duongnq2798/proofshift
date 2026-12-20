@@ -3,3 +3,4 @@ dist/
 .env
 .proofshift/
 coverage/
+# runs/ is deliberately not ignored: it holds the real nights' ledgers and reports

@@ -21,7 +21,7 @@ export interface TargetRuntime {
   target: TargetConfig;
   scout: Pick<ScoutDeps, "sonar" | "git">;
   /** What Triage reads besides the record: Sonar's message and a code excerpt. */
-  triageContext(record: IssueRecord): Promise<{ message: string; excerpt: string }>;
+  triageContext(record: IssueRecord): Promise<{ message: string; excerpt: string; type?: string }>;
   reconcile: ReconcileDeps;
   workflow: WorkflowDeps;
   /** The target's project measures; the crew logs them at the start and at the end of the night. */
@@ -93,7 +93,9 @@ class Crew {
   // ---------------------------------------------------------- bookkeeping
 
   private log(agent: string, kind: string, detail: string, extra: Partial<LedgerEvent> = {}): Promise<void> {
-    return this.deps.ledger.append({ ts: this.deps.now().toISOString(), agent, kind, detail, ...extra });
+    // Every triage event says who decided, so a rules decision is never read as a model decision.
+    const mode = agent === "triage" ? { mode: this.deps.triager.mode } : {};
+    return this.deps.ledger.append({ ts: this.deps.now().toISOString(), agent, kind, detail, ...mode, ...extra });
   }
 
   private runtimeFor(record: IssueRecord): TargetRuntime | undefined {

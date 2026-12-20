@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./config.js";
 import { runCrew } from "./crew.js";
+import type { TriageMode } from "./triage.js";
 import { createCrewDeps, type CrewOverrides } from "./crew-wiring.js";
 
 export const DEFAULT_CONFIG_FILE = "proofshift.yml";
@@ -16,10 +17,11 @@ export interface CrewArgs {
   maxIssues?: number;
   dryRun: boolean;
   verifyAll: boolean;
+  triage: TriageMode;
 }
 
 export const USAGE =
-  "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all]";
+  "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules]";
 
 function positiveNumber(name: string, value: string, integer: boolean): number {
   const parsed = Number(value);
@@ -27,6 +29,11 @@ function positiveNumber(name: string, value: string, integer: boolean): number {
     throw new Error(`--${name} must be a positive ${integer ? "integer" : "number"}, got "${value}"`);
   }
   return parsed;
+}
+
+function parseTriageMode(value: string | undefined): TriageMode {
+  if (value === undefined || value === "model" || value === "rules") return value ?? "model";
+  throw new Error(`--triage must be "model" or "rules", got "${value}"`);
 }
 
 /** The arguments after `crew`. Throws a readable error on anything unknown or malformed. */
@@ -40,6 +47,7 @@ export function parseCrewArgs(argv: readonly string[]): CrewArgs {
       "max-issues": { type: "string" },
       "dry-run": { type: "boolean", default: false },
       "verify-all": { type: "boolean", default: false },
+      triage: { type: "string" },
     },
     allowPositionals: false,
   });
@@ -50,6 +58,7 @@ export function parseCrewArgs(argv: readonly string[]): CrewArgs {
     ...(values["max-issues"] === undefined ? {} : { maxIssues: positiveNumber("max-issues", values["max-issues"], true) }),
     dryRun: values["dry-run"],
     verifyAll: values["verify-all"],
+    triage: parseTriageMode(values.triage),
   };
 }
 
@@ -83,6 +92,7 @@ export async function crewCommand(argv: readonly string[], overrides?: CrewOverr
     shouldStop: installSignalHandlers(print),
     dryRun: args.dryRun,
     verifyAll: args.verifyAll,
+    triage: args.triage,
     ...(overrides === undefined ? {} : { overrides }),
     ...(args.target === undefined ? {} : { targetName: args.target }),
   });

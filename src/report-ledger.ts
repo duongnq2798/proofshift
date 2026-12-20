@@ -148,6 +148,8 @@ export interface Spend {
   omegaTokens: number | undefined;
   tirionRuns: number;
   triageCalls: number;
+  /** Triage decisions by who made them; `unknown` for events an older ledger wrote without a mode. */
+  triageModes: { model: number; rules: number; unknown: number };
   /** Tirion usdMicros and runs per issue key. */
   perKey: Map<string, { micros: number; runs: number }>;
 }
@@ -165,6 +167,7 @@ export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
     omegaTokens: undefined,
     tirionRuns: 0,
     triageCalls: 0,
+    triageModes: { model: 0, rules: 0, unknown: 0 },
     perKey: new Map(),
   };
   for (const event of events) {
@@ -175,12 +178,26 @@ export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
     }
     if (event.kind === "triage" && event.detail.startsWith("route=")) {
       spend.triageCalls++;
+      spend.triageModes[event.mode ?? "unknown"]++;
       spend.omegaMicros += parseUsdMicros(event.detail);
       const tokens = parseKeyValues(event.detail).get("tokens");
       if (tokens !== undefined) spend.omegaTokens = (spend.omegaTokens ?? 0) + Number(tokens);
     }
   }
   return spend;
+}
+
+/** Who decided the night's triage, said plainly: a rules decision is never presented as a model decision. */
+export function describeTriage(modes: Spend["triageModes"]): string {
+  const parts = [
+    ...(modes.rules > 0 ? [`${modes.rules} rule-based, no model key on this machine`] : []),
+    ...(modes.model > 0 ? [`${modes.model} by the model`] : []),
+    ...(modes.unknown > 0 ? [`${modes.unknown} with no mode recorded`] : []),
+  ];
+  if (parts.length === 0) return "no triage decisions";
+  if (modes.model === 0 && modes.unknown === 0) return "rule-based, no model key on this machine";
+  if (modes.rules === 0 && modes.unknown === 0) return "model";
+  return parts.join("; ");
 }
 
 /** The Tirion runs that ended in `permission_fail`. */

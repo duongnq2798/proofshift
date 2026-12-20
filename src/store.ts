@@ -118,6 +118,8 @@ export interface LedgerEvent {
   to?: string;
   kind: string;
   detail: string;
+  /** On triage events: who decided, `model` or `rules`. */
+  mode?: "model" | "rules";
 }
 
 export class Ledger {

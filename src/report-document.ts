@@ -15,6 +15,7 @@ import {
   type ShippedRow,
 } from "./report-issues.js";
 import {
+  describeTriage,
   downtimeMs,
   findCrashes,
   permissionFails,
@@ -341,6 +342,7 @@ function receipt(night: Night): Section {
     ["Waiting on SonarQube", dash(formatDuration(wait))],
     ["Working vs waiting (time we were up)", night.runtimeMs === undefined ? UNKNOWN : timeSplit(night, wait)],
     ["Tirion runs", dash(String(spend.tirionRuns))],
+    ["Triage", dash(describeTriage(spend.triageModes))],
     ["Omega triage calls", dash(String(spend.triageCalls))],
     ["Omega (triage)", dash(`${formatUsd(spend.omegaMicros)} · ${tokens(spend.omegaTokens)}`)],
     ["Tirion", dash(`${formatUsd(spend.tirionMicros)} · tokens unknown (Tirion reports USD only)`)],

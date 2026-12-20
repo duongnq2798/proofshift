@@ -31,6 +31,8 @@ const TargetSchema = z.object({
   sonar_project: z.string().min(1),
   base_branch: z.string().min(1).default("main"),
   workdir: z.string().min(1).optional(),
+  /** Commands run once in a fresh issue worktree before anything else (for example `npm ci`). */
+  setup: z.array(z.string().min(1)).default([]),
   verify_cpu: z.array(VerifyItemSchema).min(1),
   verify_e2e_optional: z.array(VerifyItemSchema).default([]),
   refuse_paths: z.array(z.string()).default([]),

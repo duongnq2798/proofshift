@@ -22,6 +22,7 @@ import {
 } from "./git.js";
 import { formatComplexityDetail, formatGateDetail } from "./ledger-format.js";
 import { reconcile, type ReconcileDeps } from "./reconcile.js";
+import type { SetupResult } from "./setup.js";
 import type { PullRequestAnalysis, PullRequestGate, SonarIssue, SonarRule } from "./sonar.js";
 import {
   isTerminal,
@@ -78,6 +79,8 @@ export interface FixContext {
 export interface WorkflowOps {
   loadFixContext(record: IssueRecord): Promise<FixContext>;
   ensureWorktree(key: string, baseSha: string): Promise<string>;
+  /** The target's `setup` commands in the worktree; idempotent (a marker file records what ran). */
+  runSetup(worktree: string, baseSha: string): Promise<SetupResult>;
   resetWorktree(worktree: string, baseSha: string): Promise<void>;
   headSha(worktree: string): Promise<string>;
   /** A commit on `baseSha..branch` carrying the key and attempt trailers. */
@@ -286,10 +289,27 @@ export class IssueRun {
     if (this.done) return;
     if (this.record.state === "QUEUED") {
       await this.deps.ops.ensureWorktree(this.record.key, this.record.baseSha);
+      if (!(await this.ensureSetup())) return;
       await this.move("WORKTREE_READY", "worktree ready");
       return;
     }
     await this.ensureWorktreeExists();
+    await this.ensureSetup();
+  }
+
+  /** Runs the target's `setup` (a no-op once done). Returns false after refusing the issue because setup failed. */
+  private async ensureSetup(): Promise<boolean> {
+    if (this.deps.target.setup.length === 0) return true;
+    const result = await this.deps.ops.runSetup(this.worktree, this.record.baseSha);
+    if (result.status === "failed") {
+      await this.log({ kind: "setup", agent: "fixer", detail: `${result.cmd}\n${result.output}` });
+      await this.move("REFUSED", `setup failed: ${result.cmd}`);
+      return false;
+    }
+    if (result.status === "ran") {
+      await this.log({ kind: "setup", agent: "fixer", detail: `${result.commands} setup command(s) ok` });
+    }
+    return true;
   }
 
   // -------- fix

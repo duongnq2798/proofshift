@@ -63,7 +63,7 @@ function timeline(info: ReportInfo): string[] {
   return table(["event", "time", "detail"], rows);
 }
 
-/** The Markdown report `runs/<date>/plug-test-<time>.md`. */
+/** The Markdown report: `runs/<date>/plug-test-<time>.md`, or `docs/evidence/plug-test-fixture-<date>-<time>.md` in fixture mode. */
 export function renderReport(info: ReportInfo): string {
   const { verdict } = info;
   const seed = info.seedGiven ? `${info.seed}` : `${info.seed} (random; pass --seed ${info.seed} to repeat)`;

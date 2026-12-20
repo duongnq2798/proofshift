@@ -14,12 +14,13 @@ import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
 import { createTirionDeps, DEFAULT_STATE_DIR, sweepOnStartup } from "./tirion.js";
 import {
   createAnthropicTriageProvider,
-  createFakeTriageProvider,
   createTriager,
   excerptAround,
   FileTriageStore,
   MemoryTriageStore,
+  type TriageMode,
 } from "./triage.js";
+import { createRulesTriageProvider } from "./triage-rules.js";
 import { createReconcileDeps, createWorkflowOps } from "./workflow-ops.js";
 import { runIssue, type WorkflowDeps } from "./workflow.js";
 
@@ -50,6 +51,8 @@ export interface CrewWiringOptions {
   /** Only this target (by name); all targets when undefined. */
   targetName?: string;
   verifyAll?: boolean;
+  /** Who decides Triage: the Anthropic model (default) or the rule provider. */
+  triage?: TriageMode;
   overrides?: CrewOverrides;
   now?: () => Date;
 }
@@ -160,9 +163,9 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     scout: { sonar: remembering, git: options.dryRun ? dryRunGit : repoGit(target, repoDir) },
     triageContext: async (record) => {
       const issue = await directory.find(record);
-      if (options.dryRun) return { message: issue.message, excerpt: DRY_RUN_EXCERPT };
+      if (options.dryRun) return { message: issue.message, type: issue.type, excerpt: DRY_RUN_EXCERPT };
       const source = await inRepo(repoDir, "git", ["show", `${record.baseSha}:${record.filePath}`]);
-      return { message: issue.message, excerpt: excerptAround(source, record.line) };
+      return { message: issue.message, type: issue.type, excerpt: excerptAround(source, record.line) };
     },
     reconcile: workflow.reconcile,
     workflow,
@@ -170,17 +173,29 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
   };
 }
 
-function triageProvider(options: CrewWiringOptions): ModelProvider {
-  if (options.overrides?.triage !== undefined) return options.overrides.triage;
+export const NO_MODEL_KEY_ERROR =
+  "ANTHROPIC_API_KEY is not set; model triage needs it (see the example env file). " +
+  "Add a key, or run with `--triage rules` for the deterministic rule-based Triage.";
+
+interface TriageSetup {
+  provider: ModelProvider;
+  mode: TriageMode;
+}
+
+/** `rules` is the rule provider; `model` is Anthropic, and an error when no key is set (never a silent stand-in). */
+function triageSetup(options: CrewWiringOptions, targets: readonly TargetConfig[]): TriageSetup {
+  const mode = options.triage ?? "model";
+  if (options.overrides?.triage !== undefined) return { provider: options.overrides.triage, mode };
+  if (mode === "rules") return { provider: createRulesTriageProvider(targets), mode };
   const real = createAnthropicTriageProvider(options.env);
-  if (real !== undefined) return real;
-  if (!options.dryRun) throw new Error("ANTHROPIC_API_KEY is not set; Triage needs a model (see .env.example)");
-  options.print("warning: no ANTHROPIC_API_KEY: dry run uses a fake Triage that sends every issue to the fixer");
-  return createFakeTriageProvider();
+  if (real === undefined) throw new Error(NO_MODEL_KEY_ERROR);
+  return { provider: real, mode };
 }
 
 /** Builds the crew's real dependencies: stores, ledger, budget, Triage model, and one runtime per target. */
 export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDeps> {
+  const chosen = pickTargets(options.config, options.targetName);
+  const triage = triageSetup(options, chosen);
   const now = options.now ?? (() => new Date());
   const stateDir = path.join(options.projectRoot, DEFAULT_STATE_DIR);
   const store: RecordStore = options.dryRun ? new MemoryStore() : new CheckpointStore(path.join(stateDir, "checkpoints"));
@@ -197,10 +212,10 @@ export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDe
     store, ledger, stateDir, now };
   const tirionDeps = options.dryRun ? undefined : createTirionDeps(options.projectRoot);
   return {
-    targets: pickTargets(options.config, options.targetName).map((target) => targetRuntime(shared, target, tirionDeps)),
+    targets: chosen.map((target) => targetRuntime(shared, target, tirionDeps)),
     store,
     triageStore: options.dryRun ? new MemoryTriageStore() : new FileTriageStore(path.join(stateDir, "triage")),
-    triager: createTriager(budget.wrap(triageProvider(options))),
+    triager: createTriager(budget.wrap(triage.provider), triage.mode),
     budget,
     ledger,
     print: options.print,

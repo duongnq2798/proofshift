@@ -167,6 +167,7 @@ function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
       world.exists = true;
       return path.resolve(ROOT, key);
     }),
+    runSetup: vi.fn<WorkflowOps["runSetup"]>(async () => ({ status: "skipped" })),
     resetWorktree: vi.fn<WorkflowOps["resetWorktree"]>(async () => {
       world.head = BASE;
       world.commits = [];
@@ -396,6 +397,37 @@ describe("runIssue happy path", () => {
     const result = await runIssue(queued(), f.deps);
     expect(result.record.state).toBe("MERGED");
     expect(world.sleeps).toEqual([30_000, 30_000]);
+  });
+});
+
+describe("per-target setup", () => {
+  const withSetup = { ...TARGET, setup: ["npm ci"] };
+
+  it("does not call setup for a target without a setup list", async () => {
+    const f = makeFakes(makeWorld());
+    await runIssue(queued(), f.deps);
+    expect(f.ops.runSetup).not.toHaveBeenCalled();
+  });
+
+  it("runs setup after the worktree is created and before it is ready", async () => {
+    const f = makeFakes(makeWorld(), { target: withSetup });
+    f.ops.runSetup.mockResolvedValueOnce({ status: "ran", commands: 1 });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("MERGED");
+    expect(f.ops.runSetup).toHaveBeenCalledWith(path.resolve(ROOT, KEY), BASE);
+    const order = [f.ops.ensureWorktree, f.ops.runSetup].map((op) => op.mock.invocationCallOrder[0]!);
+    expect(order[0]).toBeLessThan(order[1]!);
+    expect(f.world.ledger.some((e) => e.kind === "setup" && e.detail === "1 setup command(s) ok")).toBe(true);
+  });
+
+  it("refuses the issue when setup fails, keeping the output tail in the ledger", async () => {
+    const f = makeFakes(makeWorld(), { target: withSetup });
+    f.ops.runSetup.mockResolvedValueOnce({ status: "failed", cmd: "npm ci", output: "ERR! network" });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "setup failed: npm ci" });
+    expect(f.ops.runTirion).not.toHaveBeenCalled();
+    const logged = f.world.ledger.find((e) => e.kind === "setup");
+    expect(logged?.detail).toContain("ERR! network");
   });
 });
 

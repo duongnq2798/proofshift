@@ -18,8 +18,12 @@ npm run typecheck
 Copy the example environment file to `.env` and fill in the values when running the crew.
 
 ```sh
-npm run crew -- --config proofshift.yml --hours 7 [--target timber] [--max-issues N] [--dry-run]
+npm run crew -- --config proofshift.yml --hours 7 [--target timber] [--max-issues N] [--dry-run] [--triage model|rules]
 ```
+
+`--triage model` (default) runs the Omega Triage agent on `claude-haiku-5-5` and needs `ANTHROPIC_API_KEY`; without one it exits with an error. `--triage rules` runs the same agent, handoffs and `needs_human` approval policy, driven by a deterministic rule provider (`src/triage-rules.ts`): auth, crypto, CI, deployment, files next to `refuse_paths`, `typescript:S4036` outside `test/` and `scripts/`, and any VULNERABILITY above MAJOR go to `needs_human`; the mechanical rules and every other CODE_SMELL go to `fixer`; the rest default to `fixer`. Every triage ledger event records `mode`, and the Morning Report says which one decided.
+
+A target's optional `setup` commands (for example `npm ci`) run once in each fresh issue worktree; a `.proofshift-setup.json` marker (git-excluded, never committed) skips them next time. A failing setup refuses the issue with `setup failed: <cmd>`.
 
 The crew sweeps stale Tirion sessions and reconciles saved issues, then loops Scout → Triage → Planner → one issue at a time until the deadline, the budget or the backlog runs out. `--dry-run` prints the plan without touching git or Tirion. SIGINT/SIGTERM stops new work and lets the issue in flight finish (a second signal exits at once; reconcile recovers the rest).
 

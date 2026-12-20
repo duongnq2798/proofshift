@@ -68,6 +68,9 @@ async function git(cwd: string, args: readonly string[]): Promise<string> {
   return stdout;
 }
 
+/** Runs git in `cwd` and returns stdout; for the setup step, which lives in its own module. */
+export const gitOutput = git;
+
 async function gitSucceeds(cwd: string, args: readonly string[]): Promise<boolean> {
   try {
     await git(cwd, args);
@@ -236,10 +239,20 @@ export async function commitWithTrailers(worktree: string, info: CommitInfo): Pr
 
 // ----------------------------------------------------------- diff scope
 
+/** Written into a worktree by the per-target `setup` step; never part of a diff. */
+export const SETUP_MARKER = ".proofshift-setup.json";
+
+/** Installed dependencies and the setup marker are tooling, not changes. */
+export function isSetupArtifact(file: string): boolean {
+  const normalized = file.replaceAll("\\", "/").replace(/^\.\//, "");
+  return normalized === SETUP_MARKER || normalized.split("/").includes("node_modules");
+}
+
 export async function changedFiles(worktree: string, baseSha: string): Promise<string[]> {
   const tracked = await git(worktree, ["diff", "--name-only", "--no-renames", "-z", baseSha]);
   const untracked = await git(worktree, ["ls-files", "--others", "--exclude-standard", "-z"]);
-  return [...new Set([...splitNul(tracked), ...splitNul(untracked)])].sort();
+  const all = new Set([...splitNul(tracked), ...splitNul(untracked)]);
+  return [...all].filter((file) => !isSetupArtifact(file)).sort();
 }
 
 function globToken(glob: string, index: number): [string, number] {
@@ -268,6 +281,7 @@ export function assertDiffScope(changed: readonly string[], allowed: readonly st
   const matchers = allowed.map(globToRegExp);
   const outside = changed.filter((file) => {
     const normalized = file.replace(/^\.\//, "");
+    if (isSetupArtifact(normalized)) return false;
     return !matchers.some((matcher) => matcher.test(normalized));
   });
   return { ok: outside.length === 0, outside };

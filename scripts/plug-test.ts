@@ -229,9 +229,16 @@ async function waitForFinish(crew: CrewProcess, ledger: LedgerTail, issues: numb
   return true;
 }
 
-async function writeReport(startedAt: Date, markdown: string): Promise<string> {
+/** A real run reports under `runs/<date>/`; a fixture run (fakes) goes to `docs/evidence/`, because `runs/` is for real runs. */
+function reportFile(startedAt: Date, fixture: boolean): string {
   const stamp = formatLocalIso(startedAt).slice(11, 19).replaceAll(":", "");
-  const file = path.join(process.cwd(), "runs", localDate(startedAt), `plug-test-${stamp}.md`);
+  const date = localDate(startedAt);
+  if (fixture) return path.join(process.cwd(), "docs", "evidence", `plug-test-fixture-${date}-${stamp}.md`);
+  return path.join(process.cwd(), "runs", date, `plug-test-${stamp}.md`);
+}
+
+async function writeReport(startedAt: Date, markdown: string, fixture: boolean): Promise<string> {
+  const file = reportFile(startedAt, fixture);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, markdown);
   return file;
@@ -287,7 +294,7 @@ async function runPlugTest(args: PlugArgs): Promise<boolean> {
     finalSnapshot,
     verdict,
   });
-  const file = await writeReport(startedAt, report);
+  const file = await writeReport(startedAt, report, harness.fixture);
   const logsKept = !(harness.fixture && verdict.pass && !args.keep);
   const lines = ["", ...verdictRows(verdict), "", verdict.pass ? "PASS" : "FAIL", `report: ${file}`];
   console.log([...lines, ...(logsKept ? [`crew logs: ${harness.logDir}`] : [])].join("\n"));

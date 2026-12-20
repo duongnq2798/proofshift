@@ -10,7 +10,7 @@ import {
   postToDiscord,
   reportCommand,
 } from "../src/report.js";
-import { findCrashes, sonarWaitMs, splitSessions, summarizeSpend } from "../src/report-ledger.js";
+import { describeTriage, findCrashes, sonarWaitMs, splitSessions, summarizeSpend } from "../src/report-ledger.js";
 import { collectMeasures } from "../src/report-measures.js";
 import type { ReportInput } from "../src/report-types.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "../src/store.js";
@@ -99,6 +99,7 @@ describe("the morning report from the fixture ledger", () => {
     expect(receipt).toContain("| Total runtime | 7h00m |");
     expect(receipt).toContain("| Down after a crash | 2m30s |");
     expect(receipt).toContain("| Tirion runs | 9 |");
+    expect(receipt).toContain("| Triage | model |");
     expect(receipt).toContain("| Omega triage calls | 7 |");
     expect(receipt).toContain("| Omega (triage) | $0.01 · 12900 tokens |");
     expect(receipt).toContain("| Tirion | $0.69 · tokens unknown (Tirion reports USD only) |");
@@ -182,6 +183,22 @@ describe("unknown values", () => {
 describe("the ledger analysis", () => {
   const input = reportFixture();
   const sessions = splitSessions(input.events);
+
+  it("says who triaged, and never shows a rules decision as a model decision", () => {
+    const modes = (events: LedgerEvent[]) => summarizeSpend(events).triageModes;
+    const triage = (mode?: "model" | "rules"): LedgerEvent => ({
+      ts: "2026-12-22T20:00:00.000Z",
+      agent: "triage",
+      kind: "triage",
+      detail: "route=fixer usdMicros=0 tokens=0 reason=r",
+      ...(mode === undefined ? {} : { mode }),
+    });
+    expect(describeTriage(modes([triage("rules"), triage("rules")]))).toBe("rule-based, no model key on this machine");
+    expect(describeTriage(modes([triage("model")]))).toBe("model");
+    expect(describeTriage(modes([triage("rules"), triage("model")]))).toBe("1 rule-based, no model key on this machine; 1 by the model");
+    expect(describeTriage(modes([triage()]))).toBe("1 with no mode recorded");
+    expect(describeTriage(modes([]))).toBe("no triage decisions");
+  });
 
   it("finds one crash between two sessions, and none when the last session ended", () => {
     expect(sessions).toHaveLength(2);

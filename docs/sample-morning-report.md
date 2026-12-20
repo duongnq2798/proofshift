@@ -74,6 +74,7 @@ We left 4 issues alone.
 | Waiting on SonarQube | 1h16m |
 | Working vs waiting (time we were up) | 82% working, 18% waiting |
 | Tirion runs | 9 |
+| Triage | model |
 | Omega triage calls | 7 |
 | Omega (triage) | $0.01 · 12900 tokens |
 | Tirion | $0.69 · tokens unknown (Tirion reports USD only) |

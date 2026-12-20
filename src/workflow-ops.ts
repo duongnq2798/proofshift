@@ -16,6 +16,7 @@ import {
 } from "./git.js";
 import type { ReconcileDeps } from "./reconcile.js";
 import type { SonarClient } from "./sonar.js";
+import { ensureSetup } from "./setup.js";
 import { runTirion, type TirionDeps } from "./tirion.js";
 import { runVerify } from "./verify.js";
 import type { FileComplexity, FixContext, WorkflowOps } from "./workflow.js";
@@ -99,6 +100,7 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
   return {
     loadFixContext: options.loadFixContext,
     ensureWorktree: (key, baseSha) => ensureWorktree(repoDir, key, baseSha, worktreeRoot),
+    runSetup: (worktree, baseSha) => ensureSetup(worktree, baseSha, target.setup),
     resetWorktree,
     headSha,
     findAttemptCommit: (worktree, branch, key, baseSha, attempt) =>
