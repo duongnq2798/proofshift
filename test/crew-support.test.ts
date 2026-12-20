@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { parseUsdMicros, restoredMicros } from "../src/budget.js";
+import { Budget, chargedMicros, countUnknownRuns, isUnknownCost, parseUsdMicros, restoredMicros } from "../src/budget.js";
 import { parseCrewArgs } from "../src/cli.js";
 import { parseConfig } from "../src/config.js";
 import {
@@ -126,6 +126,28 @@ describe("budget helpers", () => {
       { ts: "t", agent: "fixer", kind: "verify", detail: "usdMicros=7" },
     ];
     expect(restoredMicros(events)).toBe(150);
+  });
+
+  it("treats usdMicros=unknown as a conservative 0.25 USD per run, and says so", () => {
+    const unknown = "class=ok exit=0 usdMicros=unknown (the budget counts $0.25 for this run)";
+    expect(isUnknownCost(unknown)).toBe(true);
+    expect(isUnknownCost("class=ok exit=0 usdMicros=0")).toBe(false);
+    expect(parseUsdMicros(unknown)).toBe(0);
+    expect(chargedMicros(unknown)).toBe(250_000);
+    expect(chargedMicros("usdMicros=0")).toBe(0);
+    const events: LedgerEvent[] = [
+      { ts: "t", agent: "fixer", kind: "tirion", detail: unknown },
+      { ts: "t", agent: "fixer", kind: "tirion", detail: "class=ok exit=0 usdMicros=100" },
+      { ts: "t", agent: "fixer", kind: "warning", detail: "usdMicros=unknown" },
+    ];
+    expect(restoredMicros(events)).toBe(250_100);
+    expect(countUnknownRuns(events)).toBe(1);
+    const budget = new Budget(1, restoredMicros(events), undefined, countUnknownRuns(events));
+    expect(budget.estimateNote()).toBe("includes 1 Tirion run(s) of unknown cost, estimated at $0.25 each");
+    budget.observe({ ...events[0]!, detail: unknown });
+    expect(budget.unknownRunCount()).toBe(2);
+    expect(budget.spentUsd()).toBeCloseTo(0.5001);
+    expect(new Budget(1).estimateNote()).toBe("");
   });
 });
 

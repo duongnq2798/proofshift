@@ -15,6 +15,12 @@ export function formatUsd(micros: number): string {
   return `$${(micros / MICROS_PER_USD).toFixed(2)}`;
 }
 
+/** A known amount, with `+ unknown` when some runs have no cost, or just `unknown` when none has. */
+export function formatSpend(micros: number, unknownRuns: number): string {
+  if (unknownRuns === 0) return formatUsd(micros);
+  return micros === 0 ? "unknown" : `${formatUsd(micros)} + unknown`;
+}
+
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
 }

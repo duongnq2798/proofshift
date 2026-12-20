@@ -64,8 +64,25 @@ describe("pull request text", () => {
     expect(buildPrTitle(RECORD, { summary: "sort with\na comparator", behaviorRisk: "" })).toBe(
       "fix(typescript:S2871): sort with a comparator",
     );
-    expect(buildPrTitle(RECORD, undefined)).toBe("fix(typescript:S2871): fix issue in model-builder/src/hypergraph.ts");
     expect(buildPrTitle(RECORD, { summary: "x".repeat(300), behaviorRisk: "" })).toHaveLength(100);
+  });
+
+  it("without a Tirion summary, names the rule, the first 60 characters of the Sonar message and the location", () => {
+    const message = "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.";
+    const title = buildPrTitle(RECORD, undefined, message);
+    expect(title).toBe(
+      `fix(typescript:S2871): ${message.slice(0, 60)} (model-builder/src/hypergraph.ts:42)`,
+    );
+    expect(message.slice(0, 60)).toBe('Provide a compare function that depends on "String.localeCom');
+    expect(buildPrTitle(RECORD, { summary: "  ", behaviorRisk: "" }, "Short message")).toBe(
+      "fix(typescript:S2871): Short message (model-builder/src/hypergraph.ts:42)",
+    );
+  });
+
+  it("leaves the line off a title for an issue with no line, and never prints the old generic title", () => {
+    const title = buildPrTitle({ ...RECORD, line: 0 }, undefined, "Remove this\n assignment");
+    expect(title).toBe("fix(typescript:S2871): Remove this assignment (model-builder/src/hypergraph.ts)");
+    expect(buildPrTitle(RECORD, undefined)).not.toContain("fix issue in");
   });
 
   it("builds a body with issue, rule, summary, gate table and the key", () => {

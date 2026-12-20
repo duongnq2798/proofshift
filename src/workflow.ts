@@ -12,6 +12,7 @@ import {
   type AgentWorkflowRunOutput,
   type ToolDefinition,
 } from "@future-agi/omega-core";
+import { UNKNOWN_RUN_MICROS } from "./budget.js";
 import type { TargetConfig } from "./config.js";
 import {
   assertDiffScope,
@@ -32,7 +33,13 @@ import {
   type IssueState,
 } from "./state.js";
 import type { CheckpointStore, Ledger, LedgerEvent } from "./store.js";
-import { buildFixPrompt, type FixTarget, type RunTirionOptions, type TirionRunResult } from "./tirion.js";
+import {
+  buildFixPrompt,
+  type FixTarget,
+  type RunTirionOptions,
+  type TirionExitClass,
+  type TirionRunResult,
+} from "./tirion.js";
 import type { VerifyItem, VerifyOptions, VerifyOutcome } from "./verify.js";
 import {
   buildPrBody,
@@ -138,7 +145,7 @@ export interface WorkflowDeps {
 
 /** Things a later step needs but the `IssueRecord` does not hold. Kept in `<stateDir>/artifacts/<key>.json`. */
 export interface Artifacts {
-  tirion?: TirionNotes & { changedFiles: string[]; usdMicros: number };
+  tirion?: TirionNotes & { changedFiles: string[]; usdMicros: number | null };
   verify?: VerifyOutcome;
   /** Why the last attempt failed; appended to the next Tirion prompt. */
   feedback?: string;
@@ -198,6 +205,12 @@ function firstLine(text: string): string {
 
 function shortSha(sha: string): string {
   return sha.slice(0, 8);
+}
+
+/** `usdMicros=<n>`, or `usdMicros=unknown` with what the budget does about it when Tirion left no result file. */
+function costDetail(usdMicros: number | null): string {
+  if (usdMicros !== null) return `usdMicros=${usdMicros}`;
+  return `usdMicros=unknown (the budget counts $${(UNKNOWN_RUN_MICROS / 1_000_000).toFixed(2)} for this run)`;
 }
 
 /** ` defects=<base>-><head>`: the defects of every no-regression command, added up; empty without such a command. */
@@ -356,8 +369,8 @@ export class IssueRun {
 
   private async fixOnce(): Promise<FixOutcome> {
     const result = await this.callTirion();
-    const usable = result.class === "ok" || result.class === "permission_fail";
-    const commit = usable ? await this.commitDiff(result) : undefined;
+    // The behavior gate is the authority, not Tirion's opinion of itself: any diff goes to the verifier.
+    const commit = NO_DIFF_CLASSES.includes(result.class) ? undefined : await this.commitDiff(result);
     if (commit !== undefined) return "committed";
     if (result.class === "ok" && this.record.attempt === 0) {
       await this.move("REFUSED", "Tirion made no changes");
@@ -381,6 +394,7 @@ export class IssueRun {
       sessionId: record.tirionSessionId,
       resultFile: path.join(this.deps.stateDir, "tirion", `${record.key}.json`),
       projectRoot: this.deps.projectRoot,
+      log: (line) => this.log({ kind: "warning", agent: "fixer", detail: line }),
       task: withFeedback(buildFixPrompt(context.issue, context.rule, context.target), feedback),
     };
   }
@@ -398,7 +412,7 @@ export class IssueRun {
     await this.log({
       kind: "tirion",
       agent: "fixer",
-      detail: `class=${result.class} exit=${result.exitCode} usdMicros=${result.usdMicros}`,
+      detail: `class=${result.class} exit=${result.exitCode} ${costDetail(result.usdMicros)}`,
     });
     if (result.class === "interrupted") {
       throw new Error(`Tirion was interrupted (exit ${result.exitCode}); the step will resume`);
@@ -416,6 +430,7 @@ export class IssueRun {
       summary: result.structured?.summary ?? "",
     });
     if (sha !== undefined) {
+      await this.log({ kind: "commit", agent: "fixer", detail: `committed ${shortSha(sha)} tirion_self=${result.class}` });
       await this.patchArtifacts({
         tirion: {
           summary: result.structured?.summary ?? firstLine(result.finalText),
@@ -492,7 +507,7 @@ export class IssueRun {
     return {
       branch: record.branch,
       base: this.deps.target.base_branch,
-      title: buildPrTitle(record, artifacts.tirion),
+      title: buildPrTitle(record, artifacts.tirion, context.issue.message),
       body: buildPrBody({ record, message: context.issue.message, notes: artifacts.tirion, verify: artifacts.verify }),
     };
   }
@@ -587,6 +602,9 @@ export class IssueRun {
     await this.move("MERGED", `PR #${prNumber} ${outcome}`);
   }
 }
+
+/** Tirion ended in a way that says nothing about the worktree: a rerun, or a stop the step resumes from. */
+const NO_DIFF_CLASSES: readonly TirionExitClass[] = ["interrupted", "retryable", "unknown_session"];
 
 function isFreeRerun(result: TirionRunResult): boolean {
   return result.class === "retryable" || result.class === "unknown_session";

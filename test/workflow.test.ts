@@ -685,6 +685,94 @@ describe("Tirion outcomes", () => {
     expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
   });
 
+  it.each<TirionExitClass>(["attempt_failed", "permission_fail", "ok"])(
+    "sends the diff of a %s run to the behavior gate and records Tirion's own verdict",
+    async (cls) => {
+      const world = makeWorld();
+      world.tirionSteps = [{ result: tirionResult(cls, { exitCode: 1 }), diff: true }];
+      const f = makeFakes(world);
+      const result = await runIssue(queued(), f.deps);
+      expect(result.record).toMatchObject({ state: "MERGED", attempt: 0 });
+      expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+      expect(f.ops.runVerify).toHaveBeenCalledTimes(1);
+      const commit = world.ledger.find((e) => e.kind === "commit");
+      expect(commit?.detail).toMatch(new RegExp(`^committed [0-9a-f]{8} tirion_self=${cls}$`));
+    },
+  );
+
+  it("lets the behavior gate fail a diff Tirion called incomplete, then retries", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("attempt_failed"), diff: true }];
+    world.verifyOutcomes = [verifyOutcome(false)];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts only a run with no diff as a failed attempt, whatever Tirion said", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("attempt_failed"), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.attempt).toBe(1);
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(1);
+    expect(world.ledger.filter((e) => e.kind === "commit")).toHaveLength(1);
+  });
+
+  it("does not look for a diff after retryable or unknown_session runs that stay failed", async () => {
+    for (const cls of ["retryable", "unknown_session"] as const) {
+      const world = makeWorld();
+      world.tirionSteps = Array.from({ length: 4 }, () => ({ result: tirionResult(cls), diff: true }));
+      const f = makeFakes(world);
+      const result = await runIssue(queued(), f.deps);
+      expect(world.ledger.some((e) => e.kind === "commit" && e.detail.includes(`tirion_self=${cls}`))).toBe(false);
+      expect(result.record.attempt).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("writes usdMicros=unknown, and says what the budget counts, when Tirion left no result file", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("ok", { usdMicros: null }), diff: true }];
+    const f = makeFakes(world);
+    await runIssue(queued(), f.deps);
+    const detail = world.ledger.find((e) => e.kind === "tirion")?.detail ?? "";
+    expect(detail).toBe("class=ok exit=0 usdMicros=unknown (the budget counts $0.25 for this run)");
+  });
+
+  it("passes Tirion a log that writes its warnings to the ledger", async () => {
+    const f = makeFakes(makeWorld());
+    await runIssue(queued(), f.deps);
+    await f.ops.runTirion.mock.calls[0]![0].log?.("tirion: no result file (cost unknown)");
+    expect(f.world.ledger.find((e) => e.kind === "warning")).toMatchObject({
+      agent: "fixer",
+      detail: "tirion: no result file (cost unknown)",
+    });
+  });
+
+  it("gives Tirion the target's fixer_test as the only test command", async () => {
+    const f = makeFakes(makeWorld());
+    const loaded = await f.ops.loadFixContext(queued());
+    f.ops.loadFixContext.mockResolvedValue({ ...loaded, target: { pkg: ".", fixerTest: "npm test -- --exclude test/git.test.ts" } });
+    await runIssue(queued(), f.deps);
+    const task = f.ops.runTirion.mock.calls[0]![0].task;
+    expect(task).toContain("exactly:\nnpm test -- --exclude test/git.test.ts\n");
+    expect(task).not.toContain("npm --prefix");
+  });
+
+  it("opens the PR with Tirion's summary, or with rule, Sonar message and location when it has none", async () => {
+    const withSummary = makeFakes(makeWorld());
+    await runIssue(queued(), withSummary.deps);
+    expect(withSummary.ops.createPr.mock.calls[0]![0].title).toBe("fix(typescript:S2871): sort with a comparator");
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("ok", { structured: undefined, finalText: "" }), diff: true }];
+    const without = makeFakes(world);
+    await runIssue(queued(), without.deps);
+    expect(without.ops.createPr.mock.calls[0]![0].title).toBe(
+      "fix(typescript:S2871): Provide a compare function (pkg/src/a.ts:3)",
+    );
+  });
+
   it("counts a permission_fail without a diff as an attempt", async () => {
     const world = makeWorld();
     world.tirionSteps = [{ result: tirionResult("permission_fail"), diff: false }];

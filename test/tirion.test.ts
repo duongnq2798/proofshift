@@ -135,6 +135,16 @@ describe("buildFixPrompt", () => {
     expect(long.endsWith("…")).toBe(true);
   });
 
+  it("uses the target's fixer_test instead of the default command, and says what a sandbox limit is", () => {
+    const fixerTest = "npm test -- --exclude test/git.test.ts";
+    const text = buildFixPrompt(issue, rule, { ...target, fixerTest });
+    expect(text).toContain(`exactly:\n${fixerTest}\n`);
+    expect(text).not.toContain("npm --prefix");
+    expect(text).toContain("fails only with `Invalid cross-device link` is a sandbox limit, so do not try to fix it");
+    expect(text).toContain("the verifier runs the full suite outside the sandbox");
+    expect(prompt).toContain("Invalid cross-device link");
+  });
+
   it("omits the line when the issue has none", () => {
     const text = buildFixPrompt({ ...issue, line: undefined }, rule, target);
     expect(text).toContain("Location: source-scraper/src/report.ts\n");
@@ -218,8 +228,14 @@ interface FakeRun {
   resultFile?: string;
 }
 
-function fakeDeps(run: FakeRun): { deps: TirionDeps; starts: SubagentRunInput[] } {
+function fakeDeps(run: FakeRun): {
+  deps: TirionDeps;
+  starts: SubagentRunInput[];
+  /** Every mkdir, rm, start and readFile, in the order they happened. */
+  calls: string[];
+} {
   const starts: SubagentRunInput[] = [];
+  const calls: string[] = [];
   const status = run.status ?? "succeeded";
   const session = {
     id: "session-1",
@@ -229,6 +245,7 @@ function fakeDeps(run: FakeRun): { deps: TirionDeps; starts: SubagentRunInput[] 
   const deps: TirionDeps = {
     supervisor: {
       start: vi.fn(async (input: SubagentRunInput) => {
+        calls.push("start");
         starts.push(input);
         return { id: "session-1" } as SubagentSessionRecord;
       }),
@@ -239,11 +256,18 @@ function fakeDeps(run: FakeRun): { deps: TirionDeps; starts: SubagentRunInput[] 
     },
     sandbox: { mode: "local" } as TirionDeps["sandbox"],
     readFile: vi.fn(async () => {
+      calls.push("readFile");
       if (run.resultFile === undefined) throw new Error("ENOENT");
       return fixture(run.resultFile);
     }),
+    mkdir: vi.fn(async (dir: string) => {
+      calls.push(`mkdir ${dir}`);
+    }),
+    rm: vi.fn(async (file: string) => {
+      calls.push(`rm ${file}`);
+    }),
   };
-  return { deps, starts };
+  return { deps, starts, calls };
 }
 
 const runOpts: RunTirionOptions = {
@@ -315,7 +339,7 @@ describe("runTirion", () => {
 
   it("maps 75 to retryable and exit 3 to unknown_session without a result file", async () => {
     const retry = await runTirion(runOpts, fakeDeps({ status: "failed", exitCode: 75 }).deps);
-    expect(retry).toMatchObject({ class: "retryable", usdMicros: 0, finalText: "" });
+    expect(retry).toMatchObject({ class: "retryable", usdMicros: null, finalText: "" });
     const unknown = await runTirion(runOpts, fakeDeps({ status: "failed", exitCode: 3 }).deps);
     expect(unknown.class).toBe("unknown_session");
   });
@@ -330,6 +354,38 @@ describe("runTirion", () => {
   it("treats an unreadable result file as no result", async () => {
     const { deps } = fakeDeps({ exitCode: 0 });
     expect(await runTirion(runOpts, deps)).toMatchObject({ class: "ok", finalText: "" });
+  });
+
+  it("creates the folder of the result file, and clears an old file, before Tirion starts", async () => {
+    const { deps, calls } = fakeDeps({ resultFile: "result-success.json" });
+    await runTirion(runOpts, deps);
+    expect(calls.slice(0, 3)).toEqual([
+      `mkdir ${path.dirname(argsOpts.resultFile)}`,
+      `rm ${argsOpts.resultFile}`,
+      "start",
+    ]);
+  });
+
+  it("resolves a relative result file against the project root before it creates the folder", async () => {
+    const { deps, calls } = fakeDeps({ resultFile: "result-success.json" });
+    await runTirion({ ...runOpts, resultFile: ".proofshift/tirion/abc.json" }, deps);
+    expect(calls[0]).toBe(`mkdir ${path.join(ROOT, ".proofshift/tirion")}`);
+  });
+
+  it("records the cost as unknown (null, not 0) and logs it when the result file is missing", async () => {
+    const { deps } = fakeDeps({ exitCode: 1 });
+    const log = vi.fn();
+    const result = await runTirion({ ...runOpts, log }, deps);
+    expect(result.usdMicros).toBeNull();
+    expect(log).toHaveBeenCalledExactlyOnceWith("tirion: no result file (cost unknown)");
+  });
+
+  it("records a result file that carries no cost as 0, and logs nothing", async () => {
+    const { deps } = fakeDeps({ exitCode: 0, resultFile: "result-success.json" });
+    (deps.readFile as ReturnType<typeof vi.fn>).mockResolvedValue(JSON.stringify({ final_text: "done" }));
+    const log = vi.fn();
+    expect(await runTirion({ ...runOpts, log }, deps)).toMatchObject({ usdMicros: 0, finalText: "done" });
+    expect(log).not.toHaveBeenCalled();
   });
 
   it("rejects a bad session id before starting anything", async () => {

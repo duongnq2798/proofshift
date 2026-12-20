@@ -25,6 +25,10 @@ npm run crew -- --config proofshift.yml --hours 7 [--target timber] [--max-issue
 
 A target's optional `setup` commands (for example `npm ci`) run once in each fresh issue worktree; a `.proofshift-setup.json` marker (git-excluded, never committed) skips them next time. A failing setup refuses the issue with `setup failed: <cmd>`.
 
+`npm run crew -- requeue <key> [<key>…] --reason "<text>"` is the only way out of `REFUSED` (an operator-only edge, `REFUSED → QUEUED`; the workflow never takes it). It resets `attempt` to 0 and the worktree to the record's base, tells the planner the fixer may take the issue, and appends a `requeued` ledger event with your reason; the Morning Report lists it under "What broke, and what we did about it".
+
+A target may set `fixer_test` (a plain command, no `$(...)`) to replace `npm --prefix <pkg> test` as the one check Tirion may run, for tests its sandbox cannot run. The behavior gate (`verify_cpu`) still runs everything. When Tirion leaves no result file its cost is `unknown` (`usdMicros=unknown`): the budget counts 0.25 USD for that run and the report says so.
+
 The crew sweeps stale Tirion sessions and reconciles saved issues, then loops Scout → Triage → Planner → one issue at a time until the deadline, the budget or the backlog runs out. `--dry-run` prints the plan without touching git or Tirion. SIGINT/SIGTERM stops new work and lets the issue in flight finish (a second signal exits at once; reconcile recovers the rest).
 
 ## Tools used to build this

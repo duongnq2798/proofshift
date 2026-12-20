@@ -10,6 +10,8 @@ targets:
     base_branch: main
     # optional: run once in each fresh issue worktree before anything else; skipped while its marker matches
     setup: ["npm ci --ignore-scripts --no-audit --no-fund"]
+    # optional: the one command Tirion may run to check its fix (default `npm --prefix <pkg> test`); plain text, no $(...)
+    # fixer_test: "npm test -- --exclude test/slow.test.ts"
     verify_cpu:
       - npm run lint
       - npm run typecheck

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import {
   createShellSubagentProfile,
@@ -20,6 +20,9 @@ export const DEFAULT_BASE_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TIMEOUT_S = 900;
 export const DEFAULT_MAX_MODEL_REQUESTS = 40;
 export const DEFAULT_STATE_DIR = ".proofshift";
+export const NO_RESULT_FILE_WARNING = "tirion: no result file (cost unknown)";
+export const SANDBOX_LIMIT_RULE =
+  "A test that fails only with `Invalid cross-device link` is a sandbox limit, so do not try to fix it; the verifier runs the full suite outside the sandbox.";
 
 const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const ENV_PREFIXES = ["TIRION_BUILD_", "TIRION_VORTEX_"];
@@ -48,6 +51,8 @@ export interface FixTarget {
   pkg: string;
   /** Test files in the same package that may be edited. Defaults to a package-wide description. */
   testFiles?: readonly string[];
+  /** The one command the fixer may run to check its work. Defaults to `npm --prefix <pkg> test`. */
+  fixerTest?: string;
 }
 
 const StructuredSchema = z.object({
@@ -75,7 +80,8 @@ export interface TirionRunResult {
   sessionId: string;
   /** The `sess_...` id Tirion reports in its result file, for logs only. */
   tirionSessionId: string | undefined;
-  usdMicros: number;
+  /** `null` when Tirion left no result file: the cost is unknown, which is not the same as free. */
+  usdMicros: number | null;
   finalText: string;
   structured: TirionStructured | undefined;
 }
@@ -89,6 +95,10 @@ export interface TirionDeps {
   supervisor: SupervisorApi;
   sandbox: Sandbox;
   readFile: (file: string) => Promise<string>;
+  /** Creates a folder and its parents. Tirion does not create the folder of `--result-file`. */
+  mkdir: (dir: string) => Promise<void>;
+  /** Deletes a file; missing is fine. Clears the result file of an earlier run. */
+  rm: (file: string) => Promise<void>;
 }
 
 export interface RunTirionOptions extends TirionArgsOptions {
@@ -99,6 +109,8 @@ export interface RunTirionOptions extends TirionArgsOptions {
   /** Environment to pick allowed variables from. Defaults to `process.env`. */
   parentEnv?: NodeJS.ProcessEnv;
   command?: string;
+  /** Called with a warning line, for example `tirion: no result file (cost unknown)`. */
+  log?: (line: string) => void | Promise<void>;
 }
 
 export function validateSessionId(id: string): string {
@@ -180,11 +192,12 @@ export function buildFixPrompt(issue: SonarIssue, rule: SonarRule, target: FixTa
     ...allowedFilesSection(issue, target),
     "",
     "The only command you may run to check your work is exactly:",
-    `npm --prefix ${target.pkg} test`,
+    target.fixerTest ?? `npm --prefix ${target.pkg} test`,
     "",
     "Rules:",
     "- Change nothing else. Do not change behavior.",
     "- Do not commit.",
+    `- ${SANDBOX_LIMIT_RULE}`,
     "",
     "End your answer with a JSON block in a ```json fence:",
     '{"changed_files": ["..."], "summary": "...", "behavior_risk": "..."}',
@@ -254,6 +267,10 @@ export function createTirionDeps(projectRoot: string): TirionDeps {
     supervisor: new SubagentSupervisor({ store }),
     sandbox: new LocalSandbox({ mode: "local", root: projectRoot, inheritEnv: false }),
     readFile: (file) => readFile(file, "utf8"),
+    mkdir: async (dir) => {
+      await mkdir(dir, { recursive: true });
+    },
+    rm: (file) => rm(file, { force: true }),
   };
 }
 
@@ -282,6 +299,12 @@ function classifyRun(session: SubagentSessionRecord, result: TirionResultFile | 
   return classifyTirionExit(session.result.exitCode, result);
 }
 
+/** The cost Tirion reported; `null` (unknown) when there is no result file, `0` when the file says nothing about cost. */
+function costOf(result: TirionResultFile | undefined): number | null {
+  if (result === undefined) return null;
+  return result.usage?.session?.estimated_usd_micros ?? 0;
+}
+
 export async function runTirion(
   opts: RunTirionOptions,
   deps?: TirionDeps,
@@ -289,6 +312,8 @@ export async function runTirion(
   const projectRoot = path.resolve(opts.projectRoot ?? process.cwd());
   const d = deps ?? createTirionDeps(projectRoot);
   const resultFile = path.resolve(projectRoot, opts.resultFile);
+  await d.mkdir(path.dirname(resultFile));
+  await d.rm(resultFile);
   const worktree = path.resolve(projectRoot, opts.worktree);
   const timeoutS = opts.timeoutS ?? DEFAULT_TIMEOUT_S;
   const profile = createShellSubagentProfile({
@@ -308,12 +333,13 @@ export async function runTirion(
   const session = await d.supervisor.wait(started.id);
   const result = await readResultFile(d, resultFile);
   const finalText = result?.final_text ?? "";
+  if (result === undefined) await opts.log?.(NO_RESULT_FILE_WARNING);
   return {
     class: classifyRun(session, result),
     exitCode: session.result?.exitCode ?? -1,
     sessionId: opts.sessionId,
     tirionSessionId: result?.session_id,
-    usdMicros: result?.usage?.session?.estimated_usd_micros ?? 0,
+    usdMicros: costOf(result),
     finalText,
     structured: parseStructured(finalText),
   };

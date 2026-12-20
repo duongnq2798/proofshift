@@ -68,6 +68,20 @@ describe("parseConfig", () => {
     });
   });
 
+  it("takes an optional fixer_test per target", () => {
+    expect(parseConfig({ targets: [minimalTarget] }).targets[0]!.fixer_test).toBeUndefined();
+    const config = parseConfig({ targets: [{ ...minimalTarget, fixer_test: "npm test -- --exclude a.test.ts" }] });
+    expect(config.targets[0]!.fixer_test).toBe("npm test -- --exclude a.test.ts");
+    expect(() => parseConfig({ targets: [{ ...minimalTarget, fixer_test: "" }] })).toThrow(/fixer_test/);
+  });
+
+  it("gives the proofshift dogfood target a plain fixer_test that skips the two git test files", async () => {
+    const config = await loadConfig(path.resolve(import.meta.dirname, "../proofshift.yml"));
+    const fixerTest = config.targets.find((target) => target.name === "proofshift")?.fixer_test ?? "";
+    expect(fixerTest).toBe("npm test -- --exclude test/git.test.ts --exclude test/plug-fixture.test.ts");
+    expect(fixerTest).not.toMatch(/\$\(|`|\$\{|;|&&|\|/);
+  });
+
   it("normalizes string verify items and object defaults", () => {
     const config = parseConfig({
       targets: [

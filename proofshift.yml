@@ -9,6 +9,9 @@ targets:
     sonar_project: duongnq2798_proofshift
     base_branch: main
     setup: ["npm ci --ignore-scripts --no-audit --no-fund"]
+    # Tirion's sandbox cannot `git push` to a local bare repo (Invalid cross-device link), so the fixer's own
+    # check skips the two test files that do; the behavior gate (verify_cpu) runs the full suite outside it.
+    fixer_test: "npm test -- --exclude test/git.test.ts --exclude test/plug-fixture.test.ts"
     verify_cpu: ["npm run lint", "npm run typecheck", "npm test"]
     refuse_paths: [".github/workflows/**", "**/*.secret*", ".env*", "package-lock.json"]
     issue_filter: { types: [CODE_SMELL, BUG, VULNERABILITY], max_severity: CRITICAL, priority_rules: ["typescript:S2871", "typescript:S8786"] }

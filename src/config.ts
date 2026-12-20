@@ -33,6 +33,11 @@ const TargetSchema = z.object({
   workdir: z.string().min(1).optional(),
   /** Commands run once in a fresh issue worktree before anything else (for example `npm ci`). */
   setup: z.array(z.string().min(1)).default([]),
+  /**
+   * The one command the fixer may run to check its work, instead of `npm --prefix <pkg> test`. Plain text:
+   * the fixer runs with `fail-on-ask`, which refuses `$(...)` and other substitution.
+   */
+  fixer_test: z.string().min(1).optional(),
   verify_cpu: z.array(VerifyItemSchema).min(1),
   verify_e2e_optional: z.array(VerifyItemSchema).default([]),
   refuse_paths: z.array(z.string()).default([]),

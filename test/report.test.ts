@@ -173,6 +173,51 @@ describe("unknown values", () => {
     expect(markdown).toContain("We merged nothing.");
   });
 
+  describe("runs with an unknown cost", () => {
+    const at = (minute: string): string => `2026-12-22T22:${minute}:00.000Z`;
+    const tirion = (minute: string, detail: string): LedgerEvent => ({ ts: at(minute), agent: "fixer", kind: "tirion", detail, key: "a1a1a1a1a1" });
+    const events: LedgerEvent[] = [
+      { ts: at("00"), agent: "crew", kind: "sweep", detail: "" },
+      tirion("10", "class=ok exit=0 usdMicros=unknown (the budget counts $0.25 for this run)"),
+      tirion("20", "class=ok exit=0 usdMicros=90000"),
+      { ts: at("59"), agent: "crew", kind: "finished", detail: "backlog-empty after 59m00s, 1 issue(s) run" },
+    ];
+
+    it("prints unknown, never $0.00, and counts the runs in their own line", () => {
+      const { markdown, document } = buildReport({ ...EMPTY, events });
+      const receipt = section(markdown, "Receipt");
+      expect(receipt).toContain("| Tirion runs | 2 |");
+      expect(receipt).toContain("| Tirion | $0.09 + unknown · tokens unknown (Tirion reports USD only) |");
+      expect(receipt).toContain("| Runs with unknown cost | 1 (Tirion left no result file; the budget counted $0.25 for each) |");
+      expect(receipt).toContain("| Total spend | $0.09 + unknown |");
+      expect(document.headline).toContain("$0.09 + unknown");
+    });
+
+    it("prints just unknown when no run has a known cost, and shows no extra line when every cost is known", () => {
+      const only = buildReport({ ...EMPTY, events: [events[0]!, events[1]!, events[3]!] });
+      expect(section(only.markdown, "Receipt")).toContain("| Total spend | unknown |");
+      const known = buildReport({ ...EMPTY, events: [events[0]!, events[2]!, events[3]!] });
+      expect(section(known.markdown, "Receipt")).not.toContain("Runs with unknown cost");
+      expect(summarizeSpend(events)).toMatchObject({ tirionMicros: 90_000, tirionUnknownRuns: 1, tirionRuns: 2 });
+      expect(summarizeSpend(events).perKey.get("a1a1a1a1a1")).toEqual({ micros: 90_000, runs: 2, unknownRuns: 1 });
+    });
+  });
+
+  it("lists an operator requeue under what broke, with the reason", () => {
+    const input = reportFixture();
+    const requeued: LedgerEvent = {
+      ts: "2026-12-23T04:30:00.000Z",
+      agent: "operator",
+      key: "e5e5e5e5e5",
+      kind: "requeued",
+      detail: "the sandbox lacked a result folder",
+    };
+    const { markdown } = buildReport({ ...input, events: [...input.events, requeued] });
+    expect(section(markdown, "What broke, and what we did about it")).toContain(
+      "S4144 in src/auth.ts: an operator requeued it after we refused it (reason: the sandbox lacked a result folder).",
+    );
+  });
+
   it("labels a sample", () => {
     const built = buildReport({ ...reportFixture(), banner: "Sample built from test data." });
     expect(built.markdown).toContain("> Sample built from test data.");

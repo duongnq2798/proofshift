@@ -1,5 +1,5 @@
 import { parseKeyValues } from "./ledger-format.js";
-import { formatUsd, oneLine, ReportLinks } from "./report-format.js";
+import { formatSpend, oneLine, ReportLinks } from "./report-format.js";
 import { lastStates, timeOf, type Spend } from "./report-ledger.js";
 import { UNKNOWN, type Cell } from "./report-types.js";
 import { shortRule } from "./crew-log.js";
@@ -109,7 +109,7 @@ function formatAttempts(view: IssueView): string {
 
 function formatCost(view: IssueView, spend: Spend): string {
   const entry = spend.perKey.get(view.key);
-  return entry === undefined ? UNKNOWN : formatUsd(entry.micros);
+  return entry === undefined ? UNKNOWN : formatSpend(entry.micros, entry.unknownRuns);
 }
 
 export function shippedRows(views: readonly IssueView[], spend: Spend, links: ReportLinks): ShippedRow[] {

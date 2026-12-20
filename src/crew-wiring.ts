@@ -1,7 +1,7 @@
 import { access } from "node:fs/promises";
 import type { ModelProvider } from "@future-agi/omega-core";
 import path from "node:path";
-import { Budget, restoredMicros } from "./budget.js";
+import { Budget, countUnknownRuns, DEFAULT_PRICE_TABLE, restoredMicros } from "./budget.js";
 import type { ProofShiftConfig, TargetConfig } from "./config.js";
 import type { CrewDeps, TargetRuntime } from "./crew.js";
 import { createFixContextLoader, IssueDirectory } from "./crew-context.js";
@@ -201,7 +201,7 @@ export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDe
   const store: RecordStore = options.dryRun ? new MemoryStore() : new CheckpointStore(path.join(stateDir, "checkpoints"));
   const sink = options.dryRun ? noopLedger : new Ledger(options.projectRoot, localDate(now()));
   const earlier: LedgerEvent[] = options.dryRun ? [] : await (sink as Ledger).read();
-  const budget = new Budget(options.config.budget_usd, restoredMicros(earlier));
+  const budget = new Budget(options.config.budget_usd, restoredMicros(earlier), DEFAULT_PRICE_TABLE, countUnknownRuns(earlier));
   const ledger = new CrewLedger({
     sink,
     print: options.print,

@@ -1,5 +1,6 @@
+import { UNKNOWN_RUN_MICROS } from "./budget.js";
 import { formatDuration } from "./crew-log.js";
-import { formatClock, formatUsd, oneLine, plural, ReportLinks } from "./report-format.js";
+import { formatClock, formatSpend, formatUsd, oneLine, plural, ReportLinks } from "./report-format.js";
 import {
   buildIssueViews,
   describeIssue,
@@ -86,6 +87,11 @@ function totalMicros(night: Night): number {
   return night.spend.tirionMicros + night.spend.omegaMicros;
 }
 
+/** The night's spend; Tirion runs with no result file are named, not counted as free. */
+function totalSpend(night: Night): string {
+  return formatSpend(totalMicros(night), night.spend.tirionUnknownRuns);
+}
+
 function joinTimes(times: readonly string[]): string {
   return times.length < 2 ? (times[0] ?? "") : `${times.slice(0, -1).join(", ")} and ${times.at(-1) ?? ""}`;
 }
@@ -113,7 +119,7 @@ function headline(night: Night): string {
     `${count(night, night.refused.length)} refused`,
     ...(night.open.length > 0 ? [`${night.open.length} still open`] : []),
     crashPart(night),
-    night.events.length === 0 ? UNKNOWN : formatUsd(totalMicros(night)),
+    night.events.length === 0 ? UNKNOWN : totalSpend(night),
   ];
   return parts.join(" · ");
 }
@@ -262,6 +268,18 @@ function permissionEntries(night: Night): Entry[] {
   });
 }
 
+/** The operator moved a REFUSED issue back to QUEUED (`crew requeue`), with a reason. */
+function requeueEntries(night: Night): Entry[] {
+  return night.events
+    .filter((event) => event.kind === "requeued")
+    .map((event) => {
+      const view = night.views.find((item) => item.key === event.key);
+      const who = view === undefined ? (event.key ?? "unknown issue") : describeIssue(view);
+      const text = `${who}: an operator requeued it after we refused it (reason: ${oneLine(event.detail)}).`;
+      return { at: timeOf(event), time: clock(night, timeOf(event)), text, ...(view === undefined ? {} : link(issueHref(night, view))) };
+    });
+}
+
 function errorEntries(night: Night): Entry[] {
   return night.events
     .filter((event) => event.kind === "error")
@@ -284,6 +302,7 @@ function broke(night: Night): Section {
     ...night.crashes.flatMap((crash) => crashEntries(night, crash)),
     ...setbacks(night.views).map((item) => setbackEntry(night, item)),
     ...permissionEntries(night),
+    ...requeueEntries(night),
     ...errorEntries(night),
     ...unfinishedEntry(night),
   ].sort((a, b) => a.at - b.at);
@@ -331,6 +350,14 @@ function timeSplit(night: Night, waitMs: number): string {
   return `${working}% working, ${100 - working}% waiting`;
 }
 
+/** Only when some Tirion run left no result file: how many, and what the budget assumed for them. */
+function unknownCostRows(night: Night): [string, string][] {
+  const runs = night.spend.tirionUnknownRuns;
+  if (runs === 0) return [];
+  const each = formatUsd(UNKNOWN_RUN_MICROS);
+  return [["Runs with unknown cost", `${runs} (Tirion left no result file; the budget counted ${each} for each)`]];
+}
+
 function receipt(night: Night): Section {
   const { spend } = night;
   const wait = sonarWaitMs(night.events, night.crashes);
@@ -345,8 +372,9 @@ function receipt(night: Night): Section {
     ["Triage", dash(describeTriage(spend.triageModes))],
     ["Omega triage calls", dash(String(spend.triageCalls))],
     ["Omega (triage)", dash(`${formatUsd(spend.omegaMicros)} · ${tokens(spend.omegaTokens)}`)],
-    ["Tirion", dash(`${formatUsd(spend.tirionMicros)} · tokens unknown (Tirion reports USD only)`)],
-    ["Total spend", dash(formatUsd(totalMicros(night)))],
+    ["Tirion", dash(`${formatSpend(spend.tirionMicros, spend.tirionUnknownRuns)} · tokens unknown (Tirion reports USD only)`)],
+    ...unknownCostRows(night),
+    ["Total spend", dash(totalSpend(night))],
   ];
   return {
     title: "Receipt",

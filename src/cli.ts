@@ -6,6 +6,7 @@ import { loadConfig } from "./config.js";
 import { runCrew } from "./crew.js";
 import type { TriageMode } from "./triage.js";
 import { createCrewDeps, type CrewOverrides } from "./crew-wiring.js";
+import { requeueCommand } from "./requeue.js";
 
 export const DEFAULT_CONFIG_FILE = "proofshift.yml";
 export const DEFAULT_HOURS = 7;
@@ -21,7 +22,8 @@ export interface CrewArgs {
 }
 
 export const USAGE =
-  "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules]";
+  "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules]\n" +
+  '       crew requeue <key> [<key>...] --reason "<text>"';
 
 function positiveNumber(name: string, value: string, integer: boolean): number {
   const parsed = Number(value);
@@ -80,6 +82,8 @@ function installSignalHandlers(print: (line: string) => void): () => boolean {
 
 /** `crew`. The plug-test fixture calls it with `overrides` that swap Sonar, `gh` and Tirion for fakes. */
 export async function crewCommand(argv: readonly string[], overrides?: CrewOverrides): Promise<void> {
+  // `npm run crew -- requeue <key>... --reason "..."`: the operator's way out of REFUSED.
+  if (argv[0] === "requeue") return requeueCommand(argv.slice(1));
   const args = parseCrewArgs(argv);
   if (existsSync(".env")) process.loadEnvFile(".env");
   const print = (line: string): void => console.log(line);
@@ -104,7 +108,10 @@ export async function crewCommand(argv: readonly string[], overrides?: CrewOverr
   print(`crew stopped: ${summary.stopReason} (${summary.issuesRun} issue(s) run)`);
 }
 
-const COMMANDS: Record<string, (argv: readonly string[]) => Promise<void>> = { crew: crewCommand };
+const COMMANDS: Record<string, (argv: readonly string[]) => Promise<void>> = {
+  crew: (argv) => crewCommand(argv),
+  requeue: (argv) => requeueCommand(argv),
+};
 
 export async function main(argv: readonly string[]): Promise<number> {
   const [command, ...rest] = argv;

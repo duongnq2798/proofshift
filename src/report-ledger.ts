@@ -1,4 +1,4 @@
-import { parseUsdMicros } from "./budget.js";
+import { isUnknownCost, parseUsdMicros } from "./budget.js";
 import { parseKeyValues } from "./ledger-format.js";
 import type { LedgerEvent } from "./store.js";
 
@@ -142,7 +142,10 @@ export function sonarWaitMs(events: readonly LedgerEvent[], crashes: readonly Cr
 // ----------------------------------------------------------------- spend
 
 export interface Spend {
+  /** The Tirion cost that is known: runs with an unknown cost add nothing here. */
   tirionMicros: number;
+  /** Tirion runs that left no result file, so their cost is unknown. */
+  tirionUnknownRuns: number;
   omegaMicros: number;
   /** Undefined when no triage event says how many tokens it used. */
   omegaTokens: number | undefined;
@@ -150,19 +153,24 @@ export interface Spend {
   triageCalls: number;
   /** Triage decisions by who made them; `unknown` for events an older ledger wrote without a mode. */
   triageModes: { model: number; rules: number; unknown: number };
-  /** Tirion usdMicros and runs per issue key. */
-  perKey: Map<string, { micros: number; runs: number }>;
+  /** Tirion usdMicros, runs and runs of unknown cost per issue key. */
+  perKey: Map<string, { micros: number; runs: number; unknownRuns: number }>;
 }
 
 function addKey(perKey: Spend["perKey"], event: LedgerEvent): void {
   if (event.key === undefined) return;
-  const entry = perKey.get(event.key) ?? { micros: 0, runs: 0 };
-  perKey.set(event.key, { micros: entry.micros + parseUsdMicros(event.detail), runs: entry.runs + 1 });
+  const entry = perKey.get(event.key) ?? { micros: 0, runs: 0, unknownRuns: 0 };
+  perKey.set(event.key, {
+    micros: entry.micros + parseUsdMicros(event.detail),
+    runs: entry.runs + 1,
+    unknownRuns: entry.unknownRuns + (isUnknownCost(event.detail) ? 1 : 0),
+  });
 }
 
 export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
   const spend: Spend = {
     tirionMicros: 0,
+    tirionUnknownRuns: 0,
     omegaMicros: 0,
     omegaTokens: undefined,
     tirionRuns: 0,
@@ -174,6 +182,7 @@ export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
     if (event.kind === "tirion") {
       spend.tirionRuns++;
       spend.tirionMicros += parseUsdMicros(event.detail);
+      if (isUnknownCost(event.detail)) spend.tirionUnknownRuns++;
       addKey(spend.perKey, event);
     }
     if (event.kind === "triage" && event.detail.startsWith("route=")) {

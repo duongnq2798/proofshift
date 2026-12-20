@@ -202,6 +202,12 @@ class Crew {
     }
   }
 
+  /** Rule-based triage runs no model: its tokens and cost are 0, whatever the stand-in provider metered. */
+  private triageDetail({ route, reason }: TriageDecision, usdMicros: number, tokens: number): string {
+    if (this.deps.triager.mode === "rules") return `route=${route} mode=rules usdMicros=0 tokens=0 reason=${reason}`;
+    return `route=${route} usdMicros=${usdMicros} tokens=${tokens} reason=${reason}`;
+  }
+
   private async applyDecision(
     record: IssueRecord,
     decision: TriageDecision,
@@ -209,7 +215,7 @@ class Crew {
     tokens: number,
   ): Promise<void> {
     const { route, reason } = decision;
-    const detail = `route=${route} usdMicros=${usdMicros} tokens=${tokens} reason=${reason}`;
+    const detail = this.triageDetail(decision, usdMicros, tokens);
     await this.log("triage", "triage", detail, { key: record.key });
     if (route === "fixer") return this.deps.triageStore.save(record.key, decision);
     const note = `${route}: ${reason}`;
@@ -283,10 +289,11 @@ class Crew {
     if (this.budgetReported) return;
     this.budgetReported = true;
     const { budget } = this.deps;
+    const estimate = budget.estimateNote();
     await this.log(
       "crew",
       "budget_exhausted",
-      `spent $${budget.spentUsd().toFixed(2)} of $${budget.limitUsd.toFixed(2)}; no new issues will start`,
+      `spent $${budget.spentUsd().toFixed(2)} of $${budget.limitUsd.toFixed(2)}${estimate === "" ? "" : ` (${estimate})`}; no new issues will start`,
     );
   }
 

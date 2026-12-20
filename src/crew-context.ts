@@ -84,6 +84,12 @@ export function createFixContextLoader(options: FixContextOptions): (record: Iss
     const issue = await options.directory.find(record);
     const rule = await options.sonar.showRule(issue.rule, organizationOf(options.target.sonar_project));
     const pkg = await findPackageDir(await options.rootFor(record), issue.filePath, options.exists);
-    return { issue, rule, target: { pkg }, allowedPaths: allowedPathsFor(issue.filePath, pkg) };
+    const fixerTest = options.target.fixer_test;
+    return {
+      issue,
+      rule,
+      target: { pkg, ...(fixerTest === undefined ? {} : { fixerTest }) },
+      allowedPaths: allowedPathsFor(issue.filePath, pkg),
+    };
   };
 }

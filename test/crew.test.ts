@@ -231,6 +231,8 @@ interface HarnessOptions {
   issues?: SonarIssue[];
   budget?: Budget;
   choose?: (prompt: string) => TriageDecision;
+  /** Who decides Triage; the stand-in provider is the same either way. */
+  triageMode?: "model" | "rules";
   reconcile?: ReconcileDeps;
   workflowOps?: object;
   /** What a run of one issue does to the record (default: merge it). */
@@ -288,7 +290,7 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
     targets: [runtime],
     store,
     triageStore,
-    triager: createTriager((options.budget ?? new Budget(1)).wrap(createFakeTriageProvider(options.choose))),
+    triager: createTriager((options.budget ?? new Budget(1)).wrap(createFakeTriageProvider(options.choose)), options.triageMode),
     budget: options.budget ?? new Budget(1),
     ledger: {
       append: (event) => {
@@ -421,6 +423,39 @@ describe("the night loop", () => {
     await runCrew(h.deps, NIGHT);
     const triage = h.events.find((event) => event.kind === "triage");
     expect(triage?.detail).toMatch(/^route=fixer usdMicros=\d+ tokens=\d+ reason=/);
+  });
+
+  it("writes 0 tokens, 0 cost and mode=rules for a rule-based decision, even though the stand-in provider metered tokens", async () => {
+    const store = new MemoryStore();
+    const budget = new Budget(1);
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], triageMode: "rules", budget });
+    await runCrew(h.deps, NIGHT);
+    const triage = h.events.find((event) => event.kind === "triage");
+    expect(budget.omegaTokens()).toBeGreaterThan(0);
+    expect(triage?.detail).toBe("route=fixer mode=rules usdMicros=0 tokens=0 reason=fake triage: safe to try");
+    expect(triage?.mode).toBe("rules");
+  });
+
+  it("notes the estimate for Tirion runs of unknown cost when the budget runs out", async () => {
+    const store = new MemoryStore();
+    const budget = new Budget(0.2);
+    const h = harness(store, {
+      budget,
+      issues: ["a", "b"].map((name) => sonarIssue(name.toUpperCase(), `pkg-a/src/${name}.ts`)),
+      finish: async (item) => {
+        budget.observe({ ts: "t", agent: "fixer", kind: "tirion", detail: "class=ok exit=0 usdMicros=unknown (the budget counts $0.25 for this run)" });
+        const merged = { ...item, state: "MERGED" as IssueState };
+        await store.save(merged);
+        return { record: merged, status: "succeeded", resumed: false };
+      },
+    });
+    const summary = await runCrew(h.deps, NIGHT);
+    expect(summary.stopReason).toBe("budget");
+    expect(h.runIssue).toHaveBeenCalledTimes(1);
+    const detail = h.events.find((event) => event.kind === "budget_exhausted")?.detail ?? "";
+    expect(detail).toBe(
+      "spent $0.25 of $0.20 (includes 1 Tirion run(s) of unknown cost, estimated at $0.25 each); no new issues will start",
+    );
   });
 
   it("honours --max-issues", async () => {

@@ -5,6 +5,7 @@ import type { VerifyItemResult, VerifyOutcome } from "./verify.js";
 
 export const MAX_FEEDBACK_ISSUES = 20;
 const MAX_TITLE_CHARS = 100;
+const MAX_MESSAGE_CHARS = 60;
 
 export interface TirionNotes {
   summary: string;
@@ -19,10 +20,17 @@ function escapeCell(text: string): string {
   return text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 }
 
-export function buildPrTitle(record: IssueRecord, notes: TirionNotes | undefined): string {
-  const subject = notes?.summary.replace(/\s+/g, " ").trim() || `fix issue in ${record.filePath}`;
-  const title = `fix(${record.rule}): ${subject}`;
-  return title.length > MAX_TITLE_CHARS ? `${title.slice(0, MAX_TITLE_CHARS - 1).trimEnd()}…` : title;
+/**
+ * Tirion's summary when it gave one; else `fix(<rule>): <first 60 chars of the Sonar message> (<file>:<line>)`.
+ */
+export function buildPrTitle(record: IssueRecord, notes: TirionNotes | undefined, message?: string): string {
+  const summary = notes?.summary.replace(/\s+/g, " ").trim();
+  if (summary) {
+    const title = `fix(${record.rule}): ${summary}`;
+    return title.length > MAX_TITLE_CHARS ? `${title.slice(0, MAX_TITLE_CHARS - 1).trimEnd()}…` : title;
+  }
+  const subject = (message ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_MESSAGE_CHARS).trimEnd() || "fix issue";
+  return `fix(${record.rule}): ${subject} (${location(record)})`;
 }
 
 function resultCell(result: VerifyItemResult): string {

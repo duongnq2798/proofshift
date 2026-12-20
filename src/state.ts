@@ -60,6 +60,14 @@ export const ALLOWED_TRANSITIONS: Readonly<Record<IssueState, readonly IssueStat
   REFUSED: [],
 };
 
+/**
+ * Edges only an operator may take (`crew requeue`). `transition` never follows them, so the automatic
+ * workflow cannot leave REFUSED; `requeue` is the only way out.
+ */
+export const OPERATOR_TRANSITIONS: Readonly<Partial<Record<IssueState, readonly IssueState[]>>> = {
+  REFUSED: ["QUEUED"],
+};
+
 export class IllegalTransitionError extends Error {
   constructor(
     readonly from: IssueState,
@@ -105,6 +113,25 @@ export function transition(
     history: [...record.history, { at: now.toISOString(), from, to, note }],
   };
   if (to === "REFUSED") next.refusedReason = note;
+  return next;
+}
+
+/**
+ * Pure, operator only: REFUSED → QUEUED with `attempt` back at 0 and the PR and refusal details cleared.
+ * Throws `IllegalTransitionError` for any other state.
+ */
+export function requeue(record: IssueRecord, reason: string, now: Date): IssueRecord {
+  const { from, to } = { from: record.state, to: "QUEUED" as const };
+  if (!OPERATOR_TRANSITIONS[from]?.includes(to)) throw new IllegalTransitionError(from, to);
+  const next: IssueRecord = {
+    ...record,
+    state: to,
+    attempt: 0,
+    history: [...record.history, { at: now.toISOString(), from, to, note: `requeued by operator: ${reason}` }],
+  };
+  delete next.prNumber;
+  delete next.headSha;
+  delete next.refusedReason;
   return next;
 }
 
