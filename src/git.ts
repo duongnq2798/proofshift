@@ -252,7 +252,7 @@ export async function changedFiles(worktree: string, baseSha: string): Promise<s
   const tracked = await git(worktree, ["diff", "--name-only", "--no-renames", "-z", baseSha]);
   const untracked = await git(worktree, ["ls-files", "--others", "--exclude-standard", "-z"]);
   const all = new Set([...splitNul(tracked), ...splitNul(untracked)]);
-  return [...all].filter((file) => !isSetupArtifact(file)).sort();
+  return [...all].filter((file) => !isSetupArtifact(file)).sort((a, b) => a.localeCompare(b));
 }
 
 function globToken(glob: string, index: number): [string, number] {
