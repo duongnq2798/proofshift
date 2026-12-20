@@ -150,6 +150,8 @@ export interface WorkflowDeps {
   sonarTimeoutMs: number;
   /** Run every verify item, not only those the diff touches. */
   verifyAll?: boolean;
+  /** True once the crew is shutting down: a verify command ended by a signal then leaves the issue where it is. */
+  shouldStop?: () => boolean;
   /** Root of the ProofShift project (Tirion's sandbox root). */
   projectRoot: string;
   /** `.proofshift/`: checkpoints, baselines, artifacts and Tirion result files live under it. */
@@ -283,6 +285,24 @@ export class IssueRun {
 
   // -------- bookkeeping
 
+  /** Set once a signal cut a step short: no later step runs in this process, and the record keeps its state. */
+  halted = false;
+
+  /** Stops this run where it is, without refusing the record. */
+  private async halt(detail: string): Promise<void> {
+    this.halted = true;
+    await this.log({ kind: "interrupted", agent: agentFor(this.record.state), detail });
+  }
+
+  /** True, after halting, when the gate was cut short by a signal while the crew shuts down. */
+  private async gateInterrupted(outcome: VerifyOutcome): Promise<boolean> {
+    if (this.deps.shouldStop?.() !== true) return false;
+    const cut = outcome.results.find((result) => result.interrupted === true);
+    if (cut === undefined) return false;
+    await this.halt(`verify interrupted: ${cut.cmd}`);
+    return true;
+  }
+
   async move(to: IssueState, note: string, patch: Partial<IssueRecord> = {}): Promise<void> {
     const from = this.record.state;
     this.record = { ...transition(this.record, to, note, this.deps.now()), ...patch };
@@ -385,6 +405,11 @@ export class IssueRun {
   private async ensureSetup(): Promise<boolean> {
     if (this.deps.target.setup.length === 0) return true;
     const result = await this.deps.ops.runSetup(this.worktree, this.record.baseSha);
+    if (result.status === "interrupted") {
+      // Not the issue's fault: leave the record as it is; reconcile picks it up on the next start.
+      await this.halt(`setup interrupted: ${result.cmd}`);
+      return false;
+    }
     if (result.status === "failed") {
       await this.log({ kind: "setup", agent: "fixer", detail: `${result.cmd}\n${result.output}` });
       await this.move("REFUSED", `setup failed: ${result.cmd}`);
@@ -549,6 +574,7 @@ export class IssueRun {
       }
       if (this.record.state !== "TIRION_RUNNING") return;
       const outcome = await this.runBehaviorGate();
+      if (await this.gateInterrupted(outcome)) return;
       if (outcome.ok) return this.move("LOCAL_VERIFIED", "behavior gate passed");
       // A gate that could not run says nothing about the change: no Tirion retry, no counted attempt.
       if (outcome.error !== undefined) return this.move("REFUSED", gateErrorNote(outcome.error));
@@ -565,6 +591,7 @@ export class IssueRun {
   private async reverifyIfPending(): Promise<boolean> {
     if (!(await this.artifacts()).reverify) return true;
     const outcome = await this.runBehaviorGate();
+    if (await this.gateInterrupted(outcome)) return false;
     await this.patchArtifacts({ reverify: false });
     if (outcome.ok) return true;
     const rebased = `after rebasing onto ${shortSha(this.record.baseSha)}`;
@@ -600,7 +627,7 @@ export class IssueRun {
   /** After this, a PR exists for the verified head (PR_OPEN or later), or the issue is over. */
   async ensurePr(): Promise<void> {
     await this.ensureVerified();
-    if (this.done || this.record.state !== "LOCAL_VERIFIED") return;
+    if (this.done || this.halted || this.record.state !== "LOCAL_VERIFIED") return;
     await this.ensureWorktreeExists();
     await this.deps.ops.pushBranch(this.worktree, this.record.branch);
     const head = await this.deps.ops.headSha(this.worktree);
@@ -788,7 +815,7 @@ function stepTool(run: IssueRun, deps: WorkflowDeps, name: WorkflowStepName): To
     description: `ProofShift step "${name}": idempotent, driven by the issue record and by reality.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: true },
     execute: async (): Promise<StepResult> => {
-      await STEP_PHASES[name](run);
+      if (!run.halted) await STEP_PHASES[name](run);
       await deps.store.save(run.record);
       await run.log({ kind: "step", agent: "workflow", detail: `${name} finished in ${run.record.state}` });
       return { step: name, state: run.record.state, done: run.done };

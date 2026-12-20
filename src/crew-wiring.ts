@@ -140,6 +140,7 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     loadFixContext,
     ...(tirionDeps ? { tirionDeps } : {}),
     ...(gh ? { run: gh } : {}),
+    shouldStop: options.shouldStop,
     ...(tirionCommand ? { tirionCommand } : {}),
   };
   const { pacing, max_retries_per_issue: maxRetries } = options.config;
@@ -151,6 +152,7 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     sonarPollMs: pollMs,
     sonarTimeoutMs: timeoutMs,
     ...(options.verifyAll === undefined ? {} : { verifyAll: options.verifyAll }),
+    shouldStop: options.shouldStop,
     projectRoot: options.projectRoot,
     stateDir,
     ops: createWorkflowOps(opsOptions),

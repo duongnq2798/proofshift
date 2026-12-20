@@ -42,6 +42,8 @@ export interface WorkflowOpsOptions {
   tirionCommand?: string;
   /** Runs `gh`. Defaults to the real one. */
   run?: Runner;
+  /** True once the crew is shutting down; a setup command that fails then was cut short. */
+  shouldStop?: () => boolean;
 }
 
 async function gitOut(cwd: string, args: readonly string[]): Promise<string> {
@@ -119,7 +121,8 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
   return {
     loadFixContext: options.loadFixContext,
     ensureWorktree: (key, baseSha) => ensureWorktree(repoDir, key, baseSha, worktreeRoot),
-    runSetup: (worktree, baseSha) => ensureSetup(worktree, baseSha, target.setup),
+    runSetup: (worktree, baseSha) =>
+      ensureSetup(worktree, baseSha, target.setup, options.shouldStop ? { shuttingDown: options.shouldStop } : {}),
     resetWorktree,
     headSha,
     findAttemptCommit: (worktree, branch, key, baseSha, attempt) =>

@@ -17,6 +17,7 @@ import {
   outputTail,
   runVerify,
   selectItems,
+  wasInterrupted,
   type BaseCheckout,
   type CommandRunner,
   type VerifyItem,
@@ -432,6 +433,43 @@ describe("defaultCommandRunner", () => {
     const out = await defaultCommandRunner("sleep 5", tmp, 200);
     expect(out.exitCode).toBe(124);
     expect(out.output).toContain("timed out");
+    expect(out.signal).toBeUndefined();
+  });
+
+  it("reports the signal that ended a command, and wasInterrupted knows signals and 130/143", async () => {
+    const out = await defaultCommandRunner("kill -TERM $$", tmp, 10_000);
+    expect(out.signal).toBe("SIGTERM");
+    expect(wasInterrupted(out)).toBe(true);
+    expect(wasInterrupted({ exitCode: 143, output: "", durationMs: 1 })).toBe(true);
+    expect(wasInterrupted({ exitCode: 130, output: "", durationMs: 1 })).toBe(true);
+    expect(wasInterrupted({ exitCode: 1, output: "", durationMs: 1 })).toBe(false);
+    expect(wasInterrupted({ exitCode: 124, output: "", durationMs: 1 })).toBe(false);
+  });
+});
+
+describe("interrupted runs", () => {
+  it("marks a pass-mode command killed by a signal as interrupted", async () => {
+    const h = harness({ "npm test": { head: [143, ""] } });
+    const outcome = await runVerify(WORKTREE, [pass("npm test")], h.options);
+    expect(outcome.results[0]).toMatchObject({ ok: false, interrupted: true });
+  });
+
+  it("marks an interrupted head or baseline run as an error and never saves its baseline", async () => {
+    const head = harness({ [SILHOUETTE_CMD]: { head: [143, ""], base: [1, silhouette(8)] } });
+    const headOutcome = await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], head.options);
+    expect(headOutcome.error).toMatch(/^head run broken: interrupted by exit code 143/);
+    expect(headOutcome.results[0]?.interrupted).toBe(true);
+    const base = harness({ [SILHOUETTE_CMD]: { head: [1, silhouette(8)], base: [130, ""] } });
+    const baseOutcome = await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], base.options);
+    expect(baseOutcome.error).toMatch(/^baseline broken: interrupted by/);
+    expect(baseOutcome.results[0]?.interrupted).toBe(true);
+    expect(existsSync(path.join(tmp, "baselines", BASE_SHA))).toBe(false);
+  });
+
+  it("does not mark an ordinary failure as interrupted", async () => {
+    const h = harness({ "npm test": { head: [1, "FAIL"] } });
+    const outcome = await runVerify(WORKTREE, [pass("npm test")], h.options);
+    expect(outcome.results[0]?.interrupted).toBeUndefined();
   });
 });
 

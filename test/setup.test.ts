@@ -86,6 +86,28 @@ describe("ensureSetup", () => {
     expect((await ensureSetup(worktree, baseSha, ["npm ci"], { run })).status).toBe("ran");
   });
 
+  it("calls a command ended by a signal or exit code 130/143 an interruption, with no marker", async () => {
+    const outputs: Array<{ exitCode: number; signal?: string }> = [{ signal: "SIGTERM", exitCode: 1 }, { exitCode: 143 }, { exitCode: 130 }];
+    for (const extra of outputs) {
+      const run = vi.fn<CommandRunner>(async () => ({ output: "", durationMs: 1, ...extra }));
+      expect(await ensureSetup(worktree, baseSha, ["npm ci", "never"], { run })).toEqual({ status: "interrupted", cmd: "npm ci" });
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(existsSync(path.join(worktree, SETUP_MARKER))).toBe(false);
+    }
+    // the next call runs the setup again
+    expect((await ensureSetup(worktree, baseSha, ["npm ci"], { run: installer() })).status).toBe("ran");
+  });
+
+  it("calls a failure during shutdown an interruption, and a failure otherwise a failure", async () => {
+    const run = installer({ "npm ci": 1 });
+    expect(await ensureSetup(worktree, baseSha, ["npm ci"], { run, shuttingDown: () => true })).toEqual({
+      status: "interrupted",
+      cmd: "npm ci",
+    });
+    expect((await ensureSetup(worktree, baseSha, ["npm ci"], { run, shuttingDown: () => false })).status).toBe("failed");
+    expect(existsSync(path.join(worktree, SETUP_MARKER))).toBe(false);
+  });
+
   it("passes the timeout to the runner", async () => {
     const run = installer();
     await ensureSetup(worktree, baseSha, ["npm ci"], { run, timeoutMs: 1234 });

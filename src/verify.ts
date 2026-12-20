@@ -51,6 +51,8 @@ export interface VerifyItemResult {
   reason?: string;
   /** The command could not be judged: its environment is broken (not a code defect). Never `ok`. */
   error?: string;
+  /** A signal ended the command (head or baseline run): an interruption, not a verdict on the change. */
+  interrupted?: boolean;
 }
 
 export interface VerifyOutcome {
@@ -66,6 +68,18 @@ export interface CommandOutput {
   exitCode: number;
   output: string;
   durationMs: number;
+  /** Set when a signal ended the command (not its own timeout). */
+  signal?: string;
+}
+
+/** `bash` reports a child that died of SIGINT or SIGTERM as 128 + the signal number. */
+const SIGNAL_EXIT_CODES: readonly number[] = [130, 143];
+
+const INTERRUPTED_PREFIX = "interrupted by";
+
+/** Did a signal end the command (killed, SIGTERM, SIGINT, exit code 130 or 143)? A timeout is not a signal. */
+export function wasInterrupted(out: CommandOutput): boolean {
+  return out.signal !== undefined || SIGNAL_EXIT_CODES.includes(out.exitCode);
 }
 
 /** Runs one shell command in `cwd`. Injected in tests. */
@@ -114,7 +128,8 @@ export const defaultCommandRunner: CommandRunner = (cmd, cwd, timeoutMs) => {
           return resolve({ exitCode: TIMEOUT_EXIT_CODE, output: `${output}\ntimed out after ${timeoutMs} ms`, durationMs });
         }
         const exitCode = typeof error.code === "number" ? error.code : 1;
-        resolve({ exitCode, output: output || error.message, durationMs });
+        const signal = typeof error.signal === "string" ? { signal: error.signal } : {};
+        resolve({ exitCode, output: output || error.message, durationMs, ...signal });
       },
     );
   });
@@ -201,6 +216,7 @@ export function environmentFailure(text: string): string | undefined {
 
 /** Why a run is broken (so it says nothing about the code), or undefined for a healthy run. */
 export function brokenReason(item: VerifyItem, out: CommandOutput): string | undefined {
+  if (wasInterrupted(out)) return `${INTERRUPTED_PREFIX} ${out.signal ?? `exit code ${out.exitCode}`}`;
   if (out.exitCode === TIMEOUT_EXIT_CODE) {
     return stripAnsi(out.output).split(/\r?\n/).findLast((line) => TIMED_OUT.test(line))?.trim() ?? "timed out";
   }
@@ -457,6 +473,7 @@ function resultOf(item: VerifyItem, out: CommandOutput, extra: Partial<VerifyIte
     durationMs: out.durationMs,
     outputTail: outputTail(out.output),
     ok: false,
+    ...(wasInterrupted(out) ? { interrupted: true } : {}),
     ...extra,
   };
 }
@@ -474,7 +491,10 @@ async function runItem(item: VerifyItem, ctx: RunContext): Promise<VerifyItemRes
   if (headBroken !== undefined) return errorResult(item, out, `head run broken: ${headBroken}`);
   const head = { ...extractDefects(out.output), exitCode: out.exitCode };
   const found = await baselineFor(item, ctx);
-  if ("broken" in found) return errorResult(item, out, `baseline broken: ${found.broken}`);
+  if ("broken" in found) {
+    const result = errorResult(item, out, `baseline broken: ${found.broken}`);
+    return found.broken.startsWith(INTERRUPTED_PREFIX) ? { ...result, interrupted: true } : result;
+  }
   const baseline = found.record;
   const judgement = judgeNoRegression(head, baseline);
   return resultOf(item, out, {

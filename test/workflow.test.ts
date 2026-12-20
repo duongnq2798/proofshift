@@ -475,6 +475,61 @@ describe("per-target setup", () => {
   });
 });
 
+describe("a signal is an interruption, not a refusal", () => {
+  const withSetup = { ...TARGET, setup: ["npm ci"] };
+
+  it("leaves the record QUEUED, logs it and runs no later step when setup was interrupted", async () => {
+    const f = makeFakes(makeWorld(), { target: withSetup });
+    f.ops.runSetup.mockResolvedValueOnce({ status: "interrupted", cmd: "npm ci" });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("QUEUED");
+    expect(result.record.refusedReason).toBeUndefined();
+    expect(f.world.ledger.some((e) => e.detail === "setup interrupted: npm ci")).toBe(true);
+    expect(f.world.ledger.some((e) => e.kind === "transition")).toBe(false);
+    expect(f.ops.runTirion).not.toHaveBeenCalled();
+  });
+
+  it("does not move a WORKTREE_READY record on when setup was interrupted", async () => {
+    const f = makeFakes(makeWorld(), { target: withSetup });
+    f.ops.runSetup.mockResolvedValueOnce({ status: "interrupted", cmd: "npm ci" });
+    const result = await runIssue(queued({ state: "WORKTREE_READY" }), f.deps);
+    expect(result.record.state).toBe("WORKTREE_READY");
+    expect(f.ops.runTirion).not.toHaveBeenCalled();
+  });
+
+  it("still refuses a real setup failure", async () => {
+    const f = makeFakes(makeWorld(), { target: withSetup, shouldStop: () => false });
+    f.ops.runSetup.mockResolvedValueOnce({ status: "failed", cmd: "npm ci", output: "ERR!" });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "setup failed: npm ci" });
+  });
+
+  function interruptedOutcome(): VerifyOutcome {
+    const result = { ...verifyResult(false), exitCode: 143, reason: "exit code 143", interrupted: true };
+    return { ok: false, results: [result], skipped: [] };
+  }
+
+  it("does not refuse, retry or push when a verify command was killed during shutdown", async () => {
+    const world = makeWorld();
+    world.verifyOutcomes = [interruptedOutcome()];
+    const f = makeFakes(world, { shouldStop: () => true });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "TIRION_RUNNING", attempt: 0 });
+    expect(result.record.refusedReason).toBeUndefined();
+    expect(world.ledger.some((e) => e.detail === "verify interrupted: npm run lint")).toBe(true);
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.pushBranch).not.toHaveBeenCalled();
+  });
+
+  it("counts the same outcome as a failed attempt when the crew is not shutting down", async () => {
+    const world = makeWorld();
+    world.verifyOutcomes = [interruptedOutcome()];
+    const f = makeFakes(world, { shouldStop: () => false });
+    await runIssue(queued(), f.deps);
+    expect(transitions(world)).toContain("TIRION_RUNNING>LOCAL_VERIFY_FAILED");
+  });
+});
+
 describe("runIssue is idempotent", () => {
   it("does nothing for a MERGED or REFUSED record", async () => {
     for (const state of ["MERGED", "REFUSED"] as const) {
