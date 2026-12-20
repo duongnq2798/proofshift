@@ -149,9 +149,22 @@ const ENTITIES: Record<string, string> = {
   "&amp;": "&",
 };
 
+/** Replace each `<...>` tag with a space in linear time; an unclosed `<` is kept as-is. */
+function stripTags(html: string): string {
+  let out = "";
+  let pos = 0;
+  while (pos < html.length) {
+    const open = html.indexOf("<", pos);
+    const close = open === -1 ? -1 : html.indexOf(">", open + 1);
+    if (close === -1) break;
+    out += `${html.slice(pos, open)} `;
+    pos = close + 1;
+  }
+  return out + html.slice(pos);
+}
+
 export function trimRuleDescription(html: string, maxChars = MAX_RULE_DESCRIPTION_CHARS): string {
-  const text = html
-    .replace(/<[^>]*>/g, " ")
+  const text = stripTags(html)
     .replace(/&(?:lt|gt|quot|#39|nbsp|amp);/g, (entity) => ENTITIES[entity] ?? entity)
     .replace(/\s+/g, " ")
     .trim();
