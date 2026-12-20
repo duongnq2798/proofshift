@@ -5,6 +5,12 @@ import { ISSUE_STATES, isTerminal, type IssueRecord } from "./state.js";
 
 const KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
 
+/** Orders strings by UTF-16 code units, matching the default sort order. */
+function compareCodeUnits(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 const StateSchema = z.enum(ISSUE_STATES);
 
 const RecordSchema = z.object({
@@ -100,7 +106,7 @@ export class CheckpointStore {
       .filter((name) => name.endsWith(".json"))
       .map((name) => name.slice(0, -".json".length))
       .filter((key) => KEY_PATTERN.test(key))
-      .sort();
+      .sort(compareCodeUnits);
     const records = await Promise.all(keys.map((key) => this.load(key)));
     return records.filter((record): record is IssueRecord => record !== undefined);
   }
