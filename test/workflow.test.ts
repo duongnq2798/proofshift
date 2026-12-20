@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "../src/config.js";
 import type { PrInfo } from "../src/git.js";
+import { reconcile } from "../src/reconcile.js";
 import type { GateStatus, SonarIssue } from "../src/sonar.js";
 import type { IssueRecord } from "../src/state.js";
 import type { LedgerEvent } from "../src/store.js";
@@ -116,6 +117,10 @@ interface World {
   /** Where `origin/main` is, and where the branch forked from it. */
   mainTip: string;
   mergeBase: string;
+  /** Where `origin/main` is when `prepare` fetches it, before the worktree exists. */
+  queuedTip: string;
+  /** Does the record's file exist at that tip? */
+  fileAtTip: boolean;
   /** The next rebase stops on a conflict. */
   rebaseConflict: boolean;
   rebases: string[];
@@ -143,6 +148,8 @@ function makeWorld(): World {
     sonarOpen: true,
     mainTip: BASE,
     mergeBase: BASE,
+    queuedTip: BASE,
+    fileAtTip: true,
     rebaseConflict: false,
     rebases: [],
     closedPrs: [],
@@ -227,6 +234,8 @@ function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
       if (world.pr?.state === "OPEN") world.pr = { ...world.pr, state: "CLOSED" };
     }),
     isSonarIssueOpen: vi.fn<WorkflowOps["isSonarIssueOpen"]>(async () => world.sonarOpen),
+    fetchBaseTip: vi.fn<WorkflowOps["fetchBaseTip"]>(async () => world.queuedTip),
+    fileExistsAt: vi.fn<WorkflowOps["fileExistsAt"]>(async () => world.fileAtTip),
     baseStatus: vi.fn<WorkflowOps["baseStatus"]>(async () => ({ tip: world.mainTip, mergeBase: world.mergeBase })),
     rebaseOnto: vi.fn<WorkflowOps["rebaseOnto"]>(async (_wt, onto) => {
       if (world.rebaseConflict) return "conflict";
@@ -958,6 +967,141 @@ describe("merging only what was verified on the current main", () => {
     expect(f.ops.runVerify).toHaveBeenCalledTimes(2);
     expect(f.ops.rebaseOnto).toHaveBeenCalledTimes(1);
     expect(f.ops.mergePr).toHaveBeenLastCalledWith(7, sha(51));
+  });
+});
+
+// The Timber sequence: queued at 6a1305e, main moved before prepare started, and again while the gate ran.
+describe("starting from the current main", () => {
+  const QUEUED_AT = "6a1305e".padEnd(40, "0");
+  const TIP = "1db24b0".padEnd(40, "0");
+  const tipNote = `base moved to ${TIP.slice(0, 8)} before work started`;
+
+  it("builds the worktree from the new tip, saves it as the baseSha and logs it", async () => {
+    const world = makeWorld();
+    world.queuedTip = TIP;
+    const f = makeFakes(world);
+    const result = await runIssue(queued({ baseSha: QUEUED_AT }), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", key: KEY, baseSha: TIP, branch: `proofshift/${KEY}` });
+    expect(f.ops.ensureWorktree).toHaveBeenCalledWith(KEY, TIP);
+    expect(f.ops.changedFiles).toHaveBeenCalledWith(path.resolve(ROOT, KEY), TIP);
+    expect(f.ops.runVerify.mock.calls[0]![2]).toMatchObject({ baseSha: TIP });
+    expect(world.saved[0]).toMatchObject({ state: "QUEUED", baseSha: TIP }); // saved before the worktree exists
+    expect(world.ledger.filter((e) => e.kind === "base").map((e) => e.detail)).toEqual([tipNote]);
+    expect(f.ops.rebaseOnto).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing when main is still at the recorded base", async () => {
+    const world = makeWorld();
+    const f = makeFakes(world);
+    await runIssue(queued(), f.deps);
+    expect(f.ops.ensureWorktree).toHaveBeenCalledWith(KEY, BASE);
+    expect(f.ops.fileExistsAt).not.toHaveBeenCalled();
+    expect(world.ledger.some((e) => e.kind === "base")).toBe(false);
+  });
+
+  it("retires the record when the file is gone at the tip, before any worktree", async () => {
+    const world = makeWorld();
+    world.queuedTip = TIP;
+    world.fileAtTip = false;
+    const f = makeFakes(world);
+    const result = await runIssue(queued({ baseSha: QUEUED_AT }), f.deps);
+    expect(result.record).toMatchObject({
+      state: "REFUSED",
+      refusedReason: `superseded: the file no longer exists on main at ${TIP.slice(0, 8)}`,
+    });
+    expect(f.ops.fileExistsAt).toHaveBeenCalledWith(TIP, "pkg/src/a.ts");
+    expect(f.ops.ensureWorktree).not.toHaveBeenCalled();
+    expect(f.ops.runTirion).not.toHaveBeenCalled();
+  });
+
+  it("checks that the issue is still open before it moves the base", async () => {
+    const world = makeWorld();
+    world.queuedTip = TIP;
+    world.sonarOpen = false;
+    const f = makeFakes(world);
+    const result = await runIssue(queued({ baseSha: QUEUED_AT }), f.deps);
+    expect(result.record.refusedReason).toBe("resolved upstream: no longer open in SonarQube");
+    expect(f.ops.fetchBaseTip).not.toHaveBeenCalled();
+    expect(f.ops.ensureWorktree).not.toHaveBeenCalled();
+  });
+
+  it("keeps the key: reconcile still finds the branch and its commit after the base moved", async () => {
+    const world = makeWorld();
+    world.queuedTip = TIP;
+    const f = makeFakes(world);
+    await runIssue(queued({ baseSha: QUEUED_AT }), f.deps);
+    const running = world.saved.find((record) => record.state === "TIRION_RUNNING");
+    expect(running).toMatchObject({ key: KEY, baseSha: TIP, branch: `proofshift/${KEY}` });
+    const findCommitWithTrailer = vi.fn(async (_wt: string, branch: string, key: string, baseSha?: string) =>
+      branch === `proofshift/${KEY}` && key === KEY && baseSha === TIP ? sha(1) : undefined,
+    );
+    const deps = { ...f.deps.reconcile, git: { ...f.deps.reconcile.git, findCommitWithTrailer } };
+    expect(await reconcile(running!, deps)).toMatchObject({ action: "skipToVerify", commitSha: sha(1) });
+  });
+});
+
+describe("a gate failure on a stale base", () => {
+  const NEW_MAIN = sha(9);
+  const rebasedNote = `gate failed on a stale base: rebased onto ${NEW_MAIN.slice(0, 8)}, checking the gate again`;
+
+  it("rebases, verifies and gates again without calling Tirion, and counts no attempt", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    world.gateFor = (head) => (head === sha(1) ? "ERROR" : "OK"); // PR #3's line-88 problem, not ours
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 0, baseSha: NEW_MAIN, headSha: sha(51) });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.rebaseOnto).toHaveBeenCalledTimes(1);
+    expect(f.ops.rebaseOnto).toHaveBeenCalledWith(path.resolve(ROOT, KEY), NEW_MAIN);
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(2);
+    expect(f.ops.runVerify.mock.calls[1]![2]).toMatchObject({ baseSha: NEW_MAIN });
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(2);
+    expect(f.ops.mergePr).toHaveBeenCalledWith(7, sha(51));
+    expect(transitions(world)).not.toContain("SONAR_PENDING>GATE_FAILED");
+    expect(transitions(world)).toContain("SONAR_PENDING>LOCAL_VERIFIED");
+    expect(world.ledger.filter((e) => e.to === "LOCAL_VERIFIED" && e.from === "SONAR_PENDING").map((e) => e.detail)).toEqual([
+      rebasedNote,
+    ]);
+  });
+
+  it("still calls Tirion when main has not moved", async () => {
+    const world = makeWorld();
+    world.gateFor = (head) => (head === sha(1) ? "ERROR" : "OK");
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+    expect(f.ops.baseStatus).toHaveBeenCalled();
+    expect(f.ops.rebaseOnto).not.toHaveBeenCalled();
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    expect(transitions(world)).toContain("SONAR_PENDING>GATE_FAILED");
+  });
+
+  it("retires the record, without a Tirion round, when the rebase conflicts", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    world.rebaseConflict = true;
+    world.gateFor = () => "ERROR";
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    const reason = `superseded: conflicts with main after ${NEW_MAIN.slice(0, 8)}`;
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: reason, attempt: 0 });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(world.closedPrs).toEqual([{ branch: `proofshift/${KEY}`, comment: `${reason} — ProofShift` }]);
+  });
+
+  it("rebases at most twice per record, then falls back to a Tirion round", async () => {
+    const world = makeWorld();
+    world.gateFor = () => "ERROR";
+    const f = makeFakes(world);
+    let fetches = 0;
+    f.ops.baseStatus.mockImplementation(async () => ({ tip: sha(100 + ++fetches), mergeBase: world.mergeBase })); // main moves every time
+    const result = await runIssue(queued(), f.deps);
+    expect(f.ops.rebaseOnto).toHaveBeenCalledTimes(2);
+    expect(f.ops.baseStatus).toHaveBeenCalledTimes(2); // no fetch once the bound is reached
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(2);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "retries exhausted", attempt: 2 });
+    expect(transitions(world).filter((t) => t === "SONAR_PENDING>GATE_FAILED")).toHaveLength(2);
   });
 });
 

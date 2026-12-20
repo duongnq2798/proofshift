@@ -15,6 +15,10 @@ export function conflictsWithMain(sha: string): string {
   return `superseded: conflicts with main after ${sha.slice(0, 8)}`;
 }
 
+export function fileGoneAtTip(sha: string): string {
+  return `superseded: the file no longer exists on main at ${sha.slice(0, 8)}`;
+}
+
 /** The comment a closed PR gets: the reason, then who closed it. */
 export function closeComment(reason: string): string {
   return `${reason} — ${COMMENT_SIGNATURE}`;

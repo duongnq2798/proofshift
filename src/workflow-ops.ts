@@ -8,6 +8,8 @@ import {
   createPr,
   defaultRunner,
   ensureWorktree,
+  fetchBaseTip,
+  fileExistsAt,
   findCommitWithTrailer,
   findPrByHead,
   findRemoteBranch,
@@ -131,6 +133,8 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
       await closeOpenPr(target.repo, branch, comment, run);
     },
     isSonarIssueOpen: (record) => isSonarIssueOpen(options, record.sonarIssueKey),
+    fetchBaseTip: () => fetchBaseTip(repoDir, target.base_branch),
+    fileExistsAt: (ref, filePath) => fileExistsAt(repoDir, ref, filePath),
     baseStatus: (worktree) => baseStatus(worktree, target.base_branch),
     rebaseOnto,
     getPullRequestGate: (prNumber) => sonar.getPullRequestGate(target.sonar_project, prNumber),

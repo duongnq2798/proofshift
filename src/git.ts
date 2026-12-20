@@ -333,6 +333,17 @@ export async function baseStatus(worktree: string, baseBranch: string): Promise<
   return { tip, mergeBase };
 }
 
+/** Fetches `origin/<baseBranch>` into the clone and returns its tip. No worktree needed. */
+export async function fetchBaseTip(repo: string, baseBranch: string): Promise<string> {
+  await git(repo, ["fetch", REMOTE, baseBranch]);
+  return (await git(repo, ["rev-parse", "--verify", `${REMOTE}/${baseBranch}`])).trim();
+}
+
+/** Is `filePath` in the tree of commit `ref`? */
+export function fileExistsAt(repo: string, ref: string, filePath: string): Promise<boolean> {
+  return gitSucceeds(repo, ["cat-file", "-e", `${ref}:${filePath}`]);
+}
+
 export type RebaseOutcome = "clean" | "conflict";
 
 /**

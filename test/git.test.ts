@@ -14,6 +14,8 @@ import {
   commitWithTrailers,
   createPr,
   ensureWorktree,
+  fetchBaseTip,
+  fileExistsAt,
   findCommitWithTrailer,
   findOpenPr,
   findPrByHead,
@@ -297,6 +299,25 @@ describe("a base branch that moved", () => {
     expect(await baseStatus(wt, "main")).toEqual({ tip: env.baseSha, mergeBase: env.baseSha });
     const tip = moveMain("README.md", "hello again\n");
     expect(await baseStatus(wt, "main")).toEqual({ tip, mergeBase: env.baseSha });
+  });
+
+  it("fetches the tip of origin/main without a worktree, and knows which files the tip holds", async () => {
+    expect(await fetchBaseTip(env.repo, "main")).toBe(env.baseSha);
+    const other = path.join(env.tmp, "other"); // someone else pushes: this clone has not seen it
+    sh(env.tmp, "clone", "-q", env.origin, other);
+    sh(other, "config", "user.name", "Other");
+    sh(other, "config", "user.email", "other@example.com");
+    sh(other, "config", "commit.gpgsign", "false");
+    writeFileSync(path.join(other, "docs.md"), "new\n");
+    sh(other, "add", "-A");
+    sh(other, "commit", "-m", "docs");
+    sh(other, "push", "-q", "origin", "main");
+    const tip = sh(other, "rev-parse", "HEAD");
+    expect(sh(env.repo, "rev-parse", "origin/main")).toBe(env.baseSha);
+    expect(await fetchBaseTip(env.repo, "main")).toBe(tip);
+    expect(await fileExistsAt(env.repo, tip, "docs.md")).toBe(true);
+    expect(await fileExistsAt(env.repo, env.baseSha, "docs.md")).toBe(false);
+    expect(await fileExistsAt(env.repo, tip, "src/a.ts")).toBe(true);
   });
 
   it("rebases onto the new tip when nothing conflicts", async () => {

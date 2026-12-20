@@ -53,7 +53,8 @@ export const ALLOWED_TRANSITIONS: Readonly<Record<IssueState, readonly IssueStat
   // and the gate poll refuses on timeout.
   LOCAL_VERIFIED: ["PR_OPEN", "REFUSED"],
   PR_OPEN: ["SONAR_PENDING", "REFUSED"],
-  SONAR_PENDING: ["GATE_PASSED", "GATE_FAILED", "SONAR_PENDING", "REFUSED"],
+  // SONAR_PENDING -> LOCAL_VERIFIED: the gate failed on a stale base; the branch is rebased, not retried.
+  SONAR_PENDING: ["GATE_PASSED", "GATE_FAILED", "LOCAL_VERIFIED", "SONAR_PENDING", "REFUSED"],
   GATE_FAILED: ["TIRION_RUNNING", "REFUSED"],
   GATE_PASSED: ["MERGED", "LOCAL_VERIFIED", "REFUSED"],
   MERGED: [],

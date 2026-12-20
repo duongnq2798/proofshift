@@ -25,7 +25,7 @@ import {
 } from "./git.js";
 import { formatComplexityDetail, formatGateDetail } from "./ledger-format.js";
 import { reconcile, type ReconcileDeps } from "./reconcile.js";
-import { conflictsWithMain, RESOLVED_UPSTREAM, retireRecord } from "./retire.js";
+import { conflictsWithMain, fileGoneAtTip, RESOLVED_UPSTREAM, retireRecord } from "./retire.js";
 import type { SetupResult } from "./setup.js";
 import type { PullRequestAnalysis, PullRequestGate, SonarIssue, SonarRule } from "./sonar.js";
 import {
@@ -60,6 +60,8 @@ export type WorkflowStepName = (typeof WORKFLOW_STEPS)[number];
 export const MAX_FREE_RERUNS = 3;
 /** A pass ends in a merge, or in a rebase onto a moved `main` that the next pass gates again. */
 export const MAX_MERGE_PASSES = 3;
+/** Rebases onto a moved `main` after a failed gate, per record, before a failure costs a Tirion round again. */
+export const MAX_STALE_BASE_REBASES = 2;
 
 const FIX_STATES: readonly IssueState[] = [
   "WORKTREE_READY",
@@ -115,6 +117,10 @@ export interface WorkflowOps {
   closePr(branch: string, comment: string): Promise<void>;
   /** Is the record's Sonar issue still open? Asks SonarQube each time. */
   isSonarIssueOpen(record: IssueRecord): Promise<boolean>;
+  /** Fetches `origin/<base_branch>` and returns its tip; no worktree needed. */
+  fetchBaseTip(): Promise<string>;
+  /** Is `filePath` in the tree of commit `ref`? */
+  fileExistsAt(ref: string, filePath: string): Promise<boolean>;
   /** Fetches `origin/<base_branch>`: its tip, and the merge-base of the worktree's HEAD with it. */
   baseStatus(worktree: string): Promise<BaseStatus>;
   /** Rebases the worktree's branch onto `onto`; on a conflict it aborts the rebase and says so. */
@@ -161,6 +167,8 @@ export interface Artifacts {
   verify?: VerifyOutcome;
   /** True from the rebase onto a moved base until `verify_cpu` has passed again on the rebased branch. */
   reverify?: boolean;
+  /** Rebases made because the gate failed on a base that `main` had left (bounded by `MAX_STALE_BASE_REBASES`). */
+  staleBaseRebases?: number;
   /** Why the last attempt failed; appended to the next Tirion prompt. */
   feedback?: string;
 }
@@ -331,6 +339,7 @@ export class IssueRun {
     await this.syncWithReality();
     if (this.done || !(await this.stillOpen())) return;
     if (this.record.state === "QUEUED") {
+      if (!(await this.startFromTip())) return;
       await this.deps.ops.ensureWorktree(this.record.key, this.record.baseSha);
       if (!(await this.ensureSetup())) return;
       await this.move("WORKTREE_READY", "worktree ready");
@@ -338,6 +347,24 @@ export class IssueRun {
     }
     await this.ensureWorktreeExists();
     await this.ensureSetup();
+  }
+
+  /**
+   * Before the first worktree: if `main` has left the record's `baseSha`, work starts from the tip. The key stays.
+   * False, after retiring the record, when the file is gone at the tip.
+   */
+  private async startFromTip(): Promise<boolean> {
+    const { ops } = this.deps;
+    const tip = await ops.fetchBaseTip();
+    if (tip === this.record.baseSha) return true;
+    if (!(await ops.fileExistsAt(tip, this.record.filePath))) {
+      await this.retire(fileGoneAtTip(tip));
+      return false;
+    }
+    this.record = { ...this.record, baseSha: tip };
+    await this.deps.store.save(this.record);
+    await this.log({ kind: "base", agent: "fixer", detail: `base moved to ${shortSha(tip)} before work started` });
+    return true;
   }
 
   /** Runs the target's `setup` (a no-op once done). Returns false after refusing the issue because setup failed. */
@@ -571,9 +598,26 @@ export class IssueRun {
       const verdict = await this.pollGate();
       if (verdict === "OK") return this.move("GATE_PASSED", `gate OK for ${shortSha(this.record.headSha ?? "")}`);
       if (verdict === "TIMEOUT") return this.move("REFUSED", "SonarQube gate timed out");
+      const stale = await this.rebaseIfBaseMoved();
+      if (stale === "retired") return;
+      if (stale === "rebased") continue; // push, and gate the new head: no Tirion round, no counted attempt
       await this.recordGateFailure();
       if (!(await this.retryOrRefuse())) return;
     }
+  }
+
+  /**
+   * A failed gate on a PR whose base is not the tip of `main` says little about the fix: rebase, verify again
+   * and gate again before spending a Tirion round. At most `MAX_STALE_BASE_REBASES` times per record.
+   */
+  private async rebaseIfBaseMoved(): Promise<"none" | "rebased" | "retired"> {
+    const done = (await this.artifacts()).staleBaseRebases ?? 0;
+    if (done >= MAX_STALE_BASE_REBASES) return "none";
+    const status = await this.deps.ops.baseStatus(this.worktree);
+    if (status.mergeBase === status.tip) return "none";
+    await this.patchArtifacts({ staleBaseRebases: done + 1 });
+    const note = `gate failed on a stale base: rebased onto ${shortSha(status.tip)}, checking the gate again`;
+    return this.rebaseAndReverify(status.tip, note);
   }
 
   private async recordGateFailure(): Promise<void> {
@@ -660,16 +704,16 @@ export class IssueRun {
     const [status, head] = [await this.deps.ops.baseStatus(this.worktree), await this.deps.ops.headSha(this.worktree)];
     // A head other than the gated one is a rebase that a crash cut short: it has not been verified.
     if (status.mergeBase === status.tip && head === this.record.headSha) return "current";
-    return this.rebaseAndReverify(status.tip);
+    return this.rebaseAndReverify(status.tip, `main moved to ${shortSha(status.tip)}: rebased, verifying again`);
   }
 
-  private async rebaseAndReverify(tip: string): Promise<"rebased" | "retired"> {
+  private async rebaseAndReverify(tip: string, note: string): Promise<"rebased" | "retired"> {
     if ((await this.deps.ops.rebaseOnto(this.worktree, tip)) === "conflict") {
       await this.retire(conflictsWithMain(tip));
       return "retired";
     }
     await this.patchArtifacts({ reverify: true });
-    await this.move("LOCAL_VERIFIED", `main moved to ${shortSha(tip)}: rebased, verifying again`, { baseSha: tip });
+    await this.move("LOCAL_VERIFIED", note, { baseSha: tip });
     return (await this.reverifyIfPending()) ? "rebased" : "retired";
   }
 
