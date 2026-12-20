@@ -32,7 +32,10 @@ export interface WorkflowOpsOptions {
   repoDir: string;
   /** Directory holding one worktree per key. */
   worktreeRoot: string;
-  sonar: Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues" | "getMeasures">;
+  sonar: Pick<
+    SonarClient,
+    "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues" | "getMeasures" | "getLatestAnalysisRevision"
+  >;
   loadFixContext: (record: Parameters<WorkflowOps["loadFixContext"]>[0]) => Promise<FixContext>;
   tirionDeps?: TirionDeps;
   /** The executable that stands in for `tirion` (the plug-test fixture's fake). */
@@ -134,6 +137,7 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
     },
     isSonarIssueOpen: (record) => isSonarIssueOpen(options, record.sonarIssueKey),
     fetchBaseTip: () => fetchBaseTip(repoDir, target.base_branch),
+    getLatestAnalysisRevision: () => sonar.getLatestAnalysisRevision(target.sonar_project),
     fileExistsAt: (ref, filePath) => fileExistsAt(repoDir, ref, filePath),
     baseStatus: (worktree) => baseStatus(worktree, target.base_branch),
     rebaseOnto,

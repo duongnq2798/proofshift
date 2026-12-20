@@ -1,7 +1,8 @@
 import { oneLine } from "./report-format.js";
 import { isUnknownTirionCost, timeOf } from "./report-ledger.js";
 import { isRetired, outcomeOf, refusals, type IssueView, type Refusal } from "./report-issues.js";
-import { RETRIES_EXHAUSTED } from "./state.js";
+import { RESOLVED_UPSTREAM, SUPERSEDED_KIND } from "./retire.js";
+import { NO_CHANGES, RETRIES_EXHAUSTED } from "./state.js";
 
 /**
  * What became of one Sonar issue, whatever keys it was queued under:
@@ -57,6 +58,15 @@ function failedAttempt(view: IssueView): boolean {
   return view.state === "REFUSED" && view.prNumber === undefined && view.record?.refusedReason === RETRIES_EXHAUSTED && !isRetired(view);
 }
 
+/** A record that Tirion left as `Tirion made no changes` (with or without a note), before any PR. */
+function noChange(view: IssueView): boolean {
+  return view.state === "REFUSED" && view.prNumber === undefined && (view.record?.refusedReason ?? "").startsWith(NO_CHANGES) && !isRetired(view);
+}
+
+function resolvedUpstream(view: IssueView): boolean {
+  return view.events.some((event) => event.kind === SUPERSEDED_KIND && event.detail === RESOLVED_UPSTREAM);
+}
+
 function sameCode(a: IssueView, b: IssueView): boolean {
   const [x, y] = [a.record, b.record];
   return x !== undefined && y !== undefined && x.target === y.target && x.rule === y.rule && x.filePath === y.filePath;
@@ -79,6 +89,30 @@ function groupByIssueKey(views: readonly IssueView[]): Map<string, IssueView[]> 
   return groups;
 }
 
+function mergeTime(views: readonly IssueView[]): number {
+  return Math.min(...views.map(mergedAt));
+}
+
+function sameCodeMerged(id: string, views: readonly IssueView[], result: Map<string, IssueView[]>): [string, IssueView[]][] {
+  return [...result].filter(([otherId, others]) => otherId !== id && hasMerge(others) && others.some((o) => views.some((v) => sameCode(v, o))));
+}
+
+/**
+ * The group that fixed what these records could not: after failed attempts, the first same-code merge
+ * that started later; after `Tirion made no changes`, the first same-code merge that came after the record
+ * was queued (Tirion saw code that a merged PR had already fixed, while SonarQube still listed the issue).
+ */
+function joinTarget(id: string, views: readonly IssueView[], result: Map<string, IssueView[]>): [string, IssueView[]] | undefined {
+  const merged = sameCodeMerged(id, views, result);
+  if (views.every(failedAttempt)) {
+    const end = Math.max(...views.map(lastEventAt));
+    return merged.filter(([, others]) => startOf(others) > end).sort(([, a], [, b]) => startOf(a) - startOf(b))[0];
+  }
+  if (!views.every(noChange)) return undefined;
+  const start = startOf(views);
+  return merged.filter(([, others]) => mergeTime(others) >= start).sort(([, a], [, b]) => mergeTime(a) - mergeTime(b))[0];
+}
+
 /**
  * Sonar can hand an issue a new key (the real night: `71c92f021a` and `58c22dfedd` are both S2871 in src/git.ts,
  * under two keys). A group whose every record was refused after failed attempts, with no PR, belongs to the
@@ -88,13 +122,7 @@ function groupByIssueKey(views: readonly IssueView[]): Map<string, IssueView[]> 
 function rekey(groups: Map<string, IssueView[]>): Map<string, IssueView[]> {
   const result = new Map(groups);
   for (const [id, views] of groups) {
-    if (!views.every(failedAttempt)) continue;
-    const end = Math.max(...views.map(lastEventAt));
-    const later = [...result]
-      .filter(([otherId, others]) => otherId !== id && hasMerge(others) && others.some((o) => views.some((v) => sameCode(v, o))))
-      .filter(([, others]) => startOf(others) > end)
-      .sort(([, a], [, b]) => startOf(a) - startOf(b));
-    const target = later[0];
+    const target = joinTarget(id, views, result);
     if (target === undefined) continue;
     result.set(target[0], [...views, ...target[1]]);
     result.delete(id);
@@ -110,7 +138,11 @@ function settle(id: string, group: readonly IssueView[], rekeyed: readonly Issue
   const views = oldestFirst(group);
   const merged = views.filter((view) => view.state === "MERGED").sort((a, b) => mergedAt(a) - mergedAt(b));
   const [fix, ...duplicates] = merged;
-  const standing = refusals(views).at(-1);
+  // `Tirion made no changes` does not stand when a record of the issue was retired as resolved upstream.
+  const fixedUpstream = views.some(resolvedUpstream);
+  const standing = refusals(views)
+    .filter((refusal) => !(fixedUpstream && noChange(refusal.view)))
+    .at(-1);
   const base = { id, views, duplicates, rekeyed: [...rekeyed] };
   if (fix !== undefined) return { ...base, outcome: "fixed", fix };
   if (!views.every(isDone)) return { ...base, outcome: "open" };
@@ -163,6 +195,7 @@ export function fateOf(outcomes: readonly SonarIssueOutcome[], view: IssueView):
   const fix = item?.fix;
   if (view.state === "MERGED") return fix === view || fix === undefined ? "We fixed it and merged." : `Merged as a no-op: duplicate of ${prName(fix)}.`;
   if (fix === undefined) return `Final outcome: ${outcomeOf(view)}.`;
+  if (noChange(view)) return `Tirion made no changes; the issue was already fixed in ${prName(fix)}.`;
   if (failedAttempt(view)) return `Attempt refused${refusedByPipelineBug(view) ? ` ${PIPELINE_BUG}` : ""}; the issue was fixed later in ${prName(fix)}.`;
   return `This record was ${outcomeOf(view)}; the issue was fixed in ${prName(fix)}.`;
 }

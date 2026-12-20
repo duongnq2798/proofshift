@@ -6,6 +6,7 @@ import { parseConfig } from "../src/config.js";
 import type { PrInfo } from "../src/git.js";
 import { reconcile } from "../src/reconcile.js";
 import type { GateStatus, SonarIssue } from "../src/sonar.js";
+import { RESOLVED_UPSTREAM } from "../src/retire.js";
 import type { IssueRecord } from "../src/state.js";
 import type { LedgerEvent } from "../src/store.js";
 import type { TirionExitClass, TirionRunResult } from "../src/tirion.js";
@@ -119,6 +120,8 @@ interface World {
   mergeBase: string;
   /** Where `origin/main` is when `prepare` fetches it, before the worktree exists. */
   queuedTip: string;
+  /** What SonarQube answers, poll by poll, for the latest analysis of the base branch (the last one for ever). */
+  analysisRevisions: (string | undefined)[];
   /** Does the record's file exist at that tip? */
   fileAtTip: boolean;
   /** The next rebase stops on a conflict. */
@@ -149,6 +152,7 @@ function makeWorld(): World {
     mainTip: BASE,
     mergeBase: BASE,
     queuedTip: BASE,
+    analysisRevisions: [BASE],
     fileAtTip: true,
     rebaseConflict: false,
     rebases: [],
@@ -235,6 +239,9 @@ function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
     }),
     isSonarIssueOpen: vi.fn<WorkflowOps["isSonarIssueOpen"]>(async () => world.sonarOpen),
     fetchBaseTip: vi.fn<WorkflowOps["fetchBaseTip"]>(async () => world.queuedTip),
+    getLatestAnalysisRevision: vi.fn<WorkflowOps["getLatestAnalysisRevision"]>(async () =>
+      world.analysisRevisions.length > 1 ? world.analysisRevisions.shift() : world.analysisRevisions[0],
+    ),
     fileExistsAt: vi.fn<WorkflowOps["fileExistsAt"]>(async () => world.fileAtTip),
     baseStatus: vi.fn<WorkflowOps["baseStatus"]>(async () => ({ tip: world.mainTip, mergeBase: world.mergeBase })),
     rebaseOnto: vi.fn<WorkflowOps["rebaseOnto"]>(async (_wt, onto) => {
@@ -1055,6 +1062,54 @@ describe("starting from the current main", () => {
     );
     const deps = { ...f.deps.reconcile, git: { ...f.deps.reconcile.git, findCommitWithTrailer } };
     expect(await reconcile(running!, deps)).toMatchObject({ action: "skipToVerify", commitSha: sha(1) });
+  });
+});
+
+describe("Tirion made no changes (P12g)", () => {
+  const TIP = sha(7);
+  const STALE = sha(6);
+
+  function noChangeWorld(): World {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult(), diff: false }];
+    world.queuedTip = TIP;
+    return world;
+  }
+
+  it("retires the record as resolved upstream when the issue closes once the analysis catches up", async () => {
+    const world = noChangeWorld();
+    world.analysisRevisions = [STALE, STALE, TIP];
+    const f = makeFakes(world);
+    f.ops.isSonarIssueOpen.mockResolvedValueOnce(true).mockResolvedValue(false); // open for prepare, fixed by the time of the check
+    const result = await runIssue(queued({ baseSha: TIP }), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: RESOLVED_UPSTREAM });
+    expect(f.ops.getLatestAnalysisRevision).toHaveBeenCalledTimes(3);
+    expect(world.sleeps).toEqual([30_000, 30_000]);
+    expect(f.ops.isSonarIssueOpen).toHaveBeenCalledTimes(2);
+    expect(world.ledger.some((e) => e.kind === "superseded" && e.detail === RESOLVED_UPSTREAM)).toBe(true);
+  });
+
+  it("refuses when the issue is still open after the analysis caught up", async () => {
+    const world = noChangeWorld();
+    world.analysisRevisions = [STALE, TIP];
+    const f = makeFakes(world);
+    const result = await runIssue(queued({ baseSha: TIP }), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "Tirion made no changes" });
+    expect(world.sleeps).toEqual([30_000]);
+    expect(f.ops.isSonarIssueOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuses with a note when SonarQube never analyses the tip", async () => {
+    const world = noChangeWorld();
+    world.analysisRevisions = [STALE];
+    const f = makeFakes(world, { sonarPollMs: 30_000, sonarTimeoutMs: 90_000 });
+    const result = await runIssue(queued({ baseSha: TIP }), f.deps);
+    expect(result.record).toMatchObject({
+      state: "REFUSED",
+      refusedReason: `Tirion made no changes (SonarQube had not analysed ${TIP} yet)`,
+    });
+    expect(world.sleeps).toEqual([30_000, 30_000, 30_000]);
+    expect(f.ops.isSonarIssueOpen).toHaveBeenCalledTimes(1); // prepare only: no answer to trust after the timeout
   });
 });
 

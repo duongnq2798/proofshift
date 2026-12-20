@@ -28,8 +28,10 @@ import { reconcile, type ReconcileDeps } from "./reconcile.js";
 import { conflictsWithMain, fileGoneAtTip, RESOLVED_UPSTREAM, retireRecord } from "./retire.js";
 import type { SetupResult } from "./setup.js";
 import type { PullRequestAnalysis, PullRequestGate, SonarIssue, SonarRule } from "./sonar.js";
+import { waitForAnalysis } from "./scout.js";
 import {
   isTerminal,
+  NO_CHANGES,
   nextAfterFailure,
   transition,
   type IssueRecord,
@@ -119,6 +121,8 @@ export interface WorkflowOps {
   isSonarIssueOpen(record: IssueRecord): Promise<boolean>;
   /** Fetches `origin/<base_branch>` and returns its tip; no worktree needed. */
   fetchBaseTip(): Promise<string>;
+  /** The revision of SonarQube's latest analysis of the base branch; undefined when there is none. */
+  getLatestAnalysisRevision(): Promise<string | undefined>;
   /** Is `filePath` in the tree of commit `ref`? */
   fileExistsAt(ref: string, filePath: string): Promise<boolean>;
   /** Fetches `origin/<base_branch>`: its tip, and the merge-base of the worktree's HEAD with it. */
@@ -440,10 +444,25 @@ export class IssueRun {
     const commit = NO_DIFF_CLASSES.includes(result.class) ? undefined : await this.commitDiff(result);
     if (commit !== undefined) return "committed";
     if (result.class === "ok" && this.record.attempt === 0) {
-      await this.move("REFUSED", "Tirion made no changes");
+      await this.refuseNoChange();
       return "refused";
     }
     return this.failAttempt(`Tirion ended with ${result.class} (exit ${result.exitCode}) and left no change.\n${result.finalText}`);
+  }
+
+  /**
+   * Tirion saw nothing to change: maybe a merged PR already fixed the issue and SonarQube has not caught up.
+   * Waits for the analysis of the base tip, then asks again: retired as resolved upstream, or refused.
+   */
+  private async refuseNoChange(): Promise<void> {
+    const { ops, target, sonarPollMs, sonarTimeoutMs, sleep } = this.deps;
+    const tip = await ops.fetchBaseTip();
+    const analysis = { source: { getLatestAnalysisRevision: () => ops.getLatestAnalysisRevision() }, pollMs: sonarPollMs, timeoutMs: sonarTimeoutMs, sleep };
+    if (!(await waitForAnalysis(analysis, target.sonar_project, tip))) {
+      await this.move("REFUSED", `${NO_CHANGES} (SonarQube had not analysed ${tip} yet)`);
+      return;
+    }
+    if (await this.stillOpen()) await this.move("REFUSED", NO_CHANGES);
   }
 
   private async failAttempt(feedback: string): Promise<FixOutcome> {

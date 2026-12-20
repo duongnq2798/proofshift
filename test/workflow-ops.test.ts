@@ -42,10 +42,14 @@ function sonar() {
     getPullRequestGate: vi.fn(async () => ({ status: "OK" as const, conditions: [] })),
     getPullRequestAnalysis: vi.fn(async () => ({ gateStatus: "OK" as const, commitSha: "abc", analysisDate: undefined })),
     searchIssues: vi.fn(async () => []),
+    getLatestAnalysisRevision: vi.fn<SonarClient["getLatestAnalysisRevision"]>(async () => "tip1234"),
     getMeasures: vi.fn(async (_component: string, _metrics: readonly string[], scope: { pullRequest?: number } = {}) => ({
       cognitive_complexity: scope.pullRequest === undefined ? "30" : "24",
     })),
-  } satisfies Pick<SonarClient, "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues" | "getMeasures">;
+  } satisfies Pick<
+    SonarClient,
+    "getPullRequestGate" | "getPullRequestAnalysis" | "searchIssues" | "getMeasures" | "getLatestAnalysisRevision"
+  >;
 }
 
 function options(extra: { run?: Runner } = {}) {
@@ -153,6 +157,12 @@ describe("createWorkflowOps", () => {
       types: TARGET.issue_filter.types,
       maxSeverity: TARGET.issue_filter.max_severity,
     });
+  });
+
+  it("reads the latest analysis of the base branch from the target's Sonar project", async () => {
+    const opts = options();
+    expect(await createWorkflowOps(opts).getLatestAnalysisRevision()).toBe("tip1234");
+    expect(opts.sonar.getLatestAnalysisRevision).toHaveBeenCalledWith("owner_timber");
   });
 
   it("reads the gate, the analysis and the PR's issues from the target's Sonar project", async () => {

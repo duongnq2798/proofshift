@@ -141,6 +141,8 @@ export type FailureDecision =
   | { to: "REFUSED"; reason: string };
 
 export const RETRIES_EXHAUSTED = "retries exhausted";
+/** The refusal reason when Tirion ended without a diff; a note may follow it in parentheses. */
+export const NO_CHANGES = "Tirion made no changes";
 
 /** `attempt` already counts the failed run; retry while it is below `maxRetries`. */
 export function nextAfterFailure(record: IssueRecord, maxRetries: number): FailureDecision {
