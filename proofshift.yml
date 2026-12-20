@@ -23,12 +23,17 @@ targets:
       - npm ci --ignore-scripts --no-audit --no-fund
       - cd model-builder && npm ci --ignore-scripts --no-audit --no-fund
       - cd orchestrator && npm ci --ignore-scripts --no-audit --no-fund
+      - cd source-scraper && npm ci --ignore-scripts --no-audit --no-fund
+      - cd texture-pipeline && npm ci --ignore-scripts --no-audit --no-fund
     verify_cpu:
       - npm run lint
       - npm run typecheck
-      - npm test -- --workspace {{workspace}}
+      # root vitest (projects: node + jsdom); Vitest 5 has no --workspace flag, so the package checks are listed below
+      - npm test
       - cd model-builder && npm run lint && npm test
       - cd orchestrator && npm run lint && npm test
+      - cd source-scraper && npm run lint && npm test
+      - cd texture-pipeline && npm run lint && npm test
       # baseline already has 8 defects, so gate on no regression
       - { cmd: "make monument/silhouette-gate MONUMENT=chua-mot-cot", mode: no-regression }
       - { cmd: "make monument/silhouette-gate MONUMENT=khue-van-cac", mode: pass }
