@@ -1112,3 +1112,4 @@
 {"ts":"2026-12-20T09:23:13.933Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
 {"ts":"2026-12-20T09:23:14.236Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=9 code_smells=37 cognitive_complexity=6388 security_rating=4.0 ncloc=68934 vulnerabilities=17 sqale_rating=1.0"}
 {"ts":"2026-12-20T09:23:14.292Z","agent":"crew","kind":"finished","detail":"max-issues after 6m58s, 3 issue(s) run"}
+{"ts":"2026-12-20T09:24:49.609Z","agent":"operator","kind":"operator_note","about":"2026-12-20T09:23:13.000Z","detail":"67c304cffc (S2871, report.ts:117) ended 'Tirion made no changes': PR #9 had already fixed line 117 together with line 116, and SonarQube had not analysed the new main yet. SonarQube later showed no S2871 left in report.ts. Fixed in P12g."}

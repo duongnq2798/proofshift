@@ -103,6 +103,7 @@ After is Sonar's latest analysis of the base branch when the shift ended. Merges
 - **16:00** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). Final outcome: refused.](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
 - **16:01** [S2871 in source-scraper/src/report.ts: Attempt failed before the PR (Tirion ended with ok (exit 0) and left no change.). Final outcome: refused.](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fAJ7EgO8WESuey&open=AaKNU-fAJ7EgO8WESuey)
 - **16:16** [S2871 in source-scraper/src/report.ts: an operator requeued it after we refused it (reason: false regression from a crashed baseline (P12f fixed it)).](https://github.com/duongnq2798/timber-nightshift-target/pull/8)
+- **16:23** operator note, written 2026-12-20T16:24:49+07:00: 67c304cffc (S2871, report.ts:117) ended 'Tirion made no changes': PR #9 had already fixed line 117 together with line 116, and SonarQube had not analysed the new main yet. SonarQube later showed no S2871 left in report.ts. Fixed in P12g.
 
 ## What we refused to touch
 
