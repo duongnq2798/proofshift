@@ -34,7 +34,7 @@ async function localBranches(options: ProbeOptions): Promise<string[]> {
   const { stdout } = await options.run("git", ["for-each-ref", "--format=%(refname:short)", `refs/heads/${BRANCH_PREFIX}`], {
     cwd: options.repoDir,
   });
-  return lines(stdout).sort();
+  return lines(stdout).sort((a, b) => a.localeCompare(b));
 }
 
 async function remoteBranches(options: ProbeOptions): Promise<string[]> {
