@@ -20,7 +20,7 @@ describe("the first real day, reported honestly (P12c)", () => {
 
   it("counts Sonar issues in the headline: 11 fixed by 13 merged PRs, 1 refused, 0 open", () => {
     expect(built.document.headline).toBe(
-      "3 crew runs, 40m06s of work · 11 Sonar issues fixed (13 PRs merged, 2 of them duplicate no-ops) · 1 refused · 0 still open · no crashes · $1.01 + unknown",
+      "3 crew runs, 40m06s of work · 13 PRs merged · 11 Sonar issues closed · 2 redundant merges · 1 refused · 0 still open · no crashes · $1.01 + unknown",
     );
   });
 
@@ -50,13 +50,13 @@ describe("the first real day, reported honestly (P12c)", () => {
     expect(refused).toContain("3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts");
   });
 
-  it("flags the merges that changed nothing and does not count them as fixes", () => {
+  it("names the merge that closed each issue and calls a merge after it redundant", () => {
     const shipped = section(markdown, "What shipped");
-    expect(shipped).toContain("We merged 13 PRs: 11 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.");
-    expect(shipped).toMatch(/\[#4\][^\n]*\| duplicate of #3 \(no-op\) \|/);
-    expect(shipped).toMatch(/\[#9\][^\n]*\| duplicate of #8 \(no-op\) \|/);
+    expect(shipped).toContain("We merged 13 PRs: 11 closed a Sonar issue, 2 redundant.");
+    expect(shipped).toMatch(/\[#4\][^\n]*\| redundant: the issue was already closed by #3 \|/);
+    expect(shipped).toMatch(/\[#9\][^\n]*\| redundant: the issue was already closed by #8 \|/);
     expect(shipped.match(/\| fixed \|/g)).toHaveLength(11);
-    expect(section(markdown, BROKE)).toContain("Merged as a no-op: duplicate of #3.");
+    expect(section(markdown, BROKE)).toContain("Merged; redundant: the issue was already closed by #3.");
   });
 
   it("shows PR #1 with an unknown cost, not $0.00", () => {

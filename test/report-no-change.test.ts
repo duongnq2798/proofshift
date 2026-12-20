@@ -54,7 +54,7 @@ describe("a no-change refusal that the ledger shows fixed (P12g)", () => {
     expect(countOutcomes(outcomes)).toEqual({ fixed: 1, refused: 0, open: 0, resolved: 0 });
     expect(outcomes[0]?.rekeyed.map((view) => view.key)).toEqual(["67c304cffc"]);
     const view = outcomes[0]?.views.find((item) => item.key === refused.key);
-    expect(fateOf(outcomes, view!)).toBe("Tirion made no changes; the issue was already fixed in #9.");
+    expect(fateOf(outcomes, new Map(), view!)).toBe("Tirion made no changes; the issue was already merged in #9.");
   });
 
   it("also joins a refusal that carries the SonarQube-had-not-analysed note", () => {

@@ -453,6 +453,29 @@ async function prState(repoSlug: string, number: number, run: Runner): Promise<s
   return PrStateSchema.parse(JSON.parse(stdout)).state;
 }
 
+/** What the report needs of a merged PR: the squash commit SonarQube analysed, and how many files it changed. */
+export interface MergedPrFacts {
+  mergeCommit: string | undefined;
+  changedFiles: number | undefined;
+}
+
+const MergedPrSchema = z.object({
+  mergeCommit: z.object({ oid: z.string() }).nullish(),
+  changedFiles: z.number().optional(),
+});
+
+export async function getMergedPrFacts(
+  repoSlug: string,
+  number: number,
+  run: Runner = defaultRunner,
+): Promise<MergedPrFacts> {
+  const { stdout } = await run("gh", [
+    "pr", "view", String(number), "--repo", repoSlug, "--json", "mergeCommit,changedFiles",
+  ]);
+  const parsed = MergedPrSchema.parse(JSON.parse(stdout));
+  return { mergeCommit: parsed.mergeCommit?.oid, changedFiles: parsed.changedFiles };
+}
+
 export async function mergePr(
   repoSlug: string,
   number: number,

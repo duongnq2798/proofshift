@@ -1,10 +1,12 @@
 import { UNKNOWN_RUN_MICROS } from "./budget.js";
 import { formatDuration, formatLocalIso } from "./crew-log.js";
 import { formatClock, formatSpend, formatUsd, oneLine, plural, ReportLinks } from "./report-format.js";
+import { classifyMerges, countVerdicts, type MergeVerdict } from "./report-closure.js";
 import {
   buildIssueViews,
   describeIssue,
   failedConditions,
+  mergedInLedger,
   refusals,
   retirements,
   setbacks,
@@ -37,7 +39,6 @@ import {
   countOutcomes,
   decisionTopic,
   fateOf,
-  mergeResult,
   outcomeOfView,
   outcomesByIssue,
   type SonarIssueOutcome,
@@ -63,7 +64,12 @@ interface Night {
   runtimeMs: number | undefined;
   /** The sum of the crew runs' durations. */
   workMs: number | undefined;
+  /** The PRs whose `→ MERGED` transition is in this date's ledger. Earlier merges are in earlier reports. */
   merged: ShippedRow[];
+  /** How many PRs merged on earlier days (their records are still in the checkpoints). */
+  earlierMerges: number;
+  /** What each merge did for its Sonar issue, for every merged record, earlier days included. */
+  verdicts: Map<IssueView, MergeVerdict>;
   /** One entry per Sonar issue, whatever keys it was queued under. */
   outcomes: SonarIssueOutcome[];
   /** The standing refusals: Sonar issues nobody has fixed and the crew declined. */
@@ -89,6 +95,7 @@ function buildNight(input: ReportInput): Night {
   const notes = usable.filter((event) => event.kind === NOTE_KIND);
   const views = buildIssueViews(input.records, events);
   const outcomes = outcomesByIssue(views);
+  const verdicts = classifyMerges(outcomes, input.facts, input.targets);
   const sessions = splitSessions(events);
   const spend = summarizeSpend(events);
   const links = new ReportLinks(input.targets, input.sonarUrl);
@@ -104,7 +111,9 @@ function buildNight(input: ReportInput): Night {
     offset: input.offsetMinutes ?? 0,
     runtimeMs: times.length === 0 ? undefined : Math.max(...times) - Math.min(...times),
     workMs: workingMs(sessions),
-    merged: shippedRows(views, spend, links, (view) => mergeResult(outcomes, view)),
+    merged: shippedRows(views.filter(mergedInLedger), spend, links, (view) => verdicts.get(view)?.text ?? UNKNOWN),
+    earlierMerges: views.filter((view) => view.state === "MERGED" && !mergedInLedger(view)).length,
+    verdicts,
     outcomes,
     refused: standingRefusals(views, outcomes),
     open: views.filter((view) => view.state !== "MERGED" && view.state !== "REFUSED"),
@@ -148,11 +157,35 @@ function count(night: Night, value: number): string {
   return night.known ? String(value) : UNKNOWN;
 }
 
-/** The fixed count, and when more PRs merged than issues were fixed, how many merges changed nothing. */
-function fixedPart(night: Night, fixed: number): string {
-  const duplicates = night.merged.length - fixed;
-  const prs = duplicates > 0 ? ` (${plural(night.merged.length, "PR")} merged, ${duplicates} of them duplicate no-ops)` : "";
-  return `${count(night, fixed)} Sonar ${fixed === 1 ? "issue" : "issues"} fixed${night.known ? prs : ""}`;
+const shippedViews = (night: Night): IssueView[] => night.merged.map((row) => row.view);
+
+/** The merges that were not a fix, each named only when there are some. */
+function mergeTrouble(counts: ReturnType<typeof countVerdicts>): string[] {
+  const late = counts["not-closing"];
+  return [
+    ...(late > 0 ? [`${plural(late, "merge")} did not close ${late === 1 ? "its issue" : "their issues"}`] : []),
+    ...(counts.redundant > 0 ? [plural(counts.redundant, "redundant merge")] : []),
+    ...(counts["no-op"] > 0 ? [plural(counts["no-op"], "no-op merge")] : []),
+  ];
+}
+
+/**
+ * `4 PRs merged · 4 Sonar issues closed`, then what went wrong with some merges. Only this date's merges count;
+ * an issue counts as closed when the merge that closed it is among them.
+ */
+function mergedPart(night: Night): string[] {
+  const counts = countVerdicts(shippedViews(night), night.verdicts);
+  const total = night.merged.length;
+  if (!night.known) return [`${UNKNOWN} PRs merged`, `${UNKNOWN} Sonar issues closed`];
+  const allUnknown = total > 0 && counts.unknown === total;
+  const closed = allUnknown ? UNKNOWN : String(counts.fixed);
+  const unknown = counts.unknown > 0 && !allUnknown ? [`${plural(counts.unknown, "merge")} unknown`] : [];
+  return [
+    `${plural(total, "PR")} merged`,
+    `${closed} Sonar ${closed === "1" ? "issue" : "issues"} closed`,
+    ...mergeTrouble(counts),
+    ...unknown,
+  ];
 }
 
 /** One run: `Night shift 6h41m`. Several: `4 crew runs, 56m42s of work`, never the span from first to last event. */
@@ -167,7 +200,7 @@ function headline(night: Night): string {
   const counts = countOutcomes(night.outcomes);
   const parts = [
     shiftPart(night),
-    fixedPart(night, counts.fixed),
+    ...mergedPart(night),
     `${count(night, counts.refused)} refused`,
     `${count(night, counts.open)} still open`,
     ...(counts.resolved > 0 ? [`${counts.resolved} resolved upstream`] : []),
@@ -252,15 +285,30 @@ const SHIPPED_HEAD = [
 ];
 
 function mergedSummary(night: Night): string {
-  const fixes = night.merged.filter((row) => row.cells.at(-1)?.text === "fixed").length;
-  const duplicates = night.merged.length - fixes;
-  const tail = duplicates === 0 ? "" : `: ${fixes} fixed a Sonar issue, ${plural(duplicates, "was a duplicate", "were duplicates")} of an earlier merge and changed nothing`;
+  const counts = countVerdicts(shippedViews(night), night.verdicts);
+  const parts = [
+    [counts.fixed, "closed a Sonar issue"],
+    [counts["not-closing"], "did not close the Sonar issue"],
+    [counts.redundant, "redundant"],
+    [counts["no-op"], "no-op (changed nothing)"],
+    [counts.unknown, "unknown"],
+  ] as const;
+  const listed = parts.filter(([n]) => n > 0).map(([n, text]) => `${n} ${text}`);
+  const tail = counts.fixed === night.merged.length ? "" : `: ${listed.join(", ")}`;
   return `We merged ${plural(night.merged.length, "PR")}${tail}.`;
+}
+
+function earlierLine(night: Night): Block[] {
+  const n = night.earlierMerges;
+  if (n === 0) return [];
+  const text = n === 1 ? "1 PR merged on an earlier day is in that day's report." : `${n} PRs merged on earlier days are in those days' reports.`;
+  return [{ kind: "p", cell: { text } }];
 }
 
 function shipped(night: Night): Section {
   if (night.merged.length === 0) {
-    return { title: "What shipped", blocks: [{ kind: "p", cell: { text: night.known ? "We merged nothing." : UNKNOWN } }] };
+    const text = night.known ? "We merged nothing." : UNKNOWN;
+    return { title: "What shipped", blocks: [{ kind: "p", cell: { text } }, ...earlierLine(night)] };
   }
   const note =
     "Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.";
@@ -269,6 +317,7 @@ function shipped(night: Night): Section {
     blocks: [
       { kind: "p", cell: { text: mergedSummary(night) } },
       { kind: "table", head: SHIPPED_HEAD, rows: night.merged.map((row) => row.cells) },
+      ...earlierLine(night),
       { kind: "p", cell: { text: note } },
     ],
   };
@@ -324,7 +373,7 @@ function setbackEntry(night: Night, item: Setback): Entry {
     item.kind === "gate"
       ? `Sonar gate failed on PR #${view.prNumber ?? "?"}${failed === "" ? "" : ` (${failed})`}`
       : `Attempt failed before the PR (${item.note})`;
-  const end = fateOf(night.outcomes, view);
+  const end = fateOf(night.outcomes, night.verdicts, view);
   const href = issueHref(night, view);
   return { at: item.at, time: clock(night, item.at), text: `${describeIssue(view)}: ${what}. ${end}`, ...link(href) };
 }

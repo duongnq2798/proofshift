@@ -3,6 +3,7 @@ import path from "node:path";
 import type { ReportInput } from "../../src/report-types.js";
 import type { IssueRecord } from "../../src/state.js";
 import type { LedgerEvent } from "../../src/store.js";
+import { firstMergeClosesFacts } from "./report-facts.js";
 
 const DIR = path.resolve(import.meta.dirname, "real-day");
 
@@ -25,7 +26,7 @@ export function realRecords(): IssueRecord[] {
 
 /** The input of the report, with the same targets as `proofshift.yml` and the +07:00 clock the crew ran in. */
 export function realDay(): ReportInput {
-  return {
+  const input: ReportInput = {
     date: REAL_DAY,
     events: realLedger(),
     records: realRecords(),
@@ -35,4 +36,5 @@ export function realDay(): ReportInput {
     ],
     offsetMinutes: 420,
   };
+  return { ...input, facts: firstMergeClosesFacts(input) };
 }

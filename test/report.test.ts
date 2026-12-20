@@ -16,7 +16,7 @@ import type { ReportInput } from "../src/report-types.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "../src/store.js";
 import { FIXTURE_DATE, reportFixture } from "./fixtures/report-fixture.js";
 
-const HEADLINE = "2 crew runs, 6h58m of work · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
+const HEADLINE = "2 crew runs, 6h58m of work · 3 PRs merged · 3 Sonar issues closed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
 
 const EMPTY: ReportInput = { date: FIXTURE_DATE, events: [], records: [], targets: [] };
 
@@ -142,7 +142,7 @@ describe("the HTML page", () => {
 describe("unknown values", () => {
   it("prints unknown for everything when there is no ledger and no checkpoint", () => {
     const { markdown } = buildReport(EMPTY);
-    expect(markdown).toContain("**Night shift unknown · unknown Sonar issues fixed · unknown refused · unknown still open · unknown · unknown**");
+    expect(markdown).toContain("**Night shift unknown · unknown PRs merged · unknown Sonar issues closed · unknown refused · unknown still open · unknown · unknown**");
     expect(section(markdown, "What shipped")).toContain("unknown");
     expect(section(markdown, "Before → after")).toContain("unknown");
     expect(section(markdown, "Receipt")).toContain("| Working time (sum of the crew runs) | unknown |");
@@ -169,7 +169,7 @@ describe("unknown values", () => {
       { ts: "2026-12-22T23:00:00.000Z", agent: "crew", kind: "finished", detail: "backlog-empty after 1h00m, 0 issue(s) run" },
     ];
     const { markdown } = buildReport({ ...EMPTY, events });
-    expect(markdown).toContain("**Night shift 1h00m · 0 Sonar issues fixed · 0 refused · 0 still open · no crashes · $0.00**");
+    expect(markdown).toContain("**Night shift 1h00m · 0 PRs merged · 0 Sonar issues closed · 0 refused · 0 still open · no crashes · $0.00**");
     expect(markdown).toContain("Nothing is waiting for you.");
     expect(markdown).toContain("Nothing broke tonight");
     expect(markdown).toContain("We refused nothing.");
@@ -394,10 +394,13 @@ describe("the command", { timeout: 30_000 }, () => {
   it("writes runs/<date>/morning-report.md and .html", async () => {
     const root = await night();
     const lines: string[] = [];
-    await reportCommand(["--date", FIXTURE_DATE], { root, env: {}, print: (line) => lines.push(line) });
+    const sonar = { getIssueClosure: vi.fn(), listAnalyses: vi.fn() };
+    await reportCommand(["--date", FIXTURE_DATE], { root, env: {}, print: (line) => lines.push(line), sonar });
     const markdown = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.md"), "utf8");
     const html = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.html"), "utf8");
-    expect(markdown).toContain("2 crew runs, 6h58m of work · 3 Sonar issues fixed");
+    // The config is missing, so no target is known and nothing is asked of SonarQube: every result is unknown.
+    expect(sonar.getIssueClosure).not.toHaveBeenCalled();
+    expect(markdown).toContain("2 crew runs, 6h58m of work · 3 PRs merged · unknown Sonar issues closed");
     expect(html).toContain("<!doctype html>");
     expect(lines.some((line) => line.startsWith("wrote "))).toBe(true);
   });

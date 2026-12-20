@@ -1,6 +1,7 @@
 import type { ReportInput, ReportTarget } from "../../src/report-types.js";
 import type { IssueRecord, IssueState } from "../../src/state.js";
 import type { LedgerEvent } from "../../src/store.js";
+import { firstMergeClosesFacts } from "./report-facts.js";
 
 /** A made-up night for the morning report: one target, eight issues, one crash. Nothing here came from a real run. */
 export const FIXTURE_TARGETS: ReportTarget[] = [{ name: "timber", repo: "owner/timber", sonarProject: "owner_timber" }];
@@ -184,11 +185,12 @@ function recordFor(key: string, meta: Meta, events: readonly LedgerEvent[]): Iss
 /** The ledger, the checkpoints and the targets of the made-up night. */
 export function reportFixture(): ReportInput {
   const events = buildEvents();
-  return {
+  const input: ReportInput = {
     date: FIXTURE_DATE,
     events,
     records: Object.entries(ISSUES).map(([key, meta]) => recordFor(key, meta, events)),
     targets: FIXTURE_TARGETS,
     offsetMinutes: 0,
   };
+  return { ...input, facts: firstMergeClosesFacts(input) };
 }

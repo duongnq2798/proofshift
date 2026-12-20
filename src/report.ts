@@ -3,10 +3,13 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./config.js";
 import { localDate } from "./crew-log.js";
+import type { Runner } from "./git.js";
 import { buildDocument } from "./report-document.js";
 import { renderHtml } from "./report-html.js";
 import { renderMarkdown } from "./report-markdown.js";
+import { collectSonarFacts, type ReportSonar } from "./report-sonar.js";
 import type { ReportDocument, ReportInput, ReportTarget } from "./report-types.js";
+import { SonarClient } from "./sonar.js";
 import { CheckpointStore, Ledger } from "./store.js";
 import { DEFAULT_STATE_DIR } from "./tirion.js";
 
@@ -140,6 +143,17 @@ export interface ReportDeps {
   print: (line: string) => void;
   now?: () => Date;
   fetch?: typeof fetch;
+  /** SonarQube, asked which merge closed each issue; defaults to the real one. */
+  sonar?: ReportSonar;
+  /** Runs `gh` for the merge commits; defaults to the real one. */
+  run?: Runner;
+}
+
+/** The input plus what SonarQube and GitHub say about the merges; a read that fails is a warning and an `unknown`. */
+async function withFacts(loaded: LoadedInput, deps: ReportDeps): Promise<LoadedInput> {
+  const sonar = deps.sonar ?? new SonarClient({ token: deps.env["SONAR_TOKEN"] ?? "" });
+  const { facts, warnings } = await collectSonarFacts(loaded.input, { sonar, ...(deps.run === undefined ? {} : { run: deps.run }) });
+  return { input: { ...loaded.input, facts }, warnings: [...loaded.warnings, ...warnings] };
 }
 
 async function notifyDiscord(args: ReportArgs, built: BuiltReport, deps: ReportDeps): Promise<void> {
@@ -162,12 +176,10 @@ export async function reportCommand(argv: readonly string[], deps: ReportDeps): 
   const args = parseReportArgs(argv);
   const now = (deps.now ?? (() => new Date()))();
   const date = args.date ?? localDate(now);
-  const { input, warnings } = await loadReportInput({
-    root: deps.root,
-    date,
-    configFile: args.config,
-    offsetMinutes: -now.getTimezoneOffset(),
-  });
+  const { input, warnings } = await withFacts(
+    await loadReportInput({ root: deps.root, date, configFile: args.config, offsetMinutes: -now.getTimezoneOffset() }),
+    deps,
+  );
   for (const warning of warnings) deps.print(`warning: ${warning}`);
   const built = buildReport(input);
   const files = await writeReport(deps.root, date, built);

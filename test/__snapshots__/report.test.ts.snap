@@ -3,7 +3,7 @@
 exports[`the morning report from the fixture ledger > matches the Markdown snapshot 1`] = `
 "# Night-shift handover · 2026-12-22
 
-**2 crew runs, 6h58m of work · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71**
+**2 crew runs, 6h58m of work · 3 PRs merged · 3 Sonar issues closed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71**
 
 ## Needs you
 

@@ -54,6 +54,19 @@ export interface PullRequestAnalysis {
   analysisDate: string | undefined;
 }
 
+/** Where one issue stands, whatever its status: the morning report asks which analysis closed it. */
+export interface IssueClosure {
+  status: string;
+  resolution: string | undefined;
+  closeDate: string | undefined;
+}
+
+/** One analysis of the project's main branch. */
+export interface AnalysisInfo {
+  date: string;
+  revision: string | undefined;
+}
+
 export interface SonarRule {
   key: string;
   name: string;
@@ -135,6 +148,22 @@ const PullRequestListSchema = z.object({
 
 const AnalysesSchema = z.object({
   analyses: z.array(z.object({ revision: z.string().optional() })),
+});
+
+const AnalysisListSchema = z.object({
+  paging: z.object({ pageIndex: z.number(), pageSize: z.number(), total: z.number() }),
+  analyses: z.array(z.object({ date: z.string(), revision: z.string().optional() })),
+});
+
+const IssueStateSchema = z.object({
+  issues: z.array(
+    z.object({
+      key: z.string(),
+      status: z.string(),
+      resolution: z.string().optional(),
+      closeDate: z.string().optional(),
+    }),
+  ),
 });
 
 const RuleSchema = z.object({
@@ -250,6 +279,26 @@ export class SonarClient {
   async getLatestAnalysisRevision(project: string): Promise<string | undefined> {
     const raw = await this.getJson("/api/project_analyses/search", { project, ps: "1" });
     return AnalysesSchema.parse(raw).analyses[0]?.revision;
+  }
+
+  /** `status`, `resolution` and `closeDate` of one issue, open or closed; undefined when SonarQube does not list it. */
+  async getIssueClosure(issueKey: string): Promise<IssueClosure | undefined> {
+    const raw = await this.getJson("/api/issues/search", { issues: issueKey });
+    const issue = IssueStateSchema.parse(raw).issues.find((item) => item.key === issueKey);
+    return issue === undefined ? undefined : { status: issue.status, resolution: issue.resolution, closeDate: issue.closeDate };
+  }
+
+  /** Every analysis of the project's main branch, newest first. */
+  async listAnalyses(project: string): Promise<AnalysisInfo[]> {
+    const all: AnalysisInfo[] = [];
+    for (let page = 1; ; page++) {
+      const raw = await this.getJson("/api/project_analyses/search", { project, ps: String(PAGE_SIZE), p: String(page) });
+      const body = AnalysisListSchema.parse(raw);
+      all.push(...body.analyses.map((item) => ({ date: item.date, revision: item.revision })));
+      const { pageIndex, pageSize, total } = body.paging;
+      if (body.analyses.length === 0 || pageIndex * pageSize >= total) break;
+    }
+    return all;
   }
 
   async showRule(ruleKey: string, organization: string): Promise<SonarRule> {

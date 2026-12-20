@@ -1,4 +1,5 @@
 import { oneLine } from "./report-format.js";
+import type { MergeVerdict } from "./report-closure.js";
 import { isUnknownTirionCost, timeOf } from "./report-ledger.js";
 import { isRetired, outcomeOf, refusals, type IssueView, type Refusal } from "./report-issues.js";
 import { RESOLVED_UPSTREAM, SUPERSEDED_KIND } from "./retire.js";
@@ -17,9 +18,9 @@ export interface SonarIssueOutcome {
   /** Every record of the issue, oldest first. */
   views: IssueView[];
   outcome: Outcome;
-  /** The merge that fixed it: the first one. */
+  /** The first merge of the issue (which merge closed it is `classifyMerges`' question). */
   fix?: IssueView;
-  /** Later merges of the same issue: they changed nothing. */
+  /** Later merges of the same issue. */
   duplicates: IssueView[];
   /** The refusal that stands, for a refused issue. */
   refusal?: Refusal;
@@ -174,13 +175,6 @@ export function outcomeOfView(outcomes: readonly SonarIssueOutcome[], view: Issu
 
 const prName = (view: IssueView): string => (view.prNumber === undefined ? view.key : `#${view.prNumber}`);
 
-/** `duplicate of #3 (no-op)` for a merge after the issue's first fix; `fixed` for the fix itself. */
-export function mergeResult(outcomes: readonly SonarIssueOutcome[], view: IssueView): string {
-  const item = outcomeOfView(outcomes, view);
-  if (item?.fix === undefined || item.fix === view) return "fixed";
-  return `duplicate of ${prName(item.fix)} (no-op)`;
-}
-
 /** Every attempt of this record logged an unknown cost: Tirion's result file was missing (before the P12a fix). */
 export function refusedByPipelineBug(view: IssueView): boolean {
   const runs = view.events.filter((event) => event.kind === "tirion");
@@ -189,15 +183,29 @@ export function refusedByPipelineBug(view: IssueView): boolean {
 
 const PIPELINE_BUG = "by a pipeline bug (Tirion's result file was missing, before the P12a fix)";
 
+/** What the merge itself amounted to, for the sentence about a record that merged. */
+function mergedFate(verdict: MergeVerdict | undefined): string {
+  if (verdict === undefined || verdict.kind === "fixed") return "We fixed it and merged.";
+  if (verdict.kind === "unknown") return "We merged it; whether it closed the Sonar issue is unknown.";
+  return `Merged; ${verdict.text}.`;
+}
+
+/** `fixed in #3` when SonarQube says that merge closed the issue; `merged in #3` when we only know a PR merged. */
+function settledIn(item: SonarIssueOutcome | undefined, verdicts: ReadonlyMap<IssueView, MergeVerdict>): string | undefined {
+  const merges = item?.fix === undefined ? [] : [item.fix, ...item.duplicates];
+  const closer = merges.find((view) => verdicts.get(view)?.kind === "fixed");
+  if (closer !== undefined) return `fixed in ${prName(closer)}`;
+  return item?.fix === undefined ? undefined : `merged in ${prName(item.fix)}`;
+}
+
 /** What became of the issue, said for one of its records, for the sentence that follows an attempt's failure. */
-export function fateOf(outcomes: readonly SonarIssueOutcome[], view: IssueView): string {
-  const item = outcomeOfView(outcomes, view);
-  const fix = item?.fix;
-  if (view.state === "MERGED") return fix === view || fix === undefined ? "We fixed it and merged." : `Merged as a no-op: duplicate of ${prName(fix)}.`;
-  if (fix === undefined) return `Final outcome: ${outcomeOf(view)}.`;
-  if (noChange(view)) return `Tirion made no changes; the issue was already fixed in ${prName(fix)}.`;
-  if (failedAttempt(view)) return `Attempt refused${refusedByPipelineBug(view) ? ` ${PIPELINE_BUG}` : ""}; the issue was fixed later in ${prName(fix)}.`;
-  return `This record was ${outcomeOf(view)}; the issue was fixed in ${prName(fix)}.`;
+export function fateOf(outcomes: readonly SonarIssueOutcome[], verdicts: ReadonlyMap<IssueView, MergeVerdict>, view: IssueView): string {
+  if (view.state === "MERGED") return mergedFate(verdicts.get(view));
+  const settled = settledIn(outcomeOfView(outcomes, view), verdicts);
+  if (settled === undefined) return `Final outcome: ${outcomeOf(view)}.`;
+  if (noChange(view)) return `Tirion made no changes; the issue was already ${settled}.`;
+  if (failedAttempt(view)) return `Attempt refused${refusedByPipelineBug(view) ? ` ${PIPELINE_BUG}` : ""}; the issue was ${settled.replace(" in ", " later in ")}.`;
+  return `This record was ${outcomeOf(view)}; the issue was ${settled}.`;
 }
 
 /** The decision a person has to take, in a few words: `PATH handling in verify.ts` for a rule that names a topic. */

@@ -296,6 +296,44 @@ describe("authentication", () => {
   });
 });
 
+describe("getIssueClosure", () => {
+  const issue = (extra: object): string =>
+    JSON.stringify({ paging: { pageIndex: 1, pageSize: 100, total: 1 }, issues: [{ key: "AaK1", status: "CLOSED", resolution: "FIXED", closeDate: "2026-12-20T22:52:31+0000", ...extra }] });
+
+  it("asks for the issue by key, whatever its status, and returns status, resolution and closeDate", async () => {
+    const { client, calls } = makeClient(() => json(issue({})));
+    expect(await client.getIssueClosure("AaK1")).toEqual({ status: "CLOSED", resolution: "FIXED", closeDate: "2026-12-20T22:52:31+0000" });
+    expect(calls[0]!.url.pathname).toBe("/api/issues/search");
+    expect(calls[0]!.url.searchParams.get("issues")).toBe("AaK1");
+  });
+
+  it("returns an open issue without a closeDate, and undefined when SonarQube does not list the issue", async () => {
+    const open = makeClient(() => json(issue({ status: "OPEN", resolution: undefined, closeDate: undefined })));
+    expect(await open.client.getIssueClosure("AaK1")).toEqual({ status: "OPEN", resolution: undefined, closeDate: undefined });
+    const none = makeClient(() => json(JSON.stringify({ issues: [] })));
+    expect(await none.client.getIssueClosure("AaK1")).toBeUndefined();
+  });
+});
+
+describe("listAnalyses", () => {
+  it("follows the pages and returns the date and revision of every analysis", async () => {
+    const page = (index: number, analyses: object[]): Response =>
+      json(JSON.stringify({ paging: { pageIndex: index, pageSize: 2, total: 3 }, analyses }));
+    const { client, calls } = makeClient((url) =>
+      url.searchParams.get("p") === "2"
+        ? page(2, [{ date: "2026-12-20T04:00:00+0000" }])
+        : page(1, [{ date: "2026-12-20T06:00:00+0000", revision: "aaa" }, { date: "2026-12-20T05:00:00+0000", revision: "bbb" }]),
+    );
+    expect(await client.listAnalyses(PROJECT)).toEqual([
+      { date: "2026-12-20T06:00:00+0000", revision: "aaa" },
+      { date: "2026-12-20T05:00:00+0000", revision: "bbb" },
+      { date: "2026-12-20T04:00:00+0000", revision: undefined },
+    ]);
+    expect(calls.map((call) => call.url.searchParams.get("p"))).toEqual(["1", "2"]);
+    expect(calls[0]!.url.searchParams.get("project")).toBe(PROJECT);
+  });
+});
+
 describe("getLatestAnalysisRevision", () => {
   // The shape of `api/project_analyses/search`, written by hand: the revision is the commit that was analysed.
   const REVISION = "63a341fc0ab9c6c6a3d5e4a1c9a1f2c0e7b8d9a1";

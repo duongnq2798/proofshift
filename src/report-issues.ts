@@ -38,6 +38,11 @@ function prFromEvents(events: readonly LedgerEvent[]): number | undefined {
   return pr === undefined ? undefined : Number(pr);
 }
 
+/** The ledger of the report's date holds this record's `→ MERGED` transition: the PR shipped that day. */
+export function mergedInLedger(view: IssueView): boolean {
+  return view.state === "MERGED" && view.events.some((event) => event.kind === "transition" && event.to === "MERGED");
+}
+
 export function ruleOf(view: IssueView): string {
   return view.record === undefined ? UNKNOWN : shortRule(view.record.rule);
 }

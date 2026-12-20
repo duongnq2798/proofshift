@@ -20,6 +20,7 @@ import {
   findOpenPr,
   findPrByHead,
   findRemoteBranch,
+  getMergedPrFacts,
   issueKey,
   mergePr,
   pushBranch,
@@ -434,6 +435,14 @@ describe("gh helpers (fake runner)", () => {
     const merge = calls.find((c) => c.args.includes("merge"));
     expect(merge?.args).toEqual(expect.arrayContaining(["--squash", "--match-head-commit", "deadbeef", "7"]));
     expect(merge?.args[merge.args.indexOf("--match-head-commit") + 1]).toBe("deadbeef");
+  });
+
+  it("getMergedPrFacts reads the merge commit and the number of changed files", async () => {
+    const { run, calls } = fakeGh(() => '{"mergeCommit":{"oid":"abc123"},"changedFiles":0}');
+    expect(await getMergedPrFacts("o/r", 7, run)).toEqual({ mergeCommit: "abc123", changedFiles: 0 });
+    expect(calls[0]?.args).toEqual(["pr", "view", "7", "--repo", "o/r", "--json", "mergeCommit,changedFiles"]);
+    const open = fakeGh(() => '{"mergeCommit":null}');
+    expect(await getMergedPrFacts("o/r", 7, open.run)).toEqual({ mergeCommit: undefined, changedFiles: undefined });
   });
 
   it("mergePr reports already-merged without merging", async () => {
