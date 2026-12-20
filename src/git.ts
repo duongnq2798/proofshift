@@ -268,10 +268,11 @@ function globToRegExp(glob: string): RegExp {
   const normalized = glob.replace(/^\.\//, "");
   const pattern = normalized.endsWith("/") ? `${normalized}**` : normalized;
   let source = "";
-  for (let i = 0; i < pattern.length; i++) {
-    const [piece, last] = globToken(pattern, i);
+  let index = 0;
+  while (index < pattern.length) {
+    const [piece, last] = globToken(pattern, index);
     source += piece;
-    i = last;
+    index = last + 1;
   }
   return new RegExp(`^${source}$`);
 }
