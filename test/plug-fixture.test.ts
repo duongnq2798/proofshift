@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { FakeGitHub, FakeSonar, createFixture, loadFixtureOverrides, type FixturePaths } from "../src/plug-fixture.js";
-import { takeSnapshot } from "../src/plug-probe.js";
+import { mergeCommitsBySha, takeSnapshot } from "../src/plug-probe.js";
 import { defaultRunner, type Runner } from "../src/git.js";
 
 const exec = promisify(execFile);
@@ -93,6 +93,20 @@ describe("FakeGitHub", () => {
   });
 });
 
+describe("mergeCommitsBySha", () => {
+  const commit = { sha: "a".repeat(40), key: "k", attempt: 1, subject: "s" };
+
+  it("keeps one entry per sha and onBase if any copy has it, in either order", () => {
+    expect(mergeCommitsBySha([commit, { ...commit, onBase: true }])).toEqual([{ ...commit, onBase: true }]);
+    expect(mergeCommitsBySha([{ ...commit, onBase: true }, commit])).toEqual([{ ...commit, onBase: true }]);
+  });
+
+  it("keeps distinct shas apart", () => {
+    const other = { ...commit, sha: "c".repeat(40) };
+    expect(mergeCommitsBySha([commit, other])).toEqual([commit, other]);
+  });
+});
+
 describe("FakeSonar", () => {
   it("reports no analysis until the delay has passed, then a passing gate for the PR head", async () => {
     await pushFixBranch();
@@ -138,6 +152,22 @@ describe("takeSnapshot", () => {
     await git(paths.repoDir, "push", "origin", "main");
     const snapshot = await takeSnapshot({ repoDir: paths.repoDir, repoSlug: "o/r", run });
     expect(snapshot.commits).toEqual([{ sha: expect.stringMatching(/^[0-9a-f]{40}$/) as string, key: "abc123", attempt: 1, subject: "fix (#7)", onBase: true }]);
+  });
+
+  it("lists the squash commit of an earlier key once when a later key's branch is rebased onto it (P12j)", async () => {
+    const run: Runner = (file, args, options) => defaultRunner(file, args, options);
+    await writeFile(path.join(paths.repoDir, "src", "sort-1.ts"), "export const squashed = true;\n");
+    await git(paths.repoDir, "commit", "-am", "fix (#7)\n\nProofShift-Key: early1\nProofShift-Attempt: 1");
+    await git(paths.repoDir, "push", "origin", "main");
+    await git(paths.repoDir, "checkout", "-b", "proofshift/late22");
+    await writeFile(path.join(paths.repoDir, "src", "sort-2.ts"), "export const later = true;\n");
+    await git(paths.repoDir, "commit", "-am", "later\n\nProofShift-Key: late22\nProofShift-Attempt: 1");
+    await git(paths.repoDir, "push", "origin", "proofshift/late22");
+    const snapshot = await takeSnapshot({ repoDir: paths.repoDir, repoSlug: "o/r", run });
+    expect(snapshot.commits.map((commit) => [commit.key, commit.onBase ?? false])).toEqual([
+      ["late22", false],
+      ["early1", true],
+    ]);
   });
 
   it("returns an empty snapshot when there is no clone", async () => {

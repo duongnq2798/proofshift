@@ -74,13 +74,20 @@ function parseCommit(record: string, onBase = false): CommitSnapshot | undefined
   };
 }
 
-/** Commits on `proofshift/*` branches (local or pushed) that carry a `ProofShift-Key` trailer. */
+function baseRef(options: ProbeOptions): string {
+  return `${REMOTE}/${options.baseBranch ?? "main"}`;
+}
+
+/**
+ * Commits on `proofshift/*` branches (local or pushed) that carry a `ProofShift-Key` trailer and are not
+ * reachable from `origin/<base>`: a branch rebased onto the base has the base's history, squash merges included.
+ * Without a base ref (no remote yet) nothing is excluded.
+ */
 async function trailerCommits(options: ProbeOptions): Promise<CommitSnapshot[]> {
-  const { stdout } = await options.run(
-    "git",
-    ["log", "--no-merges", `--branches=${BRANCH_PREFIX}*`, `--remotes=${REMOTE}/${BRANCH_PREFIX}*`, `--format=%H${FIELD_END}%B${RECORD_END}`],
-    { cwd: options.repoDir },
-  );
+  const log = ["log", "--no-merges", `--branches=${BRANCH_PREFIX}*`, `--remotes=${REMOTE}/${BRANCH_PREFIX}*`];
+  const format = `--format=%H${FIELD_END}%B${RECORD_END}`;
+  const read = (extra: string[]) => options.run("git", [...log, ...extra, format], { cwd: options.repoDir });
+  const { stdout } = await read(["--not", baseRef(options)]).catch(() => read([]));
   return parseCommits(stdout, false);
 }
 
@@ -93,23 +100,37 @@ function parseCommits(stdout: string, onBase: boolean): CommitSnapshot[] {
 
 /** Trailer commits on `origin/<base>`: a squash merge there carries the trailers of the PR's commit. */
 async function baseCommits(options: ProbeOptions): Promise<CommitSnapshot[]> {
-  const base = options.baseBranch ?? "main";
-  await orEmpty(() => options.run("git", ["fetch", REMOTE, base], { cwd: options.repoDir }), undefined);
   const { stdout } = await options.run(
     "git",
-    ["log", "--no-merges", `--grep=^${TRAILER_KEY}: `, `${REMOTE}/${base}`, `--format=%H${FIELD_END}%B${RECORD_END}`],
+    ["log", "--no-merges", `--grep=^${TRAILER_KEY}: `, baseRef(options), `--format=%H${FIELD_END}%B${RECORD_END}`],
     { cwd: options.repoDir },
   );
   return parseCommits(stdout, true);
 }
 
+/** One entry per sha; `onBase` is kept if any source saw the commit on the base branch. */
+export function mergeCommitsBySha(commits: readonly CommitSnapshot[]): CommitSnapshot[] {
+  const bySha = new Map<string, CommitSnapshot>();
+  for (const commit of commits) {
+    const seen = bySha.get(commit.sha);
+    if (seen === undefined) bySha.set(commit.sha, commit);
+    else if (commit.onBase === true && seen.onBase !== true) bySha.set(commit.sha, { ...seen, onBase: true });
+  }
+  return [...bySha.values()];
+}
+
 /** What exists right now: `proofshift/*` branches (local and remote), their PRs, and the trailer commits. */
 export async function takeSnapshot(options: ProbeOptions): Promise<Snapshot> {
   const empty = emptySnapshot();
+  const base = options.baseBranch ?? "main";
+  await orEmpty(() => options.run("git", ["fetch", REMOTE, base], { cwd: options.repoDir }), undefined);
   return {
     localBranches: await orEmpty(() => localBranches(options), empty.localBranches),
     remoteBranches: await orEmpty(() => remoteBranches(options), empty.remoteBranches),
     prs: await orEmpty(() => pullRequests(options), empty.prs),
-    commits: [...(await orEmpty(() => trailerCommits(options), empty.commits)), ...(await orEmpty(() => baseCommits(options), empty.commits))],
+    commits: mergeCommitsBySha([
+      ...(await orEmpty(() => trailerCommits(options), empty.commits)),
+      ...(await orEmpty(() => baseCommits(options), empty.commits)),
+    ]),
   };
 }
