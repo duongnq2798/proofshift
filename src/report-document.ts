@@ -1,6 +1,7 @@
 import { UNKNOWN_RUN_MICROS } from "./budget.js";
 import { formatDuration, formatLocalIso } from "./crew-log.js";
 import { formatClock, formatSpend, formatUsd, oneLine, plural, ReportLinks } from "./report-format.js";
+import { endOfDay, recordsAsOf } from "./report-as-of.js";
 import { classifyMerges, countVerdicts, type MergeVerdict } from "./report-closure.js";
 import {
   buildIssueViews,
@@ -97,12 +98,22 @@ function countOtherMerges(views: readonly IssueView[], input: ReportInput): { ea
   return counts;
 }
 
+/**
+ * The instant the backlog is read at: the end of the report's date, or the night's last ledger event when the night
+ * ran past midnight (the ledger folder is named for the day the crew started). Resolved upstream is judged the same
+ * way: from the date's own ledger (`superseded` events) and the records as of this instant, so a retirement on a
+ * later day does not count. Sonar's `closeDate`, the analyses and the PR facts are read as they are now.
+ */
+function backlogCutoff(input: ReportInput, events: readonly LedgerEvent[]): number {
+  return events.reduce((latest, event) => Math.max(latest, timeOf(event)), endOfDay(input.date, input.offsetMinutes ?? 0));
+}
+
 function buildNight(input: ReportInput): Night {
   const usable = usableEvents(input.events);
   // A note is written after the night, so it must not stretch the night's runtime or end a run.
   const events = usable.filter((event) => event.kind !== NOTE_KIND);
   const notes = usable.filter((event) => event.kind === NOTE_KIND);
-  const views = buildIssueViews(input.records, events);
+  const views = buildIssueViews(recordsAsOf(input.records, backlogCutoff(input, events)), events);
   const outcomes = outcomesByIssue(views);
   const verdicts = classifyMerges(outcomes, input.facts, input.targets);
   const sessions = splitSessions(events);
@@ -121,7 +132,8 @@ function buildNight(input: ReportInput): Night {
     runtimeMs: times.length === 0 ? undefined : Math.max(...times) - Math.min(...times),
     workMs: workingMs(sessions),
     merged: shippedRows(views.filter(mergedInLedger), spend, links, (view) => verdicts.get(view)?.text ?? UNKNOWN),
-    otherMerges: countOtherMerges(views, input),
+    // The merges of other days are counted from the checkpoints as they are now: later ones are not merged as of this date.
+    otherMerges: countOtherMerges(buildIssueViews(input.records, events), input),
     verdicts,
     outcomes,
     refused: standingRefusals(views, outcomes),
