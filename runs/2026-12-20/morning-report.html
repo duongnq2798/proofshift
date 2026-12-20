@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night-shift handover · 2026-12-20</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6a675f; --rule: #dedbd2; --accent: #b4540a; --band: #f1eee6;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17171a; --fg: #e8e6df; --muted: #9a978d; --rule: #34343a; --accent: #f0a45d; --band: #1f1f24; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+.eyebrow { margin: 0; color: var(--muted); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+h1 { margin: .35rem 0 1.5rem; padding-bottom: 1rem; border-bottom: 3px solid var(--accent); font-size: 1.55rem; line-height: 1.3; }
+h2 { margin: 2rem 0 .6rem; color: var(--accent); font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; }
+h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+.banner { margin: 0 0 1.25rem; padding: .6rem .9rem; border-left: 4px solid var(--accent); background: var(--band); }
+.note { color: var(--muted); font-size: .88rem; }
+a { color: var(--accent); }
+table { width: 100%; margin: .6rem 0; border-collapse: collapse; font-size: .88rem; }
+th, td { padding: .35rem .5rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; }
+ul { margin: .4rem 0; padding-left: 1.2rem; }
+li { margin: .25rem 0; }
+ul.timeline { padding-left: 0; list-style: none; border-left: 2px solid var(--rule); }
+ul.timeline li { position: relative; padding-left: 1rem; }
+ul.timeline li.cont { padding-left: 4.2rem; color: var(--muted); }
+ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+@page { size: A4; margin: 16mm; }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #444; --rule: #bbb; --accent: #8a3f05; --band: #f3f3f3; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  table, tr, li { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Night-shift handover · 2026-12-20</p>
+<h1>Night shift 1h04m · 11 Sonar issues fixed (13 PRs merged, 2 of them duplicate no-ops) · 1 refused · 0 still open · no crashes · $1.01 + unknown</h1>
+<section>
+<h2>Needs you</h2>
+<ul>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">S4036 in src/verify.ts: needs a human decision: PATH handling in verify.ts</a></li>
+</ul>
+</section>
+<section>
+<h2>What shipped</h2>
+<p>We merged 13 PRs: 11 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.</p>
+<table>
+<tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/1">#1</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 3 (0)</td><td>passed</td><td>pass</td><td>2</td><td>unknown</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/2">#2</a></td><td>S2871</td><td>src/git.ts</td><td>40 → 40 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/3">#3</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 3 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/4">#4</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 0 (-3)</td><td>passed (after 1 failed)</td><td>pass</td><td>2</td><td>$0.08</td><td>duplicate of #3 (no-op)</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/5">#5</a></td><td>S2871</td><td>src/store.ts</td><td>20 → 22 (+2)</td><td>passed</td><td>pass</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/6">#6</a></td><td>S2871</td><td>src/verify.ts</td><td>42 → 42 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/7">#7</a></td><td>S8786</td><td>src/ledger-format.ts</td><td>5 → 10 (+5)</td><td>passed</td><td>pass</td><td>2</td><td>$0.21</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/8">#8</a></td><td>S8786</td><td>src/report-format.ts</td><td>11 → 11 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/9">#9</a></td><td>S8786</td><td>src/report-format.ts</td><td>13 → 0 (-13)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>duplicate of #8 (no-op)</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/10">#10</a></td><td>S8786</td><td>src/sonar.ts</td><td>22 → 24 (+2)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/12">#12</a></td><td>S8786</td><td>src/tirion.ts</td><td>25 → 30 (+5)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/15">#15</a></td><td>S8786</td><td>src/tirion.ts</td><td>30 → 30 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/16">#16</a></td><td>S2310</td><td>src/git.ts</td><td>44 → 44 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
+</table>
+<p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
+</section>
+<section>
+<h2>Before → after</h2>
+<h3>proofshift</h3>
+<table>
+<tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>ncloc</td><td>10334</td><td>12554</td><td>+2220</td></tr>
+<tr><td>bugs</td><td>5</td><td>0</td><td>-5</td></tr>
+<tr><td>vulnerabilities</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>code_smells</td><td>6</td><td>0</td><td>-6</td></tr>
+<tr><td>cognitive_complexity</td><td>878</td><td>1039</td><td>+161</td></tr>
+<tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
+<tr><td>reliability_rating</td><td>D</td><td>A</td><td>better</td></tr>
+<tr><td>security_rating</td><td>B</td><td>B</td><td>unchanged</td></tr>
+</table>
+<p>After is Sonar's latest analysis of the base branch when the shift ended. Merges Sonar had not analysed yet are not in it.</p>
+</section>
+<section>
+<h2>What broke, and what we did about it</h2>
+<ul class="timeline">
+<li><time>11:29</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ3Pz3OZibHMZBu&amp;open=AaKNsjZ3Pz3OZibHMZBu">S2871 in src/git.ts: Attempt failed before the PR (Tirion ended with attempt_failed (exit 1) and left no change.). Attempt refused by a pipeline bug (Tirion's result file was missing, before the P12a fix); the issue was fixed later in #2.</a></li>
+<li><time>11:30</time><a href="https://github.com/duongnq2798/proofshift/pull/1">S2871 in src/plug-probe.ts: Attempt failed before the PR (Tirion ended with attempt_failed (exit 1) and left no change.). We fixed it and merged.</a></li>
+<li><time>11:47</time><a href="https://github.com/duongnq2798/proofshift/pull/4">S2871 in src/plug-probe.ts: Sonar gate failed on PR #4 (new_reliability_rating). Merged as a no-op: duplicate of #3.</a></li>
+<li><time>11:54</time><a href="https://github.com/duongnq2798/proofshift/pull/7">S8786 in src/ledger-format.ts: Attempt failed before the PR (behavior gate failed: npm test). We fixed it and merged.</a></li>
+<li><time>12:03</time>Error from crew on 83598897e4: workflow failed in GATE_PASSED; the next run resumes it. S8786 in src/tirion.ts later ended refused (resolved upstream: no longer open in SonarQube).</li>
+<li><time>12:06</time><a href="https://github.com/duongnq2798/proofshift/pull/13">S8786 in src/tirion.ts: Sonar gate failed on PR #13 (new_maintainability_rating). This record was refused; the issue was fixed in #15.</a></li>
+<li><time>12:08</time>Error from crew on d54bedba6f: workflow failed in GATE_PASSED; the next run resumes it. S8786 in src/tirion.ts later ended refused (superseded by 90788e32d9 (file changed since it was queued)).</li>
+<li><time>12:10</time><a href="https://github.com/duongnq2798/proofshift/pull/14">S8786 in src/tirion.ts: Sonar gate failed on PR #14 (new_maintainability_rating). This record was refused; the issue was fixed in #15.</a></li>
+<li><time>12:12</time>Error from crew on 1a03b9d338: workflow failed in GATE_PASSED; the next run resumes it. S8786 in src/tirion.ts later ended refused (superseded by 90788e32d9 (file changed since it was queued)).</li>
+<li><time>12:25</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ3Pz3OZibHMZBv&amp;open=AaKNsjZ3Pz3OZibHMZBv">S2310 in src/git.ts: retired, not run again (superseded by a7db76d453 (file changed since it was queued)).</a></li>
+<li><time>12:25</time><a href="https://github.com/duongnq2798/proofshift/pull/14">S8786 in src/tirion.ts: retired, not run again (superseded by 90788e32d9 (file changed since it was queued)). PR #14 closed (superseded), branch kept.</a></li>
+<li><time>12:25</time><a href="https://github.com/duongnq2798/proofshift/pull/13">S8786 in src/tirion.ts: retired, not run again (superseded by 90788e32d9 (file changed since it was queued)). PR #13 closed (superseded), branch kept.</a></li>
+<li><time>12:25</time>2 duplicate PRs closed (superseded). Cause: key included the file blob; fixed in P12b.</li>
+<li><time>12:25</time><a href="https://github.com/duongnq2798/proofshift/pull/11">S8786 in src/tirion.ts: retired, not run again (resolved upstream: no longer open in SonarQube). PR #11 closed (superseded), branch kept.</a></li>
+<li><time>12:32</time><a href="https://github.com/duongnq2798/proofshift/pull/17">S2310 in src/git.ts: retired, not run again (resolved upstream: no longer open in SonarQube). PR #17 closed (superseded), branch kept.</a></li>
+</ul>
+</section>
+<section>
+<h2>What we refused to touch</h2>
+<p>We left 1 issue alone.</p>
+<ul>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
+</ul>
+</section>
+<section>
+<h2>Receipt</h2>
+<table>
+<tr><th>What</th><th>Value</th></tr>
+<tr><td>Total runtime</td><td>1h04m</td></tr>
+<tr><td>Crew runs</td><td>3 runs, 40m06s in total</td></tr>
+<tr><td>Run 1</td><td>11:28 → 11:31 (3m22s), ended by signal</td></tr>
+<tr><td>Run 2</td><td>11:42 → 12:12 (29m43s), ended by signal</td></tr>
+<tr><td>Run 3</td><td>12:25 → 12:32 (7m01s), ended by backlog-empty</td></tr>
+<tr><td>Down after a crash</td><td>0s</td></tr>
+<tr><td>Waiting on SonarQube</td><td>14m59s</td></tr>
+<tr><td>Working vs waiting (time we were up)</td><td>77% working, 23% waiting</td></tr>
+<tr><td>Tirion runs</td><td>24</td></tr>
+<tr><td>Omega triage</td><td>21 calls, rule-based, $0, no model tokens</td></tr>
+<tr><td>Tirion</td><td>$1.01 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Total spend</td><td>$1.01 + unknown</td></tr>
+</table>
+</section>
+</main>
+</body>
+</html>
