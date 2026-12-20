@@ -44,7 +44,7 @@ async function remoteBranches(options: ProbeOptions): Promise<string[]> {
   return lines(stdout)
     .map((line) => line.split(/\s+/)[1]?.replace(/^refs\/heads\//, ""))
     .filter((name): name is string => name !== undefined)
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 }
 
 async function pullRequests(options: ProbeOptions): Promise<PrSnapshot[]> {
