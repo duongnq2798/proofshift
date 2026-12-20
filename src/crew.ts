@@ -349,6 +349,8 @@ class Crew {
     // so a record that went stale during the night off is never resumed, gated and merged.
     await this.scoutAll();
     await this.unfinishedFirst();
+    // What the scout queued, or `crew requeue --retriage` left undecided, must not wait behind older decisions.
+    if (this.stopReason() === undefined) await this.triageQueued();
     const stopReason = await this.loop();
     if (stopReason === "budget") await this.reportBudget();
     await this.logMeasures("measures_end");

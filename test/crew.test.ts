@@ -640,6 +640,65 @@ describe("the night loop", () => {
     );
   });
 
+  it("triages a queued record without a decision before the first issue runs, and runs it first on priority", async () => {
+    const store = new MemoryStore();
+    const older = ["old1", "old2"].map((key) => record(key, { sonarIssueKey: `AX-${key}` }));
+    const fresh = record("fresh", { sonarIssueKey: "AX-fresh", rule: "typescript:S2871", filePath: "pkg-a/src/f.ts" });
+    for (const item of [...older, fresh]) await store.save(item);
+    let triagedAtFirstRun: string[] | undefined;
+    const h = harness(store, {
+      finish: async (item, self) => {
+        triagedAtFirstRun ??= self.events.filter((event) => event.kind === "triage").map((event) => event.key ?? "");
+        const merged = { ...item, state: "MERGED" as IssueState };
+        await store.save(merged);
+        return { record: merged, status: "succeeded", resumed: false };
+      },
+    });
+    for (const item of older) await h.triageStore.save(item.key, { route: "fixer", reason: "saved earlier" });
+
+    await runCrew(h.deps, NIGHT);
+
+    expect(triagedAtFirstRun).toEqual(["fresh"]);
+    expect(h.order.filter((line) => line.startsWith("run "))).toEqual(["run fresh", "run old1", "run old2"]);
+    const triaged = h.events.filter((event) => event.kind === "triage").map((event) => event.key);
+    expect(triaged).toEqual(["fresh"]); // the saved decisions are reused, not asked again
+  });
+
+  it("runs an unfinished record before it triages anything", async () => {
+    const store = new MemoryStore();
+    await store.save(record("hung", { state: "TIRION_RUNNING", attempt: 0, sonarIssueKey: "AX-hung" }));
+    await store.save(record("fresh", { sonarIssueKey: "AX-fresh", filePath: "pkg-a/src/f.ts" }));
+    let triagedAtFirstRun: number | undefined;
+    const h = harness(store, {
+      finish: async (item, self) => {
+        triagedAtFirstRun ??= self.events.filter((event) => event.kind === "triage").length;
+        const merged = { ...item, state: "MERGED" as IssueState };
+        await store.save(merged);
+        return { record: merged, status: "succeeded", resumed: false };
+      },
+    });
+
+    await runCrew(h.deps, NIGHT);
+
+    expect(h.order.filter((line) => line.startsWith("run "))).toEqual(["run hung", "run fresh"]);
+    expect(triagedAtFirstRun).toBe(0);
+    expect(h.events.filter((event) => event.kind === "triage").map((event) => event.key)).toEqual(["fresh"]);
+  });
+
+  it("triages nothing when the crew starts with the budget already spent", async () => {
+    const store = new MemoryStore();
+    await store.save(record("fresh", { sonarIssueKey: "AX-fresh" }));
+    const budget = new Budget(0.05);
+    budget.addTirionMicros(60_000);
+    const h = harness(store, { budget });
+
+    const summary = await runCrew(h.deps, NIGHT);
+
+    expect(summary.stopReason).toBe("budget");
+    expect(h.events.filter((event) => event.kind === "triage")).toEqual([]);
+    expect(h.runIssue).not.toHaveBeenCalled();
+  });
+
   it("honours --max-issues", async () => {
     const store = new MemoryStore();
     const h = harness(store, { issues: ["a", "b", "c"].map((n) => sonarIssue(n, `pkg-a/src/${n}.ts`)) });
