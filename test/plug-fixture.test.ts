@@ -128,7 +128,16 @@ describe("takeSnapshot", () => {
     expect(snapshot.localBranches).toEqual([BRANCH]);
     expect(snapshot.remoteBranches).toEqual([BRANCH]);
     expect(snapshot.prs).toEqual([{ number: 1, branch: BRANCH, state: "OPEN" }]);
-    expect(snapshot.commits).toEqual([{ sha: expect.stringMatching(/^[0-9a-f]{40}$/) as string, key: "abc123", attempt: 1, sonarIssue: "FIXTURE-1" }]);
+    expect(snapshot.commits).toEqual([{ sha: expect.stringMatching(/^[0-9a-f]{40}$/) as string, key: "abc123", attempt: 1, subject: "fix", sonarIssue: "FIXTURE-1" }]);
+  });
+
+  it("sees a trailer commit on the base branch, marked onBase, with its subject", async () => {
+    const run: Runner = (file, args, options) => defaultRunner(file, args, options);
+    await writeFile(path.join(paths.repoDir, "src", "sort-1.ts"), "export const squashed = true;\n");
+    await git(paths.repoDir, "commit", "-am", "fix (#7)\n\nProofShift-Key: abc123\nProofShift-Attempt: 1");
+    await git(paths.repoDir, "push", "origin", "main");
+    const snapshot = await takeSnapshot({ repoDir: paths.repoDir, repoSlug: "o/r", run });
+    expect(snapshot.commits).toEqual([{ sha: expect.stringMatching(/^[0-9a-f]{40}$/) as string, key: "abc123", attempt: 1, subject: "fix (#7)", onBase: true }]);
   });
 
   it("returns an empty snapshot when there is no clone", async () => {

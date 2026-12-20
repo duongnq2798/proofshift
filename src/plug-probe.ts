@@ -9,6 +9,8 @@ export interface ProbeOptions {
   repoSlug: string;
   /** Runs `git` and `gh`. */
   run: Runner;
+  /** The target's base branch; default `main`. Its trailer commits are part of the snapshot. */
+  baseBranch?: string;
 }
 
 const MAX_PRS = "500";
@@ -56,7 +58,7 @@ async function pullRequests(options: ProbeOptions): Promise<PrSnapshot[]> {
     .map((pr) => ({ number: pr.number, branch: pr.headRefName, state: pr.state }));
 }
 
-function parseCommit(record: string): CommitSnapshot | undefined {
+function parseCommit(record: string, onBase = false): CommitSnapshot | undefined {
   const [sha, message = ""] = record.split(FIELD_END);
   const key = new RegExp(`^${TRAILER_KEY}: (\\S+)\\s*$`, "m").exec(message)?.[1];
   if (sha === undefined || key === undefined) return undefined;
@@ -66,7 +68,9 @@ function parseCommit(record: string): CommitSnapshot | undefined {
     sha: sha.trim(),
     key,
     attempt: attempt === undefined ? undefined : Number(attempt),
+    subject: message.trim().split("\n")[0] ?? "",
     ...(sonarIssue === undefined ? {} : { sonarIssue }),
+    ...(onBase ? { onBase } : {}),
   };
 }
 
@@ -74,13 +78,29 @@ function parseCommit(record: string): CommitSnapshot | undefined {
 async function trailerCommits(options: ProbeOptions): Promise<CommitSnapshot[]> {
   const { stdout } = await options.run(
     "git",
-    ["log", `--branches=${BRANCH_PREFIX}*`, `--remotes=${REMOTE}/${BRANCH_PREFIX}*`, `--format=%H${FIELD_END}%B${RECORD_END}`],
+    ["log", "--no-merges", `--branches=${BRANCH_PREFIX}*`, `--remotes=${REMOTE}/${BRANCH_PREFIX}*`, `--format=%H${FIELD_END}%B${RECORD_END}`],
     { cwd: options.repoDir },
   );
+  return parseCommits(stdout, false);
+}
+
+function parseCommits(stdout: string, onBase: boolean): CommitSnapshot[] {
   return stdout
     .split(RECORD_END)
-    .map(parseCommit)
+    .map((record) => parseCommit(record, onBase))
     .filter((commit): commit is CommitSnapshot => commit !== undefined);
+}
+
+/** Trailer commits on `origin/<base>`: a squash merge there carries the trailers of the PR's commit. */
+async function baseCommits(options: ProbeOptions): Promise<CommitSnapshot[]> {
+  const base = options.baseBranch ?? "main";
+  await orEmpty(() => options.run("git", ["fetch", REMOTE, base], { cwd: options.repoDir }), undefined);
+  const { stdout } = await options.run(
+    "git",
+    ["log", "--no-merges", `--grep=^${TRAILER_KEY}: `, `${REMOTE}/${base}`, `--format=%H${FIELD_END}%B${RECORD_END}`],
+    { cwd: options.repoDir },
+  );
+  return parseCommits(stdout, true);
 }
 
 /** What exists right now: `proofshift/*` branches (local and remote), their PRs, and the trailer commits. */
@@ -90,6 +110,6 @@ export async function takeSnapshot(options: ProbeOptions): Promise<Snapshot> {
     localBranches: await orEmpty(() => localBranches(options), empty.localBranches),
     remoteBranches: await orEmpty(() => remoteBranches(options), empty.remoteBranches),
     prs: await orEmpty(() => pullRequests(options), empty.prs),
-    commits: await orEmpty(() => trailerCommits(options), empty.commits),
+    commits: [...(await orEmpty(() => trailerCommits(options), empty.commits)), ...(await orEmpty(() => baseCommits(options), empty.commits))],
   };
 }

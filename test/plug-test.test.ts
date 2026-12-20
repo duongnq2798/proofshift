@@ -147,6 +147,36 @@ describe("judge", () => {
     expect(check(commits, "No duplicate work").details.join()).toContain("attempt 1: 2 commits");
   });
 
+  describe("a squash merge on the base branch", () => {
+    // The first real plug-test (Timber): GitHub's squash merge of PR #10 copied the trailers of Tirion's commit.
+    const branchCommit = { sha: "7".repeat(40), key: KEY, attempt: 1, subject: "fix: sort with a comparator" };
+    const squash = { sha: "b".repeat(40), key: KEY, attempt: 1, subject: "fix: sort with a comparator (#1)", onBase: true };
+    const withCommits = (commits: Snapshot["commits"]): Snapshot => ({ ...GOOD, commits: [...GOOD.commits.slice(1), ...commits] });
+
+    it("is the merge of the attempt, not a second attempt", () => {
+      expect(check(judge(input({ finalSnapshot: withCommits([branchCommit, squash]) })), "No duplicate work").ok).toBe(true);
+    });
+
+    it("is a second attempt when its PR number is not the key's merged PR", () => {
+      const other = { ...squash, subject: "fix: sort with a comparator (#2)" };
+      expect(check(judge(input({ finalSnapshot: withCommits([branchCommit, other]) })), "No duplicate work").ok).toBe(false);
+      const open = { ...GOOD, prs: [{ number: 1, branch: `proofshift/${KEY}`, state: "OPEN" }, ...GOOD.prs.slice(1)] };
+      expect(check(judge(input({ finalSnapshot: { ...open, commits: [branchCommit, squash] } })), "No duplicate work").ok).toBe(false);
+    });
+
+    it("still fails for two non-merge commits of one key and attempt", () => {
+      const second = { ...branchCommit, sha: "8".repeat(40) };
+      const verdict = judge(input({ finalSnapshot: withCommits([branchCommit, second, squash]) }));
+      expect(check(verdict, "No duplicate work").details.join()).toContain("attempt 1: 2 commits");
+    });
+
+    it("still fails for two PRs of one key", () => {
+      const prs = [...GOOD.prs, { number: 10, branch: `proofshift/${KEY}`, state: "MERGED" }];
+      const verdict = judge(input({ finalSnapshot: { ...withCommits([branchCommit, squash]), prs } }));
+      expect(check(verdict, "No duplicate work").details.join()).toContain("2 PRs");
+    });
+  });
+
   it("counts a commit seen on the local and the remote branch once", () => {
     const same = { ...GOOD, commits: [...GOOD.commits, { sha: "1".repeat(40), key: KEY, attempt: 1 }] };
     expect(check(judge(input({ finalSnapshot: same })), "No duplicate work").ok).toBe(true);

@@ -66,6 +66,7 @@ async function realHarness(args: PlugArgs): Promise<Harness> {
     probe: {
       repoDir: path.resolve(target.workdir ?? path.join(DEFAULT_STATE_DIR, "repos", target.name)),
       repoSlug: target.repo,
+      baseBranch: target.base_branch,
       run: defaultRunner,
     },
     cleanup: () => Promise.resolve(),

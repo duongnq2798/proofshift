@@ -23,6 +23,10 @@ export interface CommitSnapshot {
   attempt: number | undefined;
   /** The `Sonar-Issue` trailer: which Sonar issue the commit fixes. */
   sonarIssue?: string;
+  /** The first line of the commit message. A squash merge ends it with `(#N)`. */
+  subject?: string;
+  /** The commit was found on the base branch (not on a `proofshift/*` branch). */
+  onBase?: boolean;
 }
 
 /** What exists in git and on GitHub at one moment. */
@@ -176,8 +180,22 @@ function duplicateIssuePrs(snapshot: Snapshot, superseded: ReadonlySet<string>):
     .map(([issue, prs]) => `Sonar issue ${issue}: ${prs.length} PRs not closed as superseded (${prs.map((pr) => `#${pr.number}`).join(", ")})`);
 }
 
+const SQUASH_SUBJECT = /\(#(\d+)\)$/;
+
+/**
+ * GitHub's squash merge copies the PR commit's message, trailers included, onto the base branch with `(#N)` at the
+ * end of the subject. That commit is the merge of the attempt, not a second attempt.
+ */
+function isSquashMergeOfKeyPr(commit: CommitSnapshot, prs: readonly PrSnapshot[]): boolean {
+  if (commit.onBase !== true) return false;
+  const number = SQUASH_SUBJECT.exec((commit.subject ?? "").trim())?.[1];
+  if (number === undefined) return false;
+  return prs.some((pr) => pr.number === Number(number) && pr.state === "MERGED" && keyOfBranch(pr.branch) === commit.key);
+}
+
 function duplicateCommits(snapshot: Snapshot): string[] {
-  const byAttempt = group(snapshot.commits, (commit) => `${commit.key}/attempt ${commit.attempt ?? "?"}`);
+  const attempts = snapshot.commits.filter((commit) => !isSquashMergeOfKeyPr(commit, snapshot.prs));
+  const byAttempt = group(attempts, (commit) => `${commit.key}/attempt ${commit.attempt ?? "?"}`);
   return [...byAttempt]
     .filter(([, commits]) => new Set(commits.map((commit) => commit.sha)).size > 1)
     .map(([label, commits]) => `${label}: ${commits.length} commits (${commits.map((c) => c.sha.slice(0, 8)).join(", ")})`);
