@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import {
   AnthropicMessagesProvider,
@@ -238,6 +238,8 @@ export function createAnthropicTriageProvider(env: NodeJS.ProcessEnv): ModelProv
 export interface TriageStore {
   load(key: string): Promise<TriageDecision | undefined>;
   save(key: string, decision: TriageDecision): Promise<void>;
+  /** Forgets the decision, so the next crew start asks Triage again. Missing is fine. */
+  delete(key: string): Promise<void>;
 }
 
 export class FileTriageStore implements TriageStore {
@@ -255,6 +257,10 @@ export class FileTriageStore implements TriageStore {
   async save(key: string, decision: TriageDecision): Promise<void> {
     await writeJsonAtomic(path.join(this.dir, `${key}.json`), decision);
   }
+
+  async delete(key: string): Promise<void> {
+    await rm(path.join(this.dir, `${key}.json`), { force: true });
+  }
 }
 
 export class MemoryTriageStore implements TriageStore {
@@ -266,6 +272,11 @@ export class MemoryTriageStore implements TriageStore {
 
   save(key: string, decision: TriageDecision): Promise<void> {
     this.decisions.set(key, decision);
+    return Promise.resolve();
+  }
+
+  delete(key: string): Promise<void> {
+    this.decisions.delete(key);
     return Promise.resolve();
   }
 }

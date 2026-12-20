@@ -11,6 +11,7 @@ import { MemoryStore, type RecordStore } from "./memory-store.js";
 import type { ScoutGit } from "./scout.js";
 import { REPORT_METRICS, SonarClient } from "./sonar.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
+import { checkTirionRunnable } from "./tirion-preflight.js";
 import { createTirionDeps, DEFAULT_STATE_DIR, sweepOnStartup } from "./tirion.js";
 import {
   createAnthropicTriageProvider,
@@ -233,5 +234,6 @@ export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDe
     shouldStop: options.shouldStop,
     sweep: () => (tirionDeps === undefined ? Promise.resolve([]) : sweepOnStartup(tirionDeps.supervisor)),
     runIssue,
+    preflight: () => checkTirionRunnable(options.overrides?.tirionCommand === undefined ? {} : { command: options.overrides.tirionCommand }),
   };
 }

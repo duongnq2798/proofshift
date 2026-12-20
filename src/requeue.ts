@@ -9,7 +9,8 @@ import { DEFAULT_STATE_DIR } from "./tirion.js";
 import { FileTriageStore, type TriageStore } from "./triage.js";
 import { omegaCheckpointFile } from "./workflow.js";
 
-export const REQUEUE_USAGE = 'usage: crew requeue <key> [<key>...] --reason "<text>"';
+export const REQUEUE_USAGE = 'usage: crew requeue <key> [<key>...] --reason "<text>" [--retriage]';
+export const RETRIAGE_SUFFIX = " (retriage)";
 
 /** Everything `requeue` touches. Tests replace all of it. */
 export interface RequeueDeps {
@@ -29,19 +30,21 @@ export interface RequeueDeps {
 export interface RequeueArgs {
   keys: string[];
   reason: string;
+  /** Do not save the operator's `fixer` decision, and drop a saved one: Triage decides again on the next start. */
+  retriage?: boolean;
 }
 
 /** The arguments after `requeue`: one or more keys and a non-empty `--reason`. */
 export function parseRequeueArgs(argv: readonly string[]): RequeueArgs {
   const { values, positionals } = parseArgs({
     args: [...argv],
-    options: { reason: { type: "string" } },
+    options: { reason: { type: "string" }, retriage: { type: "boolean", default: false } },
     allowPositionals: true,
   });
   const reason = values.reason?.trim() ?? "";
   if (positionals.length === 0) throw new Error(`requeue needs at least one issue key\n${REQUEUE_USAGE}`);
   if (reason === "") throw new Error(`requeue needs a --reason, so the ledger says why\n${REQUEUE_USAGE}`);
-  return { keys: [...new Set(positionals)], reason };
+  return { keys: [...new Set(positionals)], reason, ...(values.retriage === true ? { retriage: true } : {}) };
 }
 
 async function refusedRecord(deps: RequeueDeps, key: string): Promise<IssueRecord> {
@@ -57,19 +60,24 @@ async function resetIfPresent(deps: RequeueDeps, record: IssueRecord): Promise<v
   if (await deps.exists(worktree)) await deps.resetWorktree(worktree, record.baseSha);
 }
 
-async function requeueOne(deps: RequeueDeps, record: IssueRecord, reason: string): Promise<void> {
+/** An operator who requeues has decided (Triage is not asked again); with `--retriage` Triage is asked again. */
+async function settleTriage(deps: RequeueDeps, key: string, reason: string, retriage: boolean): Promise<void> {
+  if (retriage) return deps.triageStore.delete(key);
+  await deps.triageStore.save(key, { route: "fixer", reason: `requeued by operator: ${reason}` });
+}
+
+async function requeueOne(deps: RequeueDeps, record: IssueRecord, reason: string, retriage: boolean): Promise<void> {
   await resetIfPresent(deps, record);
   await deps.removeFile(deps.omegaCheckpointFor(record));
   const queued = requeue(record, reason, deps.now());
-  // An operator who requeues has decided: Triage is not asked again (and cannot refuse it a second time).
-  await deps.triageStore.save(record.key, { route: "fixer", reason: `requeued by operator: ${reason}` });
+  await settleTriage(deps, record.key, reason, retriage);
   await deps.store.save(queued);
   await deps.ledger.append({
     ts: deps.now().toISOString(),
     agent: "operator",
     key: record.key,
     kind: "requeued",
-    detail: reason,
+    detail: retriage ? `${reason}${RETRIAGE_SUFFIX}` : reason,
   });
 }
 
@@ -77,7 +85,12 @@ async function requeueOne(deps: RequeueDeps, record: IssueRecord, reason: string
  * Moves each `REFUSED` issue back to `QUEUED` with `attempt` 0, resets its worktree to the record's base and
  * logs a `requeued` event with the operator's reason. Every key is checked first: one bad key changes nothing.
  */
-export async function requeueIssues(deps: RequeueDeps, keys: readonly string[], reason: string): Promise<string[]> {
+export async function requeueIssues(
+  deps: RequeueDeps,
+  keys: readonly string[],
+  reason: string,
+  retriage = false,
+): Promise<string[]> {
   const records: IssueRecord[] = [];
   const problems: string[] = [];
   for (const key of keys) {
@@ -88,7 +101,7 @@ export async function requeueIssues(deps: RequeueDeps, keys: readonly string[], 
     }
   }
   if (problems.length > 0) throw new Error(`nothing was requeued:\n${problems.map((line) => `  - ${line}`).join("\n")}`);
-  for (const record of records) await requeueOne(deps, record, reason);
+  for (const record of records) await requeueOne(deps, record, reason, retriage);
   return records.map((record) => record.key);
 }
 
@@ -120,10 +133,10 @@ export function createRequeueDeps(projectRoot: string, print: (line: string) => 
   };
 }
 
-/** `crew requeue <key>... --reason "<text>"`. */
+/** `crew requeue <key>... --reason "<text>" [--retriage]`. */
 export async function requeueCommand(argv: readonly string[], deps?: RequeueDeps): Promise<void> {
-  const { keys, reason } = parseRequeueArgs(argv);
+  const { keys, reason, retriage } = parseRequeueArgs(argv);
   const print = (line: string): void => console.log(line);
-  const done = await requeueIssues(deps ?? createRequeueDeps(process.cwd(), print), keys, reason);
+  const done = await requeueIssues(deps ?? createRequeueDeps(process.cwd(), print), keys, reason, retriage === true);
   print(`requeued ${done.length} issue(s): ${done.join(", ")}`);
 }

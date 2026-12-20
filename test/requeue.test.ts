@@ -59,6 +59,10 @@ function fake(records: IssueRecord[], worktrees: string[] = records.map((item) =
         steps.push(`triage ${key} ${decision.route}`);
         return triage.save(key, decision);
       },
+      delete: (key) => {
+        steps.push(`triage delete ${key}`);
+        return triage.delete(key);
+      },
     },
     ledger: {
       append: async (event) => {
@@ -84,6 +88,10 @@ describe("parseRequeueArgs", () => {
   it("takes keys and a reason", () => {
     expect(parseRequeueArgs(["a1", "b2", "--reason", "sandbox fixed"])).toEqual({ keys: ["a1", "b2"], reason: "sandbox fixed" });
     expect(parseRequeueArgs(["--reason", "r", "a1", "a1"]).keys).toEqual(["a1"]);
+  });
+
+  it("reads --retriage", () => {
+    expect(parseRequeueArgs(["a1", "--reason", "r", "--retriage"])).toEqual({ keys: ["a1"], reason: "r", retriage: true });
   });
 
   it("needs a key and a non-empty reason", () => {
@@ -118,6 +126,34 @@ describe("requeueIssues", () => {
       "save a1 QUEUED",
       "ledger requeued",
     ]);
+  });
+
+  it("with retriage saves no fixer decision, deletes a saved one and ends the ledger detail with (retriage)", async () => {
+    const f = fake([record("a1")]);
+    await f.triage.save("a1", { route: "fixer", reason: "model said so" });
+    await requeueIssues(f.deps, ["a1"], "check the model", true);
+    expect(await f.triage.load("a1")).toBeUndefined();
+    expect(f.steps).toEqual([
+      "reset /wt/a1",
+      "remove /state/a1.omega.json",
+      "triage delete a1",
+      "save a1 QUEUED",
+      "ledger requeued",
+    ]);
+    expect(f.records.get("a1")?.state).toBe("QUEUED");
+    expect(f.events[0]?.detail).toBe("check the model (retriage)");
+  });
+
+  it("with retriage and no saved decision there is nothing to delete and still no fixer decision", async () => {
+    const f = fake([record("a1")]);
+    await requeueIssues(f.deps, ["a1"], "again", true);
+    expect(await f.triage.load("a1")).toBeUndefined();
+  });
+
+  it("without retriage the detail is the reason alone", async () => {
+    const f = fake([record("a1")]);
+    await requeueIssues(f.deps, ["a1"], "again");
+    expect(f.events[0]?.detail).toBe("again");
   });
 
   it("skips the reset for an issue that never had a worktree", async () => {
@@ -187,6 +223,18 @@ describe("the command", () => {
       { ts: NOW.toISOString(), agent: "operator", key: "a1b2c3d4e5", kind: "requeued", detail: "result folder fixed" },
     ]);
     expect(printed[0]).toContain("[operator] a1b2c3d4e5 S2871 src/git.ts:242 requeued: result folder fixed");
+  });
+
+  it("--retriage removes the saved decision file on the real stores", async () => {
+    await seed();
+    const triageDir = path.join(dir, ".proofshift", "triage");
+    mkdirSync(triageDir, { recursive: true });
+    writeFileSync(path.join(triageDir, "a1b2c3d4e5.json"), JSON.stringify({ route: "fixer", reason: "x" }));
+    const deps = createRequeueDeps(dir, () => undefined, () => NOW);
+    await requeueCommand(["a1b2c3d4e5", "--reason", "ask again", "--retriage"], deps);
+    expect(existsSync(path.join(triageDir, "a1b2c3d4e5.json"))).toBe(false);
+    const ledger = readFileSync(path.join(dir, "runs", localDate(NOW), "ledger.jsonl"), "utf8").trim();
+    expect(JSON.parse(ledger)).toMatchObject({ kind: "requeued", detail: "ask again (retriage)" });
   });
 
   it("is reached as `crew requeue ...` (npm run crew -- requeue ...) and fails readably for a bad call", async () => {

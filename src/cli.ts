@@ -24,7 +24,7 @@ export interface CrewArgs {
 
 export const USAGE =
   "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules]\n" +
-  '       crew requeue <key> [<key>...] --reason "<text>"\n' +
+  '       crew requeue <key> [<key>...] --reason "<text>" [--retriage]\n' +
   '       crew note --about <ISO time> "<text>"';
 
 export function positiveNumber(name: string, value: string, integer: boolean): number {
@@ -110,6 +110,7 @@ export async function crewCommand(argv: readonly string[], overrides?: CrewOverr
     ...(args.maxIssues === undefined ? {} : { maxIssues: args.maxIssues }),
   });
   print(`crew stopped: ${summary.stopReason} (${summary.issuesRun} issue(s) run)`);
+  if (summary.stopReason === "preflight") throw new Error("Tirion is not runnable; fix it and start the crew again (nothing was changed)");
 }
 
 const COMMANDS: Record<string, (argv: readonly string[]) => Promise<void>> = {

@@ -220,7 +220,7 @@ export async function loadOmegaCheckpoint(file: string): Promise<AgentWorkflowCh
 
 // ------------------------------------------------------------ one issue
 
-type FixOutcome = "committed" | "failed" | "refused";
+type FixOutcome = "committed" | "failed" | "refused" | "halted";
 type GateVerdict = "OK" | "ERROR" | "TIMEOUT";
 
 function agentFor(to: IssueState): string {
@@ -288,6 +288,12 @@ export class IssueRun {
   /** Set once a signal cut a step short: no later step runs in this process, and the record keeps its state. */
   halted = false;
 
+  /** Set when Tirion could not be started: the crew stops, and the record is where it was before Tirion. */
+  infrastructure: string | undefined;
+
+  /** The record as it was before it last moved into TIRION_RUNNING: what a Tirion that never started goes back to. */
+  private beforeTirion: IssueRecord | undefined;
+
   /** Stops this run where it is, without refusing the record. */
   private async halt(detail: string): Promise<void> {
     this.halted = true;
@@ -305,6 +311,7 @@ export class IssueRun {
 
   async move(to: IssueState, note: string, patch: Partial<IssueRecord> = {}): Promise<void> {
     const from = this.record.state;
+    if (to === "TIRION_RUNNING" && from !== to) this.beforeTirion = this.record;
     this.record = { ...transition(this.record, to, note, this.deps.now()), ...patch };
     await this.deps.store.save(this.record);
     await this.log({ kind: "transition", agent: agentFor(to), from, to, detail: note });
@@ -448,6 +455,7 @@ export class IssueRun {
     while (!this.done) {
       const outcome = await this.fixOnce();
       if (outcome === "committed") return this.checkScope();
+      if (outcome === "halted") return;
       if (outcome === "failed" && !(await this.retryOrRefuse())) return;
     }
   }
@@ -465,6 +473,7 @@ export class IssueRun {
 
   private async fixOnce(): Promise<FixOutcome> {
     const result = await this.callTirion();
+    if (result.class === "not_started") return this.haltNotStarted(result);
     // The behavior gate is the authority, not Tirion's opinion of itself: any diff goes to the verifier.
     const commit = NO_DIFF_CLASSES.includes(result.class) ? undefined : await this.commitDiff(result);
     if (commit !== undefined) return "committed";
@@ -473,6 +482,27 @@ export class IssueRun {
       return "refused";
     }
     return this.failAttempt(`Tirion ended with ${result.class} (exit ${result.exitCode}) and left no change.\n${result.finalText}`);
+  }
+
+  /**
+   * The Tirion command could not be started (an operator's PATH, not the issue): no attempt counts, nothing is
+   * charged, and the record goes back to the state it had before Tirion. The crew stops.
+   */
+  private async haltNotStarted(result: TirionRunResult): Promise<FixOutcome> {
+    const reason = result.notStartedDetail ?? `exit ${result.exitCode}`;
+    const before = this.beforeTirion;
+    if (before !== undefined && this.record.state === "TIRION_RUNNING") {
+      this.record = before;
+      await this.deps.store.save(before);
+    }
+    this.halted = true;
+    this.infrastructure = `Tirion could not be started: ${reason}`;
+    await this.log({
+      kind: "infrastructure",
+      agent: "fixer",
+      detail: `${this.infrastructure}; the issue stays ${this.record.state}, no attempt counted`,
+    });
+    return "halted";
   }
 
   /**
@@ -567,7 +597,7 @@ export class IssueRun {
   async ensureVerified(): Promise<void> {
     for (;;) {
       await this.ensureFixed();
-      if (this.done) return;
+      if (this.done || this.halted) return;
       if (this.record.state === "LOCAL_VERIFIED") {
         await this.reverifyIfPending();
         return;
@@ -843,6 +873,8 @@ export interface IssueRunResult {
   status: AgentWorkflowRunOutput["status"] | "skipped";
   /** True when the run continued from a saved Omega checkpoint. */
   resumed: boolean;
+  /** Why the crew must stop: Tirion could not be started. The record is back where it was before Tirion. */
+  infrastructure?: string;
 }
 
 /**
@@ -871,5 +903,10 @@ export async function runIssue(record: IssueRecord, deps: WorkflowDeps): Promise
     checkpoint === undefined
       ? await runner.run(workflow, input)
       : await runner.resume(workflow, input, { checkpoint });
-  return { record: run.record, status: output.status, resumed: checkpoint !== undefined };
+  return {
+    record: run.record,
+    status: output.status,
+    resumed: checkpoint !== undefined,
+    ...(run.infrastructure === undefined ? {} : { infrastructure: run.infrastructure }),
+  };
 }

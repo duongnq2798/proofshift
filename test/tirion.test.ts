@@ -359,6 +359,44 @@ describe("runTirion", () => {
     }
   });
 
+  describe("a Tirion that never started", () => {
+    function missing(extra: Record<string, unknown>): TirionDeps {
+      const { deps } = fakeDeps({ status: "failed", exitCode: 1 });
+      const session = {
+        id: "session-1",
+        status: "failed",
+        result: { status: "failed", exitCode: 1, durationMs: 12, stdout: "", stderr: "spawn tirion ENOENT", timedOut: false, cancelled: false, ...extra },
+      } as unknown as SubagentSessionRecord;
+      (deps.supervisor.wait as ReturnType<typeof vi.fn>).mockResolvedValue(session);
+      return deps;
+    }
+
+    it.each([
+      ["ENOENT", { stderr: "spawn tirion ENOENT" }],
+      ["exit 127", { exitCode: 127, stderr: "" }],
+      ["command not found", { exitCode: 127, stderr: "sh: 1: tirion: not found" }],
+    ])("is not_started on %s, and costs 0, not the unknown estimate", async (_name, extra) => {
+      const log = vi.fn();
+      const result = await runTirion({ ...runOpts, log }, missing(extra));
+      expect(result).toMatchObject({ class: "not_started", usdMicros: 0 });
+      expect(result.notStartedDetail).toBeTruthy();
+      expect(log).not.toHaveBeenCalled();
+    });
+
+    it("is still attempt_failed for an ordinary non-zero exit, and for a slow or silent one", async () => {
+      expect((await runTirion(runOpts, missing({ stderr: "model said no" }))).class).toBe("attempt_failed");
+      expect((await runTirion(runOpts, missing({ stderr: "" }))).class).toBe("attempt_failed");
+      expect((await runTirion(runOpts, missing({ durationMs: 60_000 }))).class).toBe("attempt_failed");
+      expect((await runTirion(runOpts, missing({ stderr: "session not found" }))).class).toBe("attempt_failed");
+    });
+
+    it("is not not_started when Tirion wrote a result file", async () => {
+      const deps = missing({});
+      (deps.readFile as ReturnType<typeof vi.fn>).mockResolvedValue(JSON.stringify({ final_text: "x", exit_classification: "budget_cap" }));
+      expect((await runTirion(runOpts, deps)).class).toBe("attempt_failed");
+    });
+  });
+
   it("treats an unreadable result file as no result", async () => {
     const { deps } = fakeDeps({ exitCode: 0 });
     expect(await runTirion(runOpts, deps)).toMatchObject({ class: "ok", finalText: "" });

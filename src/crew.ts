@@ -43,6 +43,8 @@ export interface CrewDeps {
   /** `sweepOnStartup` on the Tirion supervisor. */
   sweep(): Promise<unknown>;
   runIssue(record: IssueRecord, workflow: WorkflowDeps): Promise<IssueRunResult>;
+  /** Can Tirion run? Returns why not, or undefined when it can. Absent: no check. */
+  preflight?(): Promise<string | undefined>;
 }
 
 export interface CrewOptions {
@@ -52,7 +54,17 @@ export interface CrewOptions {
   scoutIntervalMs?: number;
 }
 
-export type StopReason = "signal" | "deadline" | "budget" | "max-issues" | "backlog-empty" | "dry-run";
+export type StopReason =
+  | "signal"
+  | "deadline"
+  | "budget"
+  | "max-issues"
+  | "backlog-empty"
+  | "dry-run"
+  /** Tirion is not runnable: the crew did nothing. */
+  | "preflight"
+  /** Tirion could not be started in the middle of the night (not the issue's fault). */
+  | "infrastructure";
 
 export interface CrewSummary {
   stopReason: StopReason;
@@ -82,6 +94,8 @@ class Crew {
   private issuesRun = 0;
   private readonly failures = new Map<string, number>();
   private budgetReported = false;
+  /** Set when an issue's Tirion could not be started: no new work is picked. */
+  private infrastructure: string | undefined;
 
   constructor(
     private readonly deps: CrewDeps,
@@ -139,7 +153,7 @@ class Crew {
       .filter((record) => record.state !== "QUEUED")
       .sort((a, b) => a.key.localeCompare(b.key));
     for (const record of unfinished) {
-      if (this.deps.shouldStop()) return;
+      if (this.deps.shouldStop() || this.infrastructure !== undefined) return;
       await this.runOne(record);
     }
   }
@@ -263,6 +277,7 @@ class Crew {
     try {
       const result = await this.deps.runIssue(record, runtime.workflow);
       if (result.status === "skipped") return;
+      if (result.infrastructure !== undefined) return this.stopForInfrastructure(record.key, result.infrastructure);
       this.issuesRun++;
       if (result.status !== "succeeded" && !isTerminal(result.record.state)) {
         await this.fail(record.key, `workflow ${result.status} in ${result.record.state}; the next run resumes it`);
@@ -270,6 +285,12 @@ class Crew {
     } catch (error) {
       await this.fail(record.key, errorText(error));
     }
+  }
+
+  /** Not the issue's fault and not an attempt: the crew stops, like at the spend cap, and the record is untouched. */
+  private async stopForInfrastructure(key: string, reason: string): Promise<void> {
+    this.infrastructure = reason;
+    await this.log("crew", "infrastructure", `${reason}; the crew stops, ${key} stays queued for the next start`, { key });
   }
 
   /** An issue that fails twice in one night is left for the next start, so one bad issue cannot stall the loop. */
@@ -282,6 +303,7 @@ class Crew {
 
   private stopReason(): StopReason | undefined {
     if (this.deps.shouldStop()) return "signal";
+    if (this.infrastructure !== undefined) return "infrastructure";
     if (this.deps.now().getTime() >= this.started + this.options.hours * MS_PER_HOUR) return "deadline";
     const { maxIssues } = this.options;
     if (maxIssues !== undefined && this.issuesRun >= maxIssues) return "max-issues";
@@ -312,7 +334,15 @@ class Crew {
     }
   }
 
+  /** Before anything else: a Tirion that cannot run stops the night with no scout, triage, worktree or record change. */
+  private async preflightFailure(): Promise<string | undefined> {
+    const failure = await this.deps.preflight?.();
+    if (failure !== undefined) await this.log("crew", "preflight", `tirion not runnable: ${failure}`);
+    return failure;
+  }
+
   async run(): Promise<CrewSummary> {
+    if ((await this.preflightFailure()) !== undefined) return { stopReason: "preflight", issuesRun: 0, plan: [] };
     await this.startup();
     await this.logMeasures("measures_start");
     // Scout before the unfinished records run: it retires the older record of an issue that has a newer key,
@@ -330,6 +360,8 @@ class Crew {
 
   /** Scout, Triage and Planner only: prints the plan and touches neither git nor Tirion. */
   async dryRun(): Promise<CrewSummary> {
+    const failure = await this.deps.preflight?.();
+    if (failure !== undefined) this.deps.print(`warning: preflight: tirion not runnable: ${failure}`);
     await this.refreshBacklog();
     const plan = await this.plan();
     const refused = (await this.deps.store.list()).filter((record) => record.state === "REFUSED");

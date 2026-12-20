@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { chargedMicros } from "../src/budget.js";
 import { parseConfig } from "../src/config.js";
 import type { PrInfo } from "../src/git.js";
 import { reconcile } from "../src/reconcile.js";
@@ -895,6 +896,37 @@ describe("Tirion outcomes", () => {
     world.tirionSteps = [{ result: tirionResult("permission_fail"), diff: false }];
     const f = makeFakes(world);
     const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+  });
+
+  it("leaves the record WORKTREE_READY, counts no attempt and charges nothing when Tirion was not found", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("not_started", { exitCode: 1, usdMicros: 0, structured: undefined, finalText: "", notStartedDetail: "spawn tirion ENOENT" }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "WORKTREE_READY", attempt: 0 });
+    expect(result.infrastructure).toBe("Tirion could not be started: spawn tirion ENOENT");
+    expect(lastSaved(world)).toMatchObject({ state: "WORKTREE_READY", attempt: 0 });
+    expect(f.ops.runTirion).toHaveBeenCalledOnce();
+    expect(f.ops.commit).not.toHaveBeenCalled();
+    expect(f.ops.runVerify).not.toHaveBeenCalled();
+    expect(f.ops.pushBranch).not.toHaveBeenCalled();
+    const tirion = world.ledger.filter((event) => event.kind === "tirion");
+    expect(tirion).toHaveLength(1);
+    expect(tirion[0]?.detail).toContain("usdMicros=0");
+    expect(chargedMicros(tirion[0]?.detail ?? "")).toBe(0);
+    expect(world.ledger.some((event) => event.kind === "infrastructure")).toBe(true);
+    const resumed = await runIssue(lastSaved(world), f.deps);
+    expect(resumed.record.state).toBe("MERGED");
+    expect(resumed.infrastructure).toBeUndefined();
+  });
+
+  it("still counts an ordinary non-zero Tirion exit as a failed attempt", async () => {
+    const world = makeWorld();
+    world.tirionSteps = [{ result: tirionResult("attempt_failed", { exitCode: 1, finalText: "tests would not pass" }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.infrastructure).toBeUndefined();
     expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
   });
 

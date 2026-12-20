@@ -20,6 +20,8 @@ export const DEFAULT_BASE_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TIMEOUT_S = 900;
 export const DEFAULT_MAX_MODEL_REQUESTS = 40;
 export const DEFAULT_STATE_DIR = ".proofshift";
+/** A Tirion that ends this soon without a result file, and says "not found", never started. */
+export const NOT_STARTED_WITHIN_MS = 10_000;
 export const NO_RESULT_FILE_WARNING = "tirion: no result file (cost unknown)";
 export const SANDBOX_LIMIT_RULE =
   "A test that fails only with `Invalid cross-device link` is a sandbox limit, so do not try to fix it; the verifier runs the full suite outside the sandbox.";
@@ -34,7 +36,9 @@ export type TirionExitClass =
   | "retryable"
   | "unknown_session"
   | "interrupted"
-  | "permission_fail";
+  | "permission_fail"
+  /** The Tirion command could not be started at all (not found): an infrastructure error, not an attempt. */
+  | "not_started";
 
 export interface TirionArgsOptions {
   worktree: string;
@@ -84,6 +88,8 @@ export interface TirionRunResult {
   usdMicros: number | null;
   finalText: string;
   structured: TirionStructured | undefined;
+  /** For `not_started`: what the command said (for example `spawn tirion ENOENT`). */
+  notStartedDetail?: string;
 }
 
 type SupervisorApi = Pick<
@@ -305,7 +311,24 @@ async function readResultFile(
   }
 }
 
+const NOT_FOUND_OUTPUT = /\bENOENT\b|command not found|: not found\b/i;
+const EXIT_COMMAND_NOT_FOUND = 127;
+
+/**
+ * What the command said when it never started: it exited within the first seconds, left no result file, and
+ * its output says the command was not found (ENOENT, exit 127 or "command not found"). Otherwise undefined.
+ */
+export function notStartedDetail(session: SubagentSessionRecord, result: TirionResultFile | undefined): string | undefined {
+  const run = session.result;
+  if (result !== undefined || run === undefined || run.timedOut || run.cancelled) return undefined;
+  if (run.durationMs > NOT_STARTED_WITHIN_MS) return undefined;
+  const output = `${run.stderr}\n${run.stdout}`.trim();
+  if (run.exitCode !== EXIT_COMMAND_NOT_FOUND && !NOT_FOUND_OUTPUT.test(output)) return undefined;
+  return output === "" ? `exit ${run.exitCode}` : (output.split("\n")[0] ?? output).trim();
+}
+
 function classifyRun(session: SubagentSessionRecord, result: TirionResultFile | undefined) {
+  if (notStartedDetail(session, result) !== undefined) return "not_started";
   const status = session.result?.status ?? session.status;
   if (status === "timed_out" || status === "cancelled") return "interrupted";
   if (session.result === undefined) return "attempt_failed";
@@ -346,14 +369,17 @@ export async function runTirion(
   const session = await d.supervisor.wait(started.id);
   const result = await readResultFile(d, resultFile);
   const finalText = result?.final_text ?? "";
-  if (result === undefined) await opts.log?.(NO_RESULT_FILE_WARNING);
+  const notStarted = notStartedDetail(session, result);
+  if (result === undefined && notStarted === undefined) await opts.log?.(NO_RESULT_FILE_WARNING);
   return {
     class: classifyRun(session, result),
     exitCode: session.result?.exitCode ?? -1,
     sessionId: opts.sessionId,
     tirionSessionId: result?.session_id,
-    usdMicros: costOf(result),
+    // A command that never started cost nothing: 0, not the "unknown" estimate.
+    usdMicros: notStarted === undefined ? costOf(result) : 0,
     finalText,
     structured: parseStructured(finalText),
+    ...(notStarted === undefined ? {} : { notStartedDetail: notStarted }),
   };
 }

@@ -418,6 +418,7 @@ interface HarnessOptions {
   finish?: (record: IssueRecord, harness: Harness) => Promise<IssueRunResult>;
   shouldStop?: () => boolean;
   measures?: () => Promise<Record<string, string>>;
+  preflight?: () => Promise<string | undefined>;
 }
 
 /** Reality: worktrees exist at the base commit with no trailer commit; every PR the crew asks about is merged. */
@@ -484,6 +485,7 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
     shouldStop: options.shouldStop ?? (() => false),
     sweep,
     runIssue,
+    ...(options.preflight === undefined ? {} : { preflight: options.preflight }),
   };
   return Object.assign(built, { deps, store, triageStore, events, order, runIssue, sweep, printed, closed });
 }
@@ -675,6 +677,59 @@ describe("the night loop", () => {
     expect(summary.stopReason).toBe("backlog-empty");
     expect(h.runIssue).toHaveBeenCalledTimes(2);
     expect(h.events.filter((event) => event.kind === "error")).toHaveLength(2);
+  });
+
+  it("stops before any scout, triage, sweep or record change when the preflight fails", async () => {
+    const store = new MemoryStore();
+    await store.save(record("old", { state: "WORKTREE_READY" }));
+    const h = harness(store, {
+      issues: [sonarIssue("A", "pkg-a/src/a.ts")],
+      preflight: () => Promise.resolve("tirion was not found on PATH"),
+    });
+    const summary = await runCrew(h.deps, NIGHT);
+    expect(summary).toMatchObject({ stopReason: "preflight", issuesRun: 0 });
+    expect(h.sweep).not.toHaveBeenCalled();
+    expect(h.runIssue).not.toHaveBeenCalled();
+    expect((await store.list()).map((item) => item.key)).toEqual(["old"]);
+    expect((await store.load("old"))?.state).toBe("WORKTREE_READY");
+    expect(h.events).toHaveLength(1);
+    expect(h.events[0]).toMatchObject({ agent: "crew", kind: "preflight", detail: "tirion not runnable: tirion was not found on PATH" });
+  });
+
+  it("goes on when the preflight passes", async () => {
+    const store = new MemoryStore();
+    const preflight = vi.fn(() => Promise.resolve(undefined));
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], preflight });
+    const summary = await runCrew(h.deps, NIGHT);
+    expect(summary).toMatchObject({ stopReason: "backlog-empty", issuesRun: 1 });
+    expect(preflight).toHaveBeenCalledOnce();
+    expect(h.events.some((event) => event.kind === "preflight")).toBe(false);
+  });
+
+  it("only warns about a failed preflight in a dry run, and still plans", async () => {
+    const store = new MemoryStore();
+    const h = harness(store, {
+      issues: [sonarIssue("A", "pkg-a/src/a.ts")],
+      preflight: () => Promise.resolve("exit code 2"),
+      reconcile: forbidden("reconcile"),
+    });
+    const summary = await runCrew(h.deps, { ...NIGHT, dryRun: true });
+    expect(summary.stopReason).toBe("dry-run");
+    expect(summary.plan).toHaveLength(1);
+    expect(h.printed[0]).toBe("warning: preflight: tirion not runnable: exit code 2");
+  });
+
+  it("stops like a spend cap when Tirion could not be started: no new work, no issue counted", async () => {
+    const store = new MemoryStore();
+    const h = harness(store, {
+      issues: ["a", "b"].map((n) => sonarIssue(n, `pkg-a/src/${n}.ts`)),
+      finish: (item) => Promise.resolve({ record: item, status: "succeeded", resumed: false, infrastructure: "Tirion could not be started: spawn tirion ENOENT" }),
+    });
+    const summary = await runCrew(h.deps, NIGHT);
+    expect(summary).toMatchObject({ stopReason: "infrastructure", issuesRun: 0 });
+    expect(h.runIssue).toHaveBeenCalledOnce();
+    expect(h.events.filter((event) => event.kind === "infrastructure")).toHaveLength(1);
+    expect(h.events.some((event) => event.kind === "error")).toBe(false);
   });
 
   it("--dry-run runs Scout, Triage and Planner and touches no git, Tirion or workflow code", async () => {

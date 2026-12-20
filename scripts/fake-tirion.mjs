@@ -5,6 +5,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
+if (process.argv.includes("--version")) {
+  console.log("fake-tirion 0.0.0");
+  process.exit(0);
+}
+
 const delayMs = Number(process.env.PS_FAKE_TIRION_DELAY_MS ?? "4000");
 const WATCH_MS = 100;
 
