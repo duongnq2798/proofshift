@@ -49,7 +49,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <body>
 <main>
 <p class="eyebrow">Night-shift handover · 2026-12-20</p>
-<h1>Night shift 4h13m · 14 Sonar issues fixed (16 PRs merged, 2 of them duplicate no-ops) · 18 refused · 49 still open · no crashes · $1.21 + unknown</h1>
+<h1>7 crew runs, 1h17m of work · 19 Sonar issues fixed (21 PRs merged, 2 of them duplicate no-ops) · 19 refused · 43 still open · no crashes · $2.05 + unknown</h1>
 <section>
 <h2>Needs you</h2>
 <ul>
@@ -57,11 +57,11 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
 </ul>
-<p>6 more items below; we kept this list to 3.</p>
+<p>7 more items below; we kept this list to 3.</p>
 </section>
 <section>
 <h2>What shipped</h2>
-<p>We merged 16 PRs: 14 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.</p>
+<p>We merged 21 PRs: 19 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.</p>
 <table>
 <tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/1">#1</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 3 (0)</td><td>passed</td><td>pass</td><td>2</td><td>unknown</td><td>fixed</td></tr>
@@ -80,6 +80,11 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/2">#2</a></td><td>S2871</td><td>orchestrator/src/escalation.ts</td><td>26 → 28 (+2)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.06</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/3">#3</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>65 → 70 (+5)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/4">#4</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>70 → 75 (+5)</td><td>passed (after 1 failed)</td><td>pass, no-regression 9 → 9 defects</td><td>2</td><td>$0.10</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/5">#5</a></td><td>S8786</td><td>src/lib/facts.ts</td><td>6 → 6 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/6">#6</a></td><td>S8786</td><td>src/lib/i18n/build.ts</td><td>6 → 12 (+6)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/7">#7</a></td><td>S8786</td><td>orchestrator/src/detail/audit.ts</td><td>94 → 94 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/8">#8</a></td><td>S2871</td><td>source-scraper/src/report.ts</td><td>51 → 56 (+5)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>3</td><td>$0.25</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/9">#9</a></td><td>S2871</td><td>source-scraper/src/report.ts</td><td>56 → 56 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>3</td><td>$0.22</td><td>fixed</td></tr>
 </table>
 <p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
 </section>
@@ -100,11 +105,11 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <h3>timber</h3>
 <table>
 <tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
-<tr><td>ncloc</td><td>68924</td><td>68927</td><td>+3</td></tr>
-<tr><td>bugs</td><td>13</td><td>11</td><td>-2</td></tr>
+<tr><td>ncloc</td><td>68924</td><td>68934</td><td>+10</td></tr>
+<tr><td>bugs</td><td>13</td><td>9</td><td>-4</td></tr>
 <tr><td>vulnerabilities</td><td>17</td><td>17</td><td>0</td></tr>
-<tr><td>code_smells</td><td>39</td><td>39</td><td>0</td></tr>
-<tr><td>cognitive_complexity</td><td>6365</td><td>6372</td><td>+7</td></tr>
+<tr><td>code_smells</td><td>39</td><td>37</td><td>-2</td></tr>
+<tr><td>cognitive_complexity</td><td>6365</td><td>6388</td><td>+23</td></tr>
 <tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
 <tr><td>reliability_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
 <tr><td>security_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
@@ -135,11 +140,21 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><time>15:25</time>operator note, written 2026-12-20T15:44:09+07:00: Before the Timber run, a dry run showed the verify command 'npm test -- --workspace &lt;pkg&gt;' crashes on the target's Vitest 5, so every Timber issue would have been refused. Fixed in config before the run (c69de9c): root 'npm test', plus lint+test for source-scraper and texture-pipeline.</li>
 <li><time>15:38</time>operator note, written 2026-12-20T15:44:12+07:00: PR #4 (e93fbd2a91) attempt 1 was built on the scan-time base 6a1305e, before PR #3 merged. SonarQube failed the PR gate on line 88, which PR #3 had already fixed on main, and attempt 2 repeated that fix. The rebase before merge made the final diff correct, but it cost one Tirion round. Fixed in P12d.</li>
 <li><time>15:38</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/4">S2871 in orchestrator/src/vlm-views.ts: Sonar gate failed on PR #4 (new_reliability_rating). We fixed it and merged.</a></li>
+<li><time>15:55</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-duJ7EgO8WESuen&amp;open=AaKNU-duJ7EgO8WESuen">S8786 in orchestrator/src/vlm-views.ts: retired, not run again (superseded by 2003e6e76d (file changed since it was queued)).</a></li>
+<li><time>15:55</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-duJ7EgO8WESuep&amp;open=AaKNU-duJ7EgO8WESuep">S2871 in orchestrator/src/vlm-views.ts: retired, not run again (superseded by 3298a1fc64 (file changed since it was queued)).</a></li>
+<li><time>15:56</time>operator note, written 2026-12-20T16:06:36+07:00: Keys 68eda475c6, 1b62d55f88, 67c304cffc were refused by a false regression: the base checkout for the chua-mot-cot silhouette baseline did not link orchestrator/node_modules, so the baseline crashed (ERR_MODULE_NOT_FOUND) and counted 2 defects against a healthy head of 8. Fixed in P12f (d39a697); requeued.</li>
+<li><time>15:56</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/8">S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). We fixed it and merged.</a></li>
+<li><time>15:57</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/8">S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). We fixed it and merged.</a></li>
+<li><time>15:59</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/9">S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). We fixed it and merged.</a></li>
+<li><time>15:59</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/9">S2871 in source-scraper/src/report.ts: Attempt failed before the PR (Tirion ended with ok (exit 0) and left no change.). We fixed it and merged.</a></li>
+<li><time>16:00</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fAJ7EgO8WESuey&amp;open=AaKNU-fAJ7EgO8WESuey">S2871 in source-scraper/src/report.ts: Attempt failed before the PR (behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot). Final outcome: refused.</a></li>
+<li><time>16:01</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fAJ7EgO8WESuey&amp;open=AaKNU-fAJ7EgO8WESuey">S2871 in source-scraper/src/report.ts: Attempt failed before the PR (Tirion ended with ok (exit 0) and left no change.). Final outcome: refused.</a></li>
+<li><time>16:16</time><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/8">S2871 in source-scraper/src/report.ts: an operator requeued it after we refused it (reason: false regression from a crashed baseline (P12f fixed it)).</a></li>
 </ul>
 </section>
 <section>
 <h2>What we refused to touch</h2>
-<p>We left 18 issues alone.</p>
+<p>We left 19 issues alone.</p>
 <ul>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue5&amp;open=AaKNU-fQJ7EgO8WESue5">626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
@@ -159,25 +174,30 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fUJ7EgO8WESue7&amp;open=AaKNU-fUJ7EgO8WESue7">7af6e86f1a · S5443 in scripts/build-og-card.mjs — needs a human: rules: CRITICAL vulnerability needs a human</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueI&amp;open=AaKNU-ckJ7EgO8WESueI">922677f47f · S5145 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">305e896ca4 · S4036 in orchestrator/src/executors.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fAJ7EgO8WESuey&amp;open=AaKNU-fAJ7EgO8WESuey">67c304cffc · S2871 in source-scraper/src/report.ts — Tirion made no changes</a></li>
 </ul>
 </section>
 <section>
 <h2>Receipt</h2>
 <table>
 <tr><th>What</th><th>Value</th></tr>
-<tr><td>Total runtime</td><td>4h13m</td></tr>
-<tr><td>Crew runs</td><td>4 runs, 56m42s in total</td></tr>
+<tr><td>Crew runs</td><td>7 runs</td></tr>
 <tr><td>Run 1</td><td>11:28 → 11:31 (3m22s), ended by signal</td></tr>
 <tr><td>Run 2</td><td>11:42 → 12:12 (29m43s), ended by signal</td></tr>
 <tr><td>Run 3</td><td>12:25 → 12:32 (7m01s), ended by backlog-empty</td></tr>
 <tr><td>Run 4</td><td>15:25 → 15:42 (16m36s), ended by max-issues</td></tr>
+<tr><td>Run 5</td><td>15:55 → 16:01 (5m32s), ended by max-issues</td></tr>
+<tr><td>Run 6</td><td>16:06 → 16:15 (8m34s), ended by max-issues</td></tr>
+<tr><td>Run 7</td><td>16:16 → 16:23 (6m58s), ended by max-issues</td></tr>
+<tr><td>Working time (sum of the crew runs)</td><td>1h17m</td></tr>
+<tr><td>First event to last event (includes idle time between runs)</td><td>4h55m</td></tr>
 <tr><td>Down after a crash</td><td>0s</td></tr>
-<tr><td>Waiting on SonarQube</td><td>22m20s</td></tr>
-<tr><td>Working vs waiting (time we were up)</td><td>91% working, 9% waiting</td></tr>
-<tr><td>Tirion runs</td><td>28</td></tr>
+<tr><td>Waiting on SonarQube</td><td>27m53s</td></tr>
+<tr><td>Working vs waiting (time we were up)</td><td>64% working, 36% waiting</td></tr>
+<tr><td>Tirion runs</td><td>40</td></tr>
 <tr><td>Omega triage</td><td>81 calls, rule-based, $0, no model tokens</td></tr>
-<tr><td>Tirion</td><td>$1.21 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only)</td></tr>
-<tr><td>Total spend</td><td>$1.21 + unknown</td></tr>
+<tr><td>Tirion</td><td>$2.05 known + 4 runs of unknown cost (before the P12a fix) · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Total spend</td><td>$2.05 + unknown</td></tr>
 </table>
 </section>
 </main>

@@ -707,3 +707,408 @@
 {"ts":"2026-12-20T08:42:03.705Z","agent":"crew","kind":"finished","detail":"max-issues after 16m36s, 3 issue(s) run"}
 {"ts":"2026-12-20T08:44:09.545Z","agent":"operator","kind":"operator_note","about":"2026-12-20T08:25:00.000Z","detail":"Before the Timber run, a dry run showed the verify command 'npm test -- --workspace <pkg>' crashes on the target's Vitest 5, so every Timber issue would have been refused. Fixed in config before the run (c69de9c): root 'npm test', plus lint+test for source-scraper and texture-pipeline."}
 {"ts":"2026-12-20T08:44:12.124Z","agent":"operator","kind":"operator_note","about":"2026-12-20T08:38:02.000Z","detail":"PR #4 (e93fbd2a91) attempt 1 was built on the scan-time base 6a1305e, before PR #3 merged. SonarQube failed the PR gate on line 88, which PR #3 had already fixed on main, and attempt 2 repeated that fix. The rebase before merge made the final diff correct, but it cost one Tirion round. Fixed in P12d."}
+{"ts":"2026-12-20T08:55:32.198Z","agent":"crew","kind":"sweep","detail":"0 stale Tirion session(s) swept"}
+{"ts":"2026-12-20T08:55:34.146Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"04c53b37c5"}
+{"ts":"2026-12-20T08:55:34.164Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"079306f9a3"}
+{"ts":"2026-12-20T08:55:34.171Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0a95ab5373"}
+{"ts":"2026-12-20T08:55:34.174Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0b369f571b"}
+{"ts":"2026-12-20T08:55:34.176Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0dadacf4cc"}
+{"ts":"2026-12-20T08:55:34.178Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"1b62d55f88"}
+{"ts":"2026-12-20T08:55:34.181Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"1ce61c89ee"}
+{"ts":"2026-12-20T08:55:34.183Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36544e532c"}
+{"ts":"2026-12-20T08:55:34.188Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36a241bc5f"}
+{"ts":"2026-12-20T08:55:34.190Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"39bc651321"}
+{"ts":"2026-12-20T08:55:34.193Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"40d2bd24fb"}
+{"ts":"2026-12-20T08:55:34.195Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"41bfb643c5"}
+{"ts":"2026-12-20T08:55:34.197Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"458b60f276"}
+{"ts":"2026-12-20T08:55:34.199Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"47973cd2ad"}
+{"ts":"2026-12-20T08:55:34.201Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"493cb3eadb"}
+{"ts":"2026-12-20T08:55:34.203Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"49b0e1a430"}
+{"ts":"2026-12-20T08:55:34.205Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"4db01f7ec8"}
+{"ts":"2026-12-20T08:55:34.207Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5ab62faf60"}
+{"ts":"2026-12-20T08:55:34.209Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5dd89d9b3e"}
+{"ts":"2026-12-20T08:55:34.212Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6484f52be7"}
+{"ts":"2026-12-20T08:55:34.214Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"658d8550d6"}
+{"ts":"2026-12-20T08:55:34.216Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"67c304cffc"}
+{"ts":"2026-12-20T08:55:34.219Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"68eda475c6"}
+{"ts":"2026-12-20T08:55:34.221Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6b261adbc3"}
+{"ts":"2026-12-20T08:55:34.224Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"72166fe1a1"}
+{"ts":"2026-12-20T08:55:34.226Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7279b0ef2c"}
+{"ts":"2026-12-20T08:55:34.228Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"76415bc4bf"}
+{"ts":"2026-12-20T08:55:34.231Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7954c9e5d6"}
+{"ts":"2026-12-20T08:55:34.233Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"79a928df5b"}
+{"ts":"2026-12-20T08:55:34.235Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7ab2642941"}
+{"ts":"2026-12-20T08:55:34.238Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"82cc622a0d"}
+{"ts":"2026-12-20T08:55:34.240Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"885c601a66"}
+{"ts":"2026-12-20T08:55:34.242Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"8f8a0fd0dc"}
+{"ts":"2026-12-20T08:55:34.245Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"9391c342d5"}
+{"ts":"2026-12-20T08:55:34.247Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"a601915d4f"}
+{"ts":"2026-12-20T08:55:34.250Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"aea1bae6b6"}
+{"ts":"2026-12-20T08:55:34.252Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"affb345bd4"}
+{"ts":"2026-12-20T08:55:34.254Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b38cc46019"}
+{"ts":"2026-12-20T08:55:34.256Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b55fad7ee5"}
+{"ts":"2026-12-20T08:55:34.259Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c4b23c8935"}
+{"ts":"2026-12-20T08:55:34.261Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c8b5115906"}
+{"ts":"2026-12-20T08:55:34.263Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"cfe14c31a7"}
+{"ts":"2026-12-20T08:55:34.266Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d44a69bf67"}
+{"ts":"2026-12-20T08:55:34.268Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d9ad904975"}
+{"ts":"2026-12-20T08:55:34.270Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"daf9632ce5"}
+{"ts":"2026-12-20T08:55:34.272Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"e804f1d9f0"}
+{"ts":"2026-12-20T08:55:34.275Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"eb66fd0ab6"}
+{"ts":"2026-12-20T08:55:34.277Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fad71e95bd"}
+{"ts":"2026-12-20T08:55:34.279Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fde99cb714"}
+{"ts":"2026-12-20T08:55:34.282Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0579427f24"}
+{"ts":"2026-12-20T08:55:34.284Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1d1afdbef0"}
+{"ts":"2026-12-20T08:55:34.286Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"240d609d89"}
+{"ts":"2026-12-20T08:55:34.289Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"305e896ca4"}
+{"ts":"2026-12-20T08:55:34.291Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3d1bc0eb11"}
+{"ts":"2026-12-20T08:55:34.294Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"44eda8bd41"}
+{"ts":"2026-12-20T08:55:34.296Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"5251eeea6b"}
+{"ts":"2026-12-20T08:55:34.298Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"626257bd08"}
+{"ts":"2026-12-20T08:55:34.300Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7af6e86f1a"}
+{"ts":"2026-12-20T08:55:34.303Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"8ecb6a4039"}
+{"ts":"2026-12-20T08:55:34.305Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"922677f47f"}
+{"ts":"2026-12-20T08:55:34.307Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"9b30ea8954"}
+{"ts":"2026-12-20T08:55:34.310Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a5f89d2bdc"}
+{"ts":"2026-12-20T08:55:34.312Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"beada629b8"}
+{"ts":"2026-12-20T08:55:34.314Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c147b56ad5"}
+{"ts":"2026-12-20T08:55:34.317Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"d7803a0645"}
+{"ts":"2026-12-20T08:55:34.319Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"dd9842d99d"}
+{"ts":"2026-12-20T08:55:34.321Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df7718b9e2"}
+{"ts":"2026-12-20T08:55:34.324Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e2f0785bcd"}
+{"ts":"2026-12-20T08:55:34.326Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e93fbd2a91"}
+{"ts":"2026-12-20T08:55:34.739Z","agent":"crew","kind":"measures_start","detail":"target=timber reliability_rating=4.0 bugs=10 code_smells=39 cognitive_complexity=6377 security_rating=4.0 ncloc=68927 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T08:55:36.543Z","agent":"scout","key":"2003e6e76d","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T08:55:36.563Z","agent":"scout","key":"affb345bd4","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"superseded by 2003e6e76d (file changed since it was queued)"}
+{"ts":"2026-12-20T08:55:36.563Z","agent":"scout","key":"affb345bd4","kind":"superseded","detail":"superseded by 2003e6e76d (file changed since it was queued)"}
+{"ts":"2026-12-20T08:55:36.580Z","agent":"scout","key":"3298a1fc64","kind":"queued","detail":"Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."}
+{"ts":"2026-12-20T08:55:36.597Z","agent":"scout","key":"cfe14c31a7","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"superseded by 3298a1fc64 (file changed since it was queued)"}
+{"ts":"2026-12-20T08:55:36.597Z","agent":"scout","key":"cfe14c31a7","kind":"superseded","detail":"superseded by 3298a1fc64 (file changed since it was queued)"}
+{"ts":"2026-12-20T08:55:37.591Z","agent":"scout","kind":"scan","detail":"timber: 66 issues, 2 queued, 0 refused (refuse_paths), 64 known, 0 without a file at base, 2 superseded"}
+{"ts":"2026-12-20T08:55:38.620Z","key":"68eda475c6","kind":"base","agent":"fixer","detail":"base moved to 7ed6dc8d before work started"}
+{"ts":"2026-12-20T08:56:06.423Z","key":"68eda475c6","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T08:56:06.458Z","key":"68eda475c6","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T08:56:06.464Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T08:56:06.479Z","key":"68eda475c6","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T08:56:19.400Z","key":"68eda475c6","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=33652"}
+{"ts":"2026-12-20T08:56:19.446Z","key":"68eda475c6","kind":"commit","agent":"fixer","detail":"committed 32adab56 tirion_self=ok"}
+{"ts":"2026-12-20T08:56:19.478Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T08:56:55.930Z","key":"68eda475c6","kind":"verify","agent":"verifier","detail":"fail: 5/6 commands ok, 3 skipped defects=2->9"}
+{"ts":"2026-12-20T08:56:55.939Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot"}
+{"ts":"2026-12-20T08:56:55.946Z","key":"68eda475c6","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-20T08:57:17.966Z","key":"68eda475c6","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=77302"}
+{"ts":"2026-12-20T08:57:18.028Z","key":"68eda475c6","kind":"commit","agent":"fixer","detail":"committed 6391d2c4 tirion_self=ok"}
+{"ts":"2026-12-20T08:57:45.926Z","key":"68eda475c6","kind":"verify","agent":"verifier","detail":"fail: 5/6 commands ok, 3 skipped defects=2->9"}
+{"ts":"2026-12-20T08:57:45.934Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot"}
+{"ts":"2026-12-20T08:57:45.940Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-20T08:57:45.945Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-20T08:57:45.954Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-20T08:57:45.962Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-20T08:57:45.979Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-20T08:57:47.136Z","key":"1b62d55f88","kind":"base","agent":"fixer","detail":"base moved to 7ed6dc8d before work started"}
+{"ts":"2026-12-20T08:58:16.260Z","key":"1b62d55f88","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T08:58:16.289Z","key":"1b62d55f88","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T08:58:16.297Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T08:58:16.311Z","key":"1b62d55f88","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T08:58:32.348Z","key":"1b62d55f88","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=37271"}
+{"ts":"2026-12-20T08:58:32.427Z","key":"1b62d55f88","kind":"commit","agent":"fixer","detail":"committed 2a6bb892 tirion_self=ok"}
+{"ts":"2026-12-20T08:58:32.465Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T08:59:07.039Z","key":"1b62d55f88","kind":"verify","agent":"verifier","detail":"fail: 5/6 commands ok, 3 skipped defects=2->9"}
+{"ts":"2026-12-20T08:59:07.050Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot"}
+{"ts":"2026-12-20T08:59:07.056Z","key":"1b62d55f88","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-20T08:59:22.717Z","key":"1b62d55f88","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=64607"}
+{"ts":"2026-12-20T08:59:22.766Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with ok (exit 0) and left no change."}
+{"ts":"2026-12-20T08:59:22.772Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-20T08:59:22.777Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-20T08:59:22.786Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-20T08:59:22.794Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-20T08:59:22.802Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-20T08:59:24.055Z","key":"67c304cffc","kind":"base","agent":"fixer","detail":"base moved to 7ed6dc8d before work started"}
+{"ts":"2026-12-20T08:59:55.107Z","key":"67c304cffc","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T08:59:55.131Z","key":"67c304cffc","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T08:59:55.137Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T08:59:55.154Z","key":"67c304cffc","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:00:07.432Z","key":"67c304cffc","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=35825"}
+{"ts":"2026-12-20T09:00:07.469Z","key":"67c304cffc","kind":"commit","agent":"fixer","detail":"committed b8c64e4f tirion_self=ok"}
+{"ts":"2026-12-20T09:00:07.491Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T09:00:42.909Z","key":"67c304cffc","kind":"verify","agent":"verifier","detail":"fail: 5/6 commands ok, 3 skipped defects=2->9"}
+{"ts":"2026-12-20T09:00:42.918Z","key":"67c304cffc","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"behavior gate failed: make monument/silhouette-gate MONUMENT=chua-mot-cot"}
+{"ts":"2026-12-20T09:00:42.924Z","key":"67c304cffc","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-20T09:01:03.228Z","key":"67c304cffc","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=81683"}
+{"ts":"2026-12-20T09:01:03.255Z","key":"67c304cffc","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with ok (exit 0) and left no change."}
+{"ts":"2026-12-20T09:01:03.260Z","key":"67c304cffc","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-20T09:01:03.267Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-20T09:01:03.275Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-20T09:01:03.282Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-20T09:01:03.292Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-20T09:01:03.701Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=10 code_smells=39 cognitive_complexity=6377 security_rating=4.0 ncloc=68927 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T09:01:03.711Z","agent":"crew","kind":"finished","detail":"max-issues after 5m32s, 3 issue(s) run"}
+{"ts":"2026-12-20T09:06:36.730Z","agent":"operator","kind":"operator_note","about":"2026-12-20T08:56:55.000Z","detail":"Keys 68eda475c6, 1b62d55f88, 67c304cffc were refused by a false regression: the base checkout for the chua-mot-cot silhouette baseline did not link orchestrator/node_modules, so the baseline crashed (ERR_MODULE_NOT_FOUND) and counted 2 defects against a healthy head of 8. Fixed in P12f (d39a697); requeued."}
+{"ts":"2026-12-20T09:06:41.771Z","agent":"crew","kind":"sweep","detail":"0 stale Tirion session(s) swept"}
+{"ts":"2026-12-20T09:06:43.726Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"04c53b37c5"}
+{"ts":"2026-12-20T09:06:43.743Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"079306f9a3"}
+{"ts":"2026-12-20T09:06:43.755Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0a95ab5373"}
+{"ts":"2026-12-20T09:06:43.762Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0b369f571b"}
+{"ts":"2026-12-20T09:06:43.764Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0dadacf4cc"}
+{"ts":"2026-12-20T09:06:43.767Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"1ce61c89ee"}
+{"ts":"2026-12-20T09:06:43.769Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"2003e6e76d"}
+{"ts":"2026-12-20T09:06:43.771Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"3298a1fc64"}
+{"ts":"2026-12-20T09:06:43.774Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36544e532c"}
+{"ts":"2026-12-20T09:06:43.776Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36a241bc5f"}
+{"ts":"2026-12-20T09:06:43.779Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"39bc651321"}
+{"ts":"2026-12-20T09:06:43.781Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"40d2bd24fb"}
+{"ts":"2026-12-20T09:06:43.783Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"41bfb643c5"}
+{"ts":"2026-12-20T09:06:43.785Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"458b60f276"}
+{"ts":"2026-12-20T09:06:43.787Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"47973cd2ad"}
+{"ts":"2026-12-20T09:06:43.789Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"493cb3eadb"}
+{"ts":"2026-12-20T09:06:43.791Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"49b0e1a430"}
+{"ts":"2026-12-20T09:06:43.793Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"4db01f7ec8"}
+{"ts":"2026-12-20T09:06:43.795Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5ab62faf60"}
+{"ts":"2026-12-20T09:06:43.797Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5dd89d9b3e"}
+{"ts":"2026-12-20T09:06:43.799Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6484f52be7"}
+{"ts":"2026-12-20T09:06:43.802Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"658d8550d6"}
+{"ts":"2026-12-20T09:06:43.804Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6b261adbc3"}
+{"ts":"2026-12-20T09:06:43.806Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"72166fe1a1"}
+{"ts":"2026-12-20T09:06:43.808Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7279b0ef2c"}
+{"ts":"2026-12-20T09:06:43.811Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"76415bc4bf"}
+{"ts":"2026-12-20T09:06:43.813Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7954c9e5d6"}
+{"ts":"2026-12-20T09:06:43.815Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"79a928df5b"}
+{"ts":"2026-12-20T09:06:43.818Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7ab2642941"}
+{"ts":"2026-12-20T09:06:43.820Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"82cc622a0d"}
+{"ts":"2026-12-20T09:06:43.822Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"885c601a66"}
+{"ts":"2026-12-20T09:06:43.825Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"8f8a0fd0dc"}
+{"ts":"2026-12-20T09:06:43.827Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"9391c342d5"}
+{"ts":"2026-12-20T09:06:43.829Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"a601915d4f"}
+{"ts":"2026-12-20T09:06:43.831Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"aea1bae6b6"}
+{"ts":"2026-12-20T09:06:43.834Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b38cc46019"}
+{"ts":"2026-12-20T09:06:43.836Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b55fad7ee5"}
+{"ts":"2026-12-20T09:06:43.838Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c4b23c8935"}
+{"ts":"2026-12-20T09:06:43.840Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c8b5115906"}
+{"ts":"2026-12-20T09:06:43.843Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d44a69bf67"}
+{"ts":"2026-12-20T09:06:43.845Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d9ad904975"}
+{"ts":"2026-12-20T09:06:43.847Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"daf9632ce5"}
+{"ts":"2026-12-20T09:06:43.849Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"e804f1d9f0"}
+{"ts":"2026-12-20T09:06:43.852Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"eb66fd0ab6"}
+{"ts":"2026-12-20T09:06:43.854Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fad71e95bd"}
+{"ts":"2026-12-20T09:06:43.856Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fde99cb714"}
+{"ts":"2026-12-20T09:06:43.859Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0579427f24"}
+{"ts":"2026-12-20T09:06:43.861Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1b62d55f88"}
+{"ts":"2026-12-20T09:06:43.863Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1d1afdbef0"}
+{"ts":"2026-12-20T09:06:43.866Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"240d609d89"}
+{"ts":"2026-12-20T09:06:43.868Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"305e896ca4"}
+{"ts":"2026-12-20T09:06:43.870Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3d1bc0eb11"}
+{"ts":"2026-12-20T09:06:43.873Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"44eda8bd41"}
+{"ts":"2026-12-20T09:06:43.875Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"5251eeea6b"}
+{"ts":"2026-12-20T09:06:43.877Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"626257bd08"}
+{"ts":"2026-12-20T09:06:43.879Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"67c304cffc"}
+{"ts":"2026-12-20T09:06:43.882Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"68eda475c6"}
+{"ts":"2026-12-20T09:06:43.884Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7af6e86f1a"}
+{"ts":"2026-12-20T09:06:43.887Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"8ecb6a4039"}
+{"ts":"2026-12-20T09:06:43.889Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"922677f47f"}
+{"ts":"2026-12-20T09:06:43.891Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"9b30ea8954"}
+{"ts":"2026-12-20T09:06:43.894Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a5f89d2bdc"}
+{"ts":"2026-12-20T09:06:43.896Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"affb345bd4"}
+{"ts":"2026-12-20T09:06:43.898Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"beada629b8"}
+{"ts":"2026-12-20T09:06:43.900Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c147b56ad5"}
+{"ts":"2026-12-20T09:06:43.903Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"cfe14c31a7"}
+{"ts":"2026-12-20T09:06:43.905Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"d7803a0645"}
+{"ts":"2026-12-20T09:06:43.907Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"dd9842d99d"}
+{"ts":"2026-12-20T09:06:43.909Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df7718b9e2"}
+{"ts":"2026-12-20T09:06:43.911Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e2f0785bcd"}
+{"ts":"2026-12-20T09:06:43.913Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e93fbd2a91"}
+{"ts":"2026-12-20T09:06:44.307Z","agent":"crew","kind":"measures_start","detail":"target=timber reliability_rating=4.0 bugs=10 code_smells=39 cognitive_complexity=6377 security_rating=4.0 ncloc=68927 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T09:06:46.623Z","agent":"scout","kind":"scan","detail":"timber: 66 issues, 0 queued, 0 refused (refuse_paths), 66 known, 0 without a file at base"}
+{"ts":"2026-12-20T09:06:47.603Z","key":"1ce61c89ee","kind":"base","agent":"fixer","detail":"base moved to 7ed6dc8d before work started"}
+{"ts":"2026-12-20T09:07:18.055Z","key":"1ce61c89ee","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T09:07:18.068Z","key":"1ce61c89ee","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T09:07:18.074Z","key":"1ce61c89ee","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T09:07:18.091Z","key":"1ce61c89ee","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:07:53.752Z","key":"1ce61c89ee","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=44833"}
+{"ts":"2026-12-20T09:07:53.790Z","key":"1ce61c89ee","kind":"commit","agent":"fixer","detail":"committed 9864b1e7 tirion_self=ok"}
+{"ts":"2026-12-20T09:07:53.815Z","key":"1ce61c89ee","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T09:08:25.303Z","key":"1ce61c89ee","kind":"verify","agent":"verifier","detail":"pass: 5/5 commands ok, 4 skipped defects=9->9"}
+{"ts":"2026-12-20T09:08:25.311Z","key":"1ce61c89ee","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T09:08:25.317Z","key":"1ce61c89ee","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T09:08:33.219Z","key":"1ce61c89ee","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #5 open for 9864b1e7"}
+{"ts":"2026-12-20T09:08:33.226Z","key":"1ce61c89ee","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T09:08:33.828Z","key":"1ce61c89ee","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T09:09:35.838Z","key":"1ce61c89ee","kind":"gate","agent":"verifier","detail":"pr=5 status=OK failed=none"}
+{"ts":"2026-12-20T09:09:36.408Z","key":"1ce61c89ee","kind":"complexity","agent":"verifier","detail":"pr=5 file=src/lib/facts.ts base=6 head=6"}
+{"ts":"2026-12-20T09:09:36.470Z","key":"1ce61c89ee","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 9864b1e7"}
+{"ts":"2026-12-20T09:09:36.520Z","key":"1ce61c89ee","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T09:09:43.970Z","key":"1ce61c89ee","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #5 merged"}
+{"ts":"2026-12-20T09:09:43.977Z","key":"1ce61c89ee","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T09:09:45.574Z","key":"a601915d4f","kind":"base","agent":"fixer","detail":"base moved to ebb579a8 before work started"}
+{"ts":"2026-12-20T09:10:14.433Z","key":"a601915d4f","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T09:10:14.447Z","key":"a601915d4f","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T09:10:14.453Z","key":"a601915d4f","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T09:10:14.469Z","key":"a601915d4f","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:10:51.683Z","key":"a601915d4f","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=49255"}
+{"ts":"2026-12-20T09:10:51.725Z","key":"a601915d4f","kind":"commit","agent":"fixer","detail":"committed 061d2033 tirion_self=ok"}
+{"ts":"2026-12-20T09:10:51.748Z","key":"a601915d4f","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T09:11:22.772Z","key":"a601915d4f","kind":"verify","agent":"verifier","detail":"pass: 5/5 commands ok, 4 skipped defects=9->9"}
+{"ts":"2026-12-20T09:11:22.801Z","key":"a601915d4f","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T09:11:22.808Z","key":"a601915d4f","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T09:11:30.935Z","key":"a601915d4f","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #6 open for 061d2033"}
+{"ts":"2026-12-20T09:11:30.941Z","key":"a601915d4f","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T09:11:31.786Z","key":"a601915d4f","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T09:12:13.587Z","key":"a601915d4f","kind":"gate","agent":"verifier","detail":"pr=6 status=OK failed=none"}
+{"ts":"2026-12-20T09:12:14.038Z","key":"a601915d4f","kind":"complexity","agent":"verifier","detail":"pr=6 file=src/lib/i18n/build.ts base=6 head=12"}
+{"ts":"2026-12-20T09:12:14.078Z","key":"a601915d4f","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 061d2033"}
+{"ts":"2026-12-20T09:12:14.085Z","key":"a601915d4f","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T09:12:21.038Z","key":"a601915d4f","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #6 merged"}
+{"ts":"2026-12-20T09:12:21.071Z","key":"a601915d4f","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T09:12:22.413Z","key":"c4b23c8935","kind":"base","agent":"fixer","detail":"base moved to 098a1cff before work started"}
+{"ts":"2026-12-20T09:12:50.768Z","key":"c4b23c8935","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T09:12:50.804Z","key":"c4b23c8935","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T09:12:50.811Z","key":"c4b23c8935","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T09:12:50.826Z","key":"c4b23c8935","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:13:13.365Z","key":"c4b23c8935","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=38900"}
+{"ts":"2026-12-20T09:13:13.427Z","key":"c4b23c8935","kind":"commit","agent":"fixer","detail":"committed 527d1c96 tirion_self=ok"}
+{"ts":"2026-12-20T09:13:13.449Z","key":"c4b23c8935","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T09:13:57.508Z","key":"c4b23c8935","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T09:13:57.515Z","key":"c4b23c8935","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T09:13:57.520Z","key":"c4b23c8935","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T09:14:05.001Z","key":"c4b23c8935","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #7 open for 527d1c96"}
+{"ts":"2026-12-20T09:14:05.009Z","key":"c4b23c8935","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T09:14:05.688Z","key":"c4b23c8935","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T09:15:07.593Z","key":"c4b23c8935","kind":"gate","agent":"verifier","detail":"pr=7 status=OK failed=none"}
+{"ts":"2026-12-20T09:15:08.062Z","key":"c4b23c8935","kind":"complexity","agent":"verifier","detail":"pr=7 file=orchestrator/src/detail/audit.ts base=94 head=94"}
+{"ts":"2026-12-20T09:15:08.073Z","key":"c4b23c8935","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 527d1c96"}
+{"ts":"2026-12-20T09:15:08.078Z","key":"c4b23c8935","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T09:15:15.447Z","key":"c4b23c8935","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #7 merged"}
+{"ts":"2026-12-20T09:15:15.452Z","key":"c4b23c8935","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T09:15:15.758Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=10 code_smells=38 cognitive_complexity=6383 security_rating=4.0 ncloc=68934 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T09:15:15.764Z","agent":"crew","kind":"finished","detail":"max-issues after 8m34s, 3 issue(s) run"}
+{"ts":"2026-12-20T09:16:13.529Z","agent":"operator","key":"68eda475c6","kind":"requeued","detail":"false regression from a crashed baseline (P12f fixed it)"}
+{"ts":"2026-12-20T09:16:13.579Z","agent":"operator","key":"1b62d55f88","kind":"requeued","detail":"false regression from a crashed baseline (P12f fixed it)"}
+{"ts":"2026-12-20T09:16:13.604Z","agent":"operator","key":"67c304cffc","kind":"requeued","detail":"false regression from a crashed baseline (P12f fixed it)"}
+{"ts":"2026-12-20T09:16:16.145Z","agent":"crew","kind":"sweep","detail":"0 stale Tirion session(s) swept"}
+{"ts":"2026-12-20T09:16:19.754Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"04c53b37c5"}
+{"ts":"2026-12-20T09:16:19.762Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"079306f9a3"}
+{"ts":"2026-12-20T09:16:19.765Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0a95ab5373"}
+{"ts":"2026-12-20T09:16:19.767Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0b369f571b"}
+{"ts":"2026-12-20T09:16:19.769Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0dadacf4cc"}
+{"ts":"2026-12-20T09:16:19.772Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"1b62d55f88"}
+{"ts":"2026-12-20T09:16:19.774Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"2003e6e76d"}
+{"ts":"2026-12-20T09:16:19.776Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"3298a1fc64"}
+{"ts":"2026-12-20T09:16:19.779Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36544e532c"}
+{"ts":"2026-12-20T09:16:19.781Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36a241bc5f"}
+{"ts":"2026-12-20T09:16:19.784Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"39bc651321"}
+{"ts":"2026-12-20T09:16:19.810Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"40d2bd24fb"}
+{"ts":"2026-12-20T09:16:19.813Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"41bfb643c5"}
+{"ts":"2026-12-20T09:16:19.815Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"458b60f276"}
+{"ts":"2026-12-20T09:16:19.817Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"47973cd2ad"}
+{"ts":"2026-12-20T09:16:19.820Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"493cb3eadb"}
+{"ts":"2026-12-20T09:16:19.822Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"49b0e1a430"}
+{"ts":"2026-12-20T09:16:19.824Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"4db01f7ec8"}
+{"ts":"2026-12-20T09:16:19.826Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5ab62faf60"}
+{"ts":"2026-12-20T09:16:19.829Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5dd89d9b3e"}
+{"ts":"2026-12-20T09:16:19.831Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6484f52be7"}
+{"ts":"2026-12-20T09:16:19.833Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"658d8550d6"}
+{"ts":"2026-12-20T09:16:19.835Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"67c304cffc"}
+{"ts":"2026-12-20T09:16:19.837Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"68eda475c6"}
+{"ts":"2026-12-20T09:16:19.839Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6b261adbc3"}
+{"ts":"2026-12-20T09:16:19.842Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"72166fe1a1"}
+{"ts":"2026-12-20T09:16:19.844Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7279b0ef2c"}
+{"ts":"2026-12-20T09:16:19.847Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"76415bc4bf"}
+{"ts":"2026-12-20T09:16:19.849Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7954c9e5d6"}
+{"ts":"2026-12-20T09:16:19.851Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"79a928df5b"}
+{"ts":"2026-12-20T09:16:19.853Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7ab2642941"}
+{"ts":"2026-12-20T09:16:19.856Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"82cc622a0d"}
+{"ts":"2026-12-20T09:16:19.858Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"885c601a66"}
+{"ts":"2026-12-20T09:16:19.860Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"8f8a0fd0dc"}
+{"ts":"2026-12-20T09:16:19.862Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"9391c342d5"}
+{"ts":"2026-12-20T09:16:19.864Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"aea1bae6b6"}
+{"ts":"2026-12-20T09:16:19.866Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b38cc46019"}
+{"ts":"2026-12-20T09:16:19.868Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b55fad7ee5"}
+{"ts":"2026-12-20T09:16:19.870Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c8b5115906"}
+{"ts":"2026-12-20T09:16:19.873Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d44a69bf67"}
+{"ts":"2026-12-20T09:16:19.875Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d9ad904975"}
+{"ts":"2026-12-20T09:16:19.877Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"daf9632ce5"}
+{"ts":"2026-12-20T09:16:19.903Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"e804f1d9f0"}
+{"ts":"2026-12-20T09:16:19.906Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"eb66fd0ab6"}
+{"ts":"2026-12-20T09:16:19.908Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fad71e95bd"}
+{"ts":"2026-12-20T09:16:19.911Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fde99cb714"}
+{"ts":"2026-12-20T09:16:19.913Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0579427f24"}
+{"ts":"2026-12-20T09:16:19.915Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1ce61c89ee"}
+{"ts":"2026-12-20T09:16:19.917Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1d1afdbef0"}
+{"ts":"2026-12-20T09:16:19.919Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"240d609d89"}
+{"ts":"2026-12-20T09:16:19.922Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"305e896ca4"}
+{"ts":"2026-12-20T09:16:19.924Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3d1bc0eb11"}
+{"ts":"2026-12-20T09:16:19.926Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"44eda8bd41"}
+{"ts":"2026-12-20T09:16:19.928Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"5251eeea6b"}
+{"ts":"2026-12-20T09:16:19.930Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"626257bd08"}
+{"ts":"2026-12-20T09:16:19.932Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7af6e86f1a"}
+{"ts":"2026-12-20T09:16:19.934Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"8ecb6a4039"}
+{"ts":"2026-12-20T09:16:19.937Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"922677f47f"}
+{"ts":"2026-12-20T09:16:19.939Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"9b30ea8954"}
+{"ts":"2026-12-20T09:16:19.941Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a5f89d2bdc"}
+{"ts":"2026-12-20T09:16:19.943Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a601915d4f"}
+{"ts":"2026-12-20T09:16:19.945Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"affb345bd4"}
+{"ts":"2026-12-20T09:16:19.948Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"beada629b8"}
+{"ts":"2026-12-20T09:16:19.950Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c147b56ad5"}
+{"ts":"2026-12-20T09:16:19.952Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c4b23c8935"}
+{"ts":"2026-12-20T09:16:19.954Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"cfe14c31a7"}
+{"ts":"2026-12-20T09:16:19.957Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"d7803a0645"}
+{"ts":"2026-12-20T09:16:19.959Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"dd9842d99d"}
+{"ts":"2026-12-20T09:16:19.961Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df7718b9e2"}
+{"ts":"2026-12-20T09:16:19.963Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e2f0785bcd"}
+{"ts":"2026-12-20T09:16:19.965Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e93fbd2a91"}
+{"ts":"2026-12-20T09:16:20.380Z","agent":"crew","kind":"measures_start","detail":"target=timber reliability_rating=4.0 bugs=10 code_smells=37 cognitive_complexity=6383 security_rating=4.0 ncloc=68934 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T09:16:22.894Z","agent":"scout","key":"df11e446d9","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-20T09:16:23.026Z","agent":"scout","kind":"scan","detail":"timber: 64 issues, 1 queued, 0 refused (refuse_paths), 63 known, 0 without a file at base"}
+{"ts":"2026-12-20T09:16:24.114Z","key":"68eda475c6","kind":"base","agent":"fixer","detail":"base moved to 75ad8038 before work started"}
+{"ts":"2026-12-20T09:16:58.443Z","key":"68eda475c6","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T09:16:58.461Z","key":"68eda475c6","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T09:16:58.468Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T09:16:58.483Z","key":"68eda475c6","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:17:12.680Z","key":"68eda475c6","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=134245"}
+{"ts":"2026-12-20T09:17:12.714Z","key":"68eda475c6","kind":"commit","agent":"fixer","detail":"committed 13e2dad0 tirion_self=ok"}
+{"ts":"2026-12-20T09:17:12.739Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T09:17:45.571Z","key":"68eda475c6","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T09:17:45.579Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T09:17:45.584Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T09:17:53.102Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #8 open for 13e2dad0"}
+{"ts":"2026-12-20T09:17:53.108Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T09:17:53.714Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T09:19:16.000Z","key":"68eda475c6","kind":"gate","agent":"verifier","detail":"pr=8 status=OK failed=none"}
+{"ts":"2026-12-20T09:19:16.467Z","key":"68eda475c6","kind":"complexity","agent":"verifier","detail":"pr=8 file=source-scraper/src/report.ts base=51 head=56"}
+{"ts":"2026-12-20T09:19:16.502Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 13e2dad0"}
+{"ts":"2026-12-20T09:19:16.508Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T09:19:23.319Z","key":"68eda475c6","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #8 merged"}
+{"ts":"2026-12-20T09:19:23.325Z","key":"68eda475c6","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T09:19:24.759Z","key":"1b62d55f88","kind":"base","agent":"fixer","detail":"base moved to 9cd0fe57 before work started"}
+{"ts":"2026-12-20T09:19:59.741Z","key":"1b62d55f88","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T09:19:59.812Z","key":"1b62d55f88","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T09:19:59.828Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T09:19:59.848Z","key":"1b62d55f88","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:20:13.222Z","key":"1b62d55f88","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=114470"}
+{"ts":"2026-12-20T09:20:13.289Z","key":"1b62d55f88","kind":"commit","agent":"fixer","detail":"committed a1a33b99 tirion_self=ok"}
+{"ts":"2026-12-20T09:20:13.444Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-20T09:20:45.607Z","key":"1b62d55f88","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-20T09:20:45.612Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-20T09:20:45.619Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-20T09:20:53.119Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #9 open for a1a33b99"}
+{"ts":"2026-12-20T09:20:53.126Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-20T09:20:54.215Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-20T09:22:16.524Z","key":"1b62d55f88","kind":"gate","agent":"verifier","detail":"pr=9 status=OK failed=none"}
+{"ts":"2026-12-20T09:22:16.997Z","key":"1b62d55f88","kind":"complexity","agent":"verifier","detail":"pr=9 file=source-scraper/src/report.ts base=56 head=56"}
+{"ts":"2026-12-20T09:22:17.054Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for a1a33b99"}
+{"ts":"2026-12-20T09:22:17.060Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-20T09:22:28.093Z","key":"1b62d55f88","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #9 merged"}
+{"ts":"2026-12-20T09:22:28.099Z","key":"1b62d55f88","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-20T09:22:29.476Z","key":"67c304cffc","kind":"base","agent":"fixer","detail":"base moved to 08393a43 before work started"}
+{"ts":"2026-12-20T09:23:01.997Z","key":"67c304cffc","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-20T09:23:02.038Z","key":"67c304cffc","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-20T09:23:02.044Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-20T09:23:02.056Z","key":"67c304cffc","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-20T09:23:13.859Z","key":"67c304cffc","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=131739"}
+{"ts":"2026-12-20T09:23:13.892Z","key":"67c304cffc","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"REFUSED","detail":"Tirion made no changes"}
+{"ts":"2026-12-20T09:23:13.897Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-20T09:23:13.907Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-20T09:23:13.915Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-20T09:23:13.924Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-20T09:23:13.933Z","key":"67c304cffc","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-20T09:23:14.236Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=9 code_smells=37 cognitive_complexity=6388 security_rating=4.0 ncloc=68934 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-20T09:23:14.292Z","agent":"crew","kind":"finished","detail":"max-issues after 6m58s, 3 issue(s) run"}
