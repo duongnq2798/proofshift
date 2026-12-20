@@ -156,6 +156,12 @@ function isRetryable(status: number): boolean {
   return status === 429 || status >= 500;
 }
 
+function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url.charCodeAt(end - 1) === 47) end--;
+  return url.slice(0, end);
+}
+
 function trimDescription(html: string): string {
   return html.length > MAX_RULE_DESC ? html.slice(0, MAX_RULE_DESC) : html;
 }
@@ -167,7 +173,7 @@ export class SonarClient {
   private readonly sleep: (ms: number) => Promise<void>;
 
   constructor(options: SonarClientOptions = {}) {
-    this.baseUrl = (options.baseUrl ?? DEFAULT_SONAR_URL).replace(/\/+$/, "");
+    this.baseUrl = stripTrailingSlashes(options.baseUrl ?? DEFAULT_SONAR_URL);
     this.token = options.token ? options.token : undefined;
     this.fetchImpl = options.fetch ?? globalThis.fetch;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
