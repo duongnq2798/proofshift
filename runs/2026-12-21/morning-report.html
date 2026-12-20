@@ -49,27 +49,28 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <body>
 <main>
 <p class="eyebrow">Night-shift handover · 2026-12-21</p>
-<h1>3 crew runs, 17m58s of work · 4 PRs merged · 4 Sonar issues closed · 18 refused · 35 still open · no crashes · $0.28 + unknown</h1>
+<h1>4 crew runs, 21m00s of work · 5 PRs merged · 5 Sonar issues closed · 19 refused · 35 still open · no crashes · $0.34 + unknown</h1>
 <section>
 <h2>Needs you</h2>
 <ul>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">S4036 in orchestrator/src/executors.ts: needs a human decision: PATH handling in executors.ts</a></li>
-<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">S4036 in src/verify.ts: needs a human decision: PATH handling in verify.ts</a></li>
 </ul>
-<p>6 more items below; we kept this list to 3.</p>
+<p>7 more items below; we kept this list to 3.</p>
 </section>
 <section>
 <h2>What shipped</h2>
-<p>We merged 4 PRs.</p>
+<p>We merged 5 PRs.</p>
 <table>
 <tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/14">#14</a></td><td>S8786</td><td>orchestrator/src/research/pipeline.ts</td><td>61 → 61 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/15">#15</a></td><td>S8786</td><td>orchestrator/src/research/pipeline.ts</td><td>61 → 61 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/16">#16</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>75 → 75 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.10</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/17">#17</a></td><td>S8786</td><td>src/lib/facts.ts</td><td>6 → 12 (+6)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.08</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/18">#18</a></td><td>S2871</td><td>src/report.ts</td><td>31 → 31 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
 </table>
-<p>12 PRs merged on earlier days are in those days' reports.</p>
+<p>25 PRs merged on earlier days are in those days' reports.</p>
 <p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
 </section>
 <section>
@@ -86,6 +87,18 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td>reliability_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
 <tr><td>security_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
 </table>
+<h3>proofshift</h3>
+<table>
+<tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>ncloc</td><td>15993</td><td>15993</td><td>0</td></tr>
+<tr><td>bugs</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>vulnerabilities</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>code_smells</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>cognitive_complexity</td><td>1354</td><td>1354</td><td>0</td></tr>
+<tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
+<tr><td>reliability_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
+<tr><td>security_rating</td><td>B</td><td>B</td><td>unchanged</td></tr>
+</table>
 <p>After is Sonar's latest analysis of the base branch when the shift ended. Merges Sonar had not analysed yet are not in it.</p>
 </section>
 <section>
@@ -101,11 +114,12 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 </section>
 <section>
 <h2>What we refused to touch</h2>
-<p>We left 18 issues alone.</p>
+<p>We left 19 issues alone.</p>
 <ul>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufF&amp;open=AaKNU-fcJ7EgO8WESufF">0579427f24 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">1d1afdbef0 · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">46fa62741b, 305e896ca4 · S4036 in orchestrator/src/executors.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">4bab417fb1, 0e4b726ae5, 3b6923f5d3 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">3d1bc0eb11 · S2871 in model-builder/src/check.ts — needs a human: rules: next to a refused path (model-builder/src/check.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue6&amp;open=AaKNU-fQJ7EgO8WESue6">5251eeea6b · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue5&amp;open=AaKNU-fQJ7EgO8WESue5">626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
@@ -127,22 +141,23 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <h2>Receipt</h2>
 <table>
 <tr><th>What</th><th>Value</th></tr>
-<tr><td>Crew runs</td><td>3 runs</td></tr>
+<tr><td>Crew runs</td><td>4 runs</td></tr>
 <tr><td>Run 1</td><td>05:23 → 05:25 (1m35s), ended by max-issues</td></tr>
 <tr><td>Run 2</td><td>05:31 → 05:38 (6m23s), ended by max-issues</td></tr>
 <tr><td>Run 3</td><td>05:42 → 05:52 (10m00s), ended by max-issues</td></tr>
-<tr><td>Working time (sum of the crew runs)</td><td>17m58s</td></tr>
-<tr><td>First event to last event (includes idle time between runs)</td><td>28m35s</td></tr>
+<tr><td>Run 4</td><td>06:31 → 06:34 (3m01s), ended by max-issues</td></tr>
+<tr><td>Working time (sum of the crew runs)</td><td>21m00s</td></tr>
+<tr><td>First event to last event (includes idle time between runs)</td><td>1h11m</td></tr>
 <tr><td>Down after a crash</td><td>0s</td></tr>
-<tr><td>Waiting on SonarQube</td><td>3m33s</td></tr>
-<tr><td>Working vs waiting (time we were up)</td><td>80% working, 20% waiting</td></tr>
-<tr><td>Tirion runs</td><td>8</td></tr>
+<tr><td>Waiting on SonarQube</td><td>4m21s</td></tr>
+<tr><td>Working vs waiting (time we were up)</td><td>79% working, 21% waiting</td></tr>
+<tr><td>Tirion runs</td><td>9</td></tr>
 <tr><td>Triage</td><td>model</td></tr>
-<tr><td>Omega triage calls</td><td>7</td></tr>
-<tr><td>Omega (triage)</td><td>$0.03 · 20564 tokens</td></tr>
-<tr><td>Tirion</td><td>$0.25 known + 4 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Omega triage calls</td><td>9</td></tr>
+<tr><td>Omega (triage)</td><td>$0.04 · 26211 tokens</td></tr>
+<tr><td>Tirion</td><td>$0.30 known + 4 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only)</td></tr>
 <tr><td>Runs with unknown cost</td><td>4 (Tirion left no result file; the budget counted $0.25 for each)</td></tr>
-<tr><td>Total spend</td><td>$0.28 + unknown</td></tr>
+<tr><td>Total spend</td><td>$0.34 + unknown</td></tr>
 </table>
 </section>
 </main>
