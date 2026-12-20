@@ -255,24 +255,24 @@ export async function changedFiles(worktree: string, baseSha: string): Promise<s
   return [...all].filter((file) => !isSetupArtifact(file)).sort((a, b) => a.localeCompare(b));
 }
 
+/** Returns the regex piece for the token at `index` and the number of glob characters it consumed. */
 function globToken(glob: string, index: number): [string, number] {
   const char = glob.charAt(index);
-  if (char === "?") return ["[^/]", index];
-  if (char !== "*") return [escapeRegExp(char), index];
-  if (glob.charAt(index + 1) !== "*") return ["[^/]*", index];
-  if (glob.charAt(index + 2) === "/") return ["(?:.*/)?", index + 2];
-  return [".*", index + 1];
+  if (char === "?") return ["[^/]", 1];
+  if (char !== "*") return [escapeRegExp(char), 1];
+  if (glob.charAt(index + 1) !== "*") return ["[^/]*", 1];
+  if (glob.charAt(index + 2) === "/") return ["(?:.*/)?", 3];
+  return [".*", 2];
 }
 
 function globToRegExp(glob: string): RegExp {
   const normalized = glob.replace(/^\.\//, "");
   const pattern = normalized.endsWith("/") ? `${normalized}**` : normalized;
   let source = "";
-  let index = 0;
-  while (index < pattern.length) {
-    const [piece, last] = globToken(pattern, index);
+  for (let index = 0, width = 1; index < pattern.length; index += width) {
+    const [piece, consumed] = globToken(pattern, index);
     source += piece;
-    index = last + 1;
+    width = consumed;
   }
   return new RegExp(`^${source}$`);
 }
