@@ -192,10 +192,10 @@ export function buildFixPrompt(issue: SonarIssue, rule: SonarRule, target: FixTa
 }
 
 export function parseStructured(finalText: string): TirionStructured | undefined {
-  const blocks = [...finalText.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)];
+  const blocks = [...finalText.matchAll(/```(?:json)?([\s\S]*?)```/g)];
   for (const block of blocks.reverse()) {
     try {
-      const parsed = StructuredSchema.safeParse(JSON.parse(block[1] ?? ""));
+      const parsed = StructuredSchema.safeParse(JSON.parse((block[1] ?? "").trim()));
       if (parsed.success) return parsed.data;
     } catch {
       // not JSON; try the previous block
