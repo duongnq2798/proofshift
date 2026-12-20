@@ -1,7 +1,7 @@
 import { execFile, type ExecException } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { z } from "zod";
@@ -49,6 +49,8 @@ export interface VerifyItemResult {
   baseline?: BaselineRecord;
   newDefects?: string[];
   reason?: string;
+  /** The command could not be judged: its environment is broken (not a code defect). Never `ok`. */
+  error?: string;
 }
 
 export interface VerifyOutcome {
@@ -56,6 +58,8 @@ export interface VerifyOutcome {
   results: VerifyItemResult[];
   /** Commands left out because the diff does not touch their package. */
   skipped: string[];
+  /** Set when a run was broken (baseline or head): the gate could not run, which is not a regression. */
+  error?: string;
 }
 
 export interface CommandOutput {
@@ -69,6 +73,8 @@ export type CommandRunner = (cmd: string, cwd: string, timeoutMs: number) => Pro
 
 export interface BaseCheckout {
   dir: string;
+  /** Links the worktree's installed dependencies into the checkout again. */
+  relink?(): Promise<void>;
   dispose(): Promise<void>;
 }
 
@@ -170,6 +176,42 @@ export function extractDefects(output: string): DefectSet {
   return { count, lines: [...lines].sort((a, b) => a.localeCompare(b)) };
 }
 
+// ------------------------------------------------------- broken runs
+
+const ENV_FAILURES: readonly RegExp[] = [
+  /ERR_MODULE_NOT_FOUND/,
+  /Cannot find module/i,
+  /Cannot find package/i,
+  /command not found/i,
+  /\bspawn\s+\S+\s+ENOENT\b/,
+  /^bash: .*No such file or directory/,
+];
+const TS_DIAGNOSTIC = /\berror TS\d+/;
+const TIMED_OUT = /timed out after \d+ ms/;
+const SILHOUETTE_ITEM = /silhouette/i;
+const SILHOUETTE_SUMMARY = /Silhouette gate\s+\w+\s+for\s+\S+?:\s*\d+\s+audit\(s\),\s*\d+\s+defect\(s\)/i;
+
+/** The first line that shows an environment failure (missing module or command), not a code defect. */
+export function environmentFailure(text: string): string | undefined {
+  const found = stripAnsi(text)
+    .split(/\r?\n/)
+    .find((line) => !TS_DIAGNOSTIC.test(line) && ENV_FAILURES.some((pattern) => pattern.test(line.trim())));
+  return found?.trim().slice(0, MAX_LINE_CHARS);
+}
+
+/** Why a run is broken (so it says nothing about the code), or undefined for a healthy run. */
+export function brokenReason(item: VerifyItem, out: CommandOutput): string | undefined {
+  if (out.exitCode === TIMEOUT_EXIT_CODE) {
+    return stripAnsi(out.output).split(/\r?\n/).findLast((line) => TIMED_OUT.test(line))?.trim() ?? "timed out";
+  }
+  const failure = environmentFailure(out.output);
+  if (failure !== undefined) return failure;
+  if (SILHOUETTE_ITEM.test(item.cmd) && out.exitCode !== 0 && !SILHOUETTE_SUMMARY.test(out.output)) {
+    return `no summary line in the output (exit code ${out.exitCode})`;
+  }
+  return undefined;
+}
+
 export interface Judgement {
   ok: boolean;
   newDefects: string[];
@@ -264,11 +306,17 @@ export function baselineFile(baselineDir: string, baseSha: string, item: VerifyI
   return path.join(baselineDir, baseSha, `${commandHash(item)}.json`);
 }
 
+/** A baseline saved from a crashed run: its lines show an environment failure, or it timed out. */
+function isBrokenBaseline(record: BaselineRecord): boolean {
+  return record.exitCode === TIMEOUT_EXIT_CODE || environmentFailure(record.lines.join("\n")) !== undefined;
+}
+
 async function readBaseline(file: string): Promise<BaselineRecord | undefined> {
   try {
-    return BaselineSchema.parse(JSON.parse(await readFile(file, "utf8")));
+    const record = BaselineSchema.parse(JSON.parse(await readFile(file, "utf8")));
+    return isBrokenBaseline(record) ? undefined : record; // missing, corrupt or crashed: record it again
   } catch {
-    return undefined; // missing or corrupt: record it again
+    return undefined;
   }
 }
 
@@ -281,8 +329,18 @@ async function writeBaseline(file: string, record: BaselineRecord): Promise<void
 
 // -------------------------------------------------------- base checkout
 
+/** Directories one level below `root` (not hidden, not `node_modules`). */
+async function subdirectories(root: string): Promise<string[]> {
+  const entries = await readdir(root, { withFileTypes: true }).catch(() => []);
+  return entries
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules")
+    .map((entry) => entry.name);
+}
+
+/** Links `node_modules` of the root, of every installed package one level down, and of `packages`. */
 async function linkDependencies(worktree: string, checkout: string, packages: readonly string[]): Promise<void> {
-  for (const pkg of ["", ...packages]) {
+  const dirs = new Set(["", ...(await subdirectories(worktree)), ...packages]);
+  for (const pkg of dirs) {
     const source = path.join(worktree, pkg, "node_modules");
     const target = path.join(checkout, pkg, "node_modules");
     if (existsSync(source) && !existsSync(target) && existsSync(path.dirname(target))) {
@@ -312,6 +370,7 @@ export async function checkoutBase(
   }
   return {
     dir,
+    relink: () => linkDependencies(worktree, dir, packages),
     dispose: async () => {
       await defaultRunner("git", ["worktree", "remove", "--force", dir], { cwd: worktree }).catch(() => undefined);
       await rm(tmp, { recursive: true, force: true });
@@ -350,25 +409,43 @@ function inDir(root: string, item: VerifyItem): string {
   return path.resolve(root, item.cwd ?? ".");
 }
 
-async function recordBaseline(item: VerifyItem, ctx: RunContext): Promise<BaselineRecord> {
+type BaselineResult = { record: BaselineRecord } | { broken: string };
+
+/** Runs the command in the base checkout; a broken run is retried once with the dependencies linked again. */
+async function runInBase(item: VerifyItem, ctx: RunContext): Promise<{ out: CommandOutput; broken?: string }> {
   const checkout = await ctx.base.get();
-  const out = await ctx.run(item.cmd, inDir(checkout.dir, item), ctx.timeoutMs);
+  const attempt = async (): Promise<{ out: CommandOutput; broken?: string }> => {
+    const out = await ctx.run(item.cmd, inDir(checkout.dir, item), ctx.timeoutMs);
+    const broken = brokenReason(item, out);
+    return broken === undefined ? { out } : { out, broken };
+  };
+  const first = await attempt();
+  if (first.broken === undefined) return first;
+  await checkout.relink?.();
+  return attempt();
+}
+
+async function recordBaseline(item: VerifyItem, ctx: RunContext): Promise<BaselineResult> {
+  const { out, broken } = await runInBase(item, ctx);
+  if (broken !== undefined) return { broken };
   return {
-    cmd: item.cmd,
-    baseSha: ctx.options.baseSha,
-    exitCode: out.exitCode,
-    recordedAt: (ctx.options.now?.() ?? new Date()).toISOString(),
-    ...extractDefects(out.output),
+    record: {
+      cmd: item.cmd,
+      baseSha: ctx.options.baseSha,
+      exitCode: out.exitCode,
+      recordedAt: (ctx.options.now?.() ?? new Date()).toISOString(),
+      ...extractDefects(out.output),
+    },
   };
 }
 
-/** The baseline for this command at this base sha: read from disk, or recorded once and saved. */
-async function baselineFor(item: VerifyItem, ctx: RunContext): Promise<BaselineRecord> {
+/** The baseline for this command at this base sha: read from disk, or recorded once and saved. A broken one is never saved. */
+async function baselineFor(item: VerifyItem, ctx: RunContext): Promise<BaselineResult> {
   const file = baselineFile(ctx.options.baselineDir, ctx.options.baseSha, item);
   const existing = await readBaseline(file);
-  if (existing !== undefined) return existing;
+  if (existing !== undefined) return { record: existing };
   const recorded = await recordBaseline(item, ctx);
-  await writeBaseline(file, recorded);
+  if ("record" in recorded) await writeBaseline(file, recorded.record);
   return recorded;
 }
 
@@ -384,13 +461,21 @@ function resultOf(item: VerifyItem, out: CommandOutput, extra: Partial<VerifyIte
   };
 }
 
+function errorResult(item: VerifyItem, out: CommandOutput, error: string): VerifyItemResult {
+  return resultOf(item, out, { error, reason: error });
+}
+
 async function runItem(item: VerifyItem, ctx: RunContext): Promise<VerifyItemResult> {
   const out = await ctx.run(item.cmd, inDir(ctx.worktree, item), ctx.timeoutMs);
   if (item.mode === "pass") {
     return resultOf(item, out, { ok: out.exitCode === 0, ...(out.exitCode === 0 ? {} : { reason: `exit code ${out.exitCode}` }) });
   }
+  const headBroken = brokenReason(item, out);
+  if (headBroken !== undefined) return errorResult(item, out, `head run broken: ${headBroken}`);
   const head = { ...extractDefects(out.output), exitCode: out.exitCode };
-  const baseline = await baselineFor(item, ctx);
+  const found = await baselineFor(item, ctx);
+  if ("broken" in found) return errorResult(item, out, `baseline broken: ${found.broken}`);
+  const baseline = found.record;
   const judgement = judgeNoRegression(head, baseline);
   return resultOf(item, out, {
     ok: judgement.ok,
@@ -417,7 +502,7 @@ export async function runVerify(
   const changed = options.changedFiles ?? (await changedFiles(worktree, options.baseSha));
   const expanded = items.map((item) => expandItem(item, options.vars));
   const { selected, skipped } = selectItems(expanded, changed, options.all ?? false);
-  const packages = selected.flatMap((item) => itemPackage(item) ?? []);
+  const packages = expanded.flatMap((item) => itemPackage(item) ?? []);
   const ctx: RunContext = {
     worktree,
     options,
@@ -429,9 +514,19 @@ export async function runVerify(
   };
   const results: VerifyItemResult[] = [];
   try {
-    for (const item of selected) results.push(await runItem(item, ctx));
+    for (const item of selected) {
+      const result = await runItem(item, ctx);
+      results.push(result);
+      if (result.error !== undefined) break; // the gate cannot judge anything more
+    }
   } finally {
     await ctx.base.dispose();
   }
-  return { ok: results.every((result) => result.ok), results, skipped: skipped.map((item) => item.cmd) };
+  const error = results.find((result) => result.error !== undefined)?.error;
+  return {
+    ok: error === undefined && results.every((result) => result.ok),
+    results,
+    skipped: skipped.map((item) => item.cmd),
+    ...(error === undefined ? {} : { error }),
+  };
 }

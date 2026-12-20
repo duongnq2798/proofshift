@@ -1,12 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   baselineFile,
+  brokenReason,
   checkoutBase,
   defaultCommandRunner,
+  environmentFailure,
   expandVars,
   extractDefects,
   itemPackage,
@@ -310,6 +312,105 @@ describe("runVerify no-regression mode", () => {
   });
 });
 
+const MODULE_NOT_FOUND =
+  "Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@sentry/node' imported from /tmp/proofshift-base-68eda475c6-x/base/orchestrator/src/instrument.ts\n";
+
+describe("broken runs", () => {
+  const item = noRegression(SILHOUETTE_CMD);
+  const run = (exitCode: number, output: string) => ({ exitCode, output, durationMs: 1 });
+
+  it("recognizes an environment failure, not a TypeScript diagnostic", () => {
+    expect(environmentFailure(MODULE_NOT_FOUND)).toContain("ERR_MODULE_NOT_FOUND");
+    expect(environmentFailure("Cannot find module './x.js'")).toBeDefined();
+    expect(environmentFailure("bash: tsx: command not found")).toBeDefined();
+    expect(environmentFailure("Error: spawn make ENOENT")).toBeDefined();
+    expect(environmentFailure("bash: line 1: cd: orchestrator: No such file or directory")).toBeDefined();
+    expect(environmentFailure("src/a.ts(1,1): error TS2307: Cannot find module './x.js'")).toBeUndefined();
+    expect(environmentFailure(silhouette(8))).toBeUndefined();
+  });
+
+  it("calls a timeout, an environment failure and a missing summary line broken", () => {
+    expect(brokenReason(item, run(124, "x\ntimed out after 600000 ms"))).toBe("timed out after 600000 ms");
+    expect(brokenReason(item, run(1, MODULE_NOT_FOUND))).toContain("Cannot find package");
+    expect(brokenReason(item, run(1, "make: *** [monument/silhouette-gate] Error 2"))).toContain("no summary line");
+    expect(brokenReason(item, run(1, silhouette(8)))).toBeUndefined();
+    expect(brokenReason(item, run(0, "all clear"))).toBeUndefined();
+    expect(brokenReason(noRegression("npm test"), run(1, "FAIL a.test.ts"))).toBeUndefined();
+  });
+
+  it("does not save a crashed baseline, and says error instead of fail", async () => {
+    const h = harness({ [SILHOUETTE_CMD]: { head: [1, silhouette(8)], base: [1, MODULE_NOT_FOUND] } });
+    const outcome = await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], h.options);
+    expect(outcome.ok).toBe(false);
+    expect(outcome.error).toMatch(/^baseline broken: Error \[ERR_MODULE_NOT_FOUND\]/);
+    expect(outcome.results[0]?.error).toBe(outcome.error);
+    expect(existsSync(path.join(tmp, "baselines", BASE_SHA))).toBe(false);
+  });
+
+  it("retries a broken baseline once after linking dependencies again", async () => {
+    const relink = vi.fn(async () => undefined);
+    const h = harness({ [SILHOUETTE_CMD]: { head: [1, silhouette(8)] } });
+    h.checkout.mockResolvedValue({ dir: BASE_DIR, relink, dispose: async () => undefined });
+    let baseRuns = 0;
+    h.run.mockImplementation(async (_cmd, cwd) => {
+      if (!cwd.startsWith(BASE_DIR)) return run(1, silhouette(8));
+      baseRuns += 1;
+      return baseRuns === 1 ? run(1, MODULE_NOT_FOUND) : run(1, silhouette(8));
+    });
+    const outcome = await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], h.options);
+    expect(outcome.ok).toBe(true);
+    expect(relink).toHaveBeenCalledTimes(1);
+    expect(baseRuns).toBe(2);
+    expect(readdirSync(path.join(tmp, "baselines", BASE_SHA))).toHaveLength(1);
+  });
+
+  it("relinks and retries once, then gives up on a baseline that stays broken", async () => {
+    const relink = vi.fn(async () => undefined);
+    const h = harness({ [SILHOUETTE_CMD]: { head: [1, silhouette(8)], base: [1, MODULE_NOT_FOUND] } });
+    h.checkout.mockResolvedValue({ dir: BASE_DIR, relink, dispose: async () => undefined });
+    await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], h.options);
+    expect(relink).toHaveBeenCalledTimes(1);
+    expect(h.run.mock.calls.filter(([, cwd]) => cwd.startsWith(BASE_DIR))).toHaveLength(2);
+  });
+
+  it("ignores a bad baseline already on disk and records it again", async () => {
+    const h = harness({ [SILHOUETTE_CMD]: { head: [1, silhouette(8)], base: [1, silhouette(8)] } });
+    const bad = extractDefects(MODULE_NOT_FOUND);
+    expect(bad.lines.length).toBeGreaterThan(0); // the crash was parsed as a defect, as in the real run
+    const file = baselineFile(h.options.baselineDir, BASE_SHA, noRegression(SILHOUETTE_CMD));
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(
+      file,
+      JSON.stringify({ cmd: SILHOUETTE_CMD, baseSha: BASE_SHA, exitCode: 1, recordedAt: "2026-12-20T03:00:00.000Z", ...bad, count: 2 }),
+    );
+    const outcome = await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], h.options);
+    expect(outcome.ok).toBe(true);
+    expect(outcome.results[0]?.baseline?.count).toBe(8);
+    expect(h.checkout).toHaveBeenCalledTimes(1);
+    expect(readFileSync(file, "utf8")).toContain('"count": 8');
+  });
+
+  it("still fails a real regression from 8 to 9 defects when both runs are healthy", async () => {
+    const h = harness({ [SILHOUETTE_CMD]: { head: [1, silhouette(9)], base: [1, silhouette(8)] } });
+    const outcome = await runVerify(WORKTREE, [noRegression(SILHOUETTE_CMD)], h.options);
+    expect(outcome.ok).toBe(false);
+    expect(outcome.error).toBeUndefined();
+    expect(outcome.results[0]?.reason).toBe("defect count grew from 8 to 9");
+  });
+
+  it("calls a broken head run an error, not a regression, and stops there", async () => {
+    const h = harness({
+      [SILHOUETTE_CMD]: { head: [1, MODULE_NOT_FOUND], base: [1, silhouette(8)] },
+      "npm run lint": { head: "ok" },
+    });
+    const items = [noRegression(SILHOUETTE_CMD), pass("npm run lint")];
+    const outcome = await runVerify(WORKTREE, items, h.options);
+    expect(outcome.error).toMatch(/^head run broken: /);
+    expect(outcome.results).toHaveLength(1);
+    expect(h.checkout).not.toHaveBeenCalled();
+  });
+});
+
 describe("outputTail", () => {
   it("keeps the last lines and strips colors", () => {
     const text = Array.from({ length: 100 }, (_, i) => `\u001b[32mline ${i}\u001b[0m`).join("\n");
@@ -360,5 +461,30 @@ describe("checkoutBase", () => {
     expect(existsSync(checkout.dir)).toBe(false);
     expect(sh(repo, "worktree", "list")).not.toContain("proofshift-base");
     expect(existsSync(path.join(repo, "pkg", "node_modules", "dep.txt"))).toBe(true);
+  });
+
+  it("links every installed package, not only the ones the diff touches", async () => {
+    const repo = path.join(tmp, "repo2");
+    for (const pkg of ["orchestrator", "source-scraper", "docs"]) mkdirSync(path.join(repo, pkg), { recursive: true });
+    sh(repo, "init", "-q", "-b", "main");
+    sh(repo, "config", "user.email", "t@example.test");
+    sh(repo, "config", "user.name", "t");
+    for (const pkg of ["orchestrator", "source-scraper", "docs"]) writeFileSync(path.join(repo, pkg, "a.txt"), "base\n");
+    sh(repo, "add", "-A");
+    sh(repo, "commit", "-q", "-m", "base");
+    const baseSha = sh(repo, "rev-parse", "HEAD");
+    for (const pkg of ["orchestrator", "source-scraper"]) {
+      mkdirSync(path.join(repo, pkg, "node_modules", "dep"), { recursive: true });
+      writeFileSync(path.join(repo, pkg, "node_modules", "dep", "index.js"), pkg);
+    }
+
+    const checkout = await checkoutBase(repo, baseSha, "k2", ["source-scraper"]);
+    try {
+      expect(readFileSync(path.join(checkout.dir, "orchestrator", "node_modules", "dep", "index.js"), "utf8")).toBe("orchestrator");
+      expect(readFileSync(path.join(checkout.dir, "source-scraper", "node_modules", "dep", "index.js"), "utf8")).toBe("source-scraper");
+      expect(existsSync(path.join(checkout.dir, "docs", "node_modules"))).toBe(false);
+    } finally {
+      await checkout.dispose();
+    }
   });
 });

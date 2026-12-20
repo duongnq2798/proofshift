@@ -96,6 +96,7 @@ function formatSonarGate(view: IssueView): string {
 function formatBehaviorGate(view: IssueView): string {
   const event = view.events.findLast((item) => item.kind === "verify");
   if (event === undefined) return UNKNOWN;
+  if (event.detail.startsWith("error")) return "could not run";
   if (!event.detail.startsWith("pass")) return "fail";
   const defects = parseKeyValues(event.detail).get("defects");
   return defects === undefined ? "pass" : `pass, no-regression ${defects.replace("->", " → ")} defects`;

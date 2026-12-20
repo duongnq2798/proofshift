@@ -614,6 +614,24 @@ describe("retries", () => {
     expect(f.ops.mergePr).not.toHaveBeenCalled();
   });
 
+  it("refuses a gate that could not run, without calling Tirion again or counting an attempt", async () => {
+    const world = makeWorld();
+    const error = "baseline broken: Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@sentry/node'";
+    world.verifyOutcomes = [{ ok: false, results: [{ ...verifyResult(false), error, reason: error }], skipped: [], error }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({
+      state: "REFUSED",
+      attempt: 0,
+      refusedReason: `behavior gate could not run: ${error}`,
+    });
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(1);
+    expect(transitions(world)).not.toContain("TIRION_RUNNING>LOCAL_VERIFY_FAILED");
+    expect(world.ledger.find((e) => e.kind === "verify")?.detail).toMatch(/^error: /);
+    expect(f.ops.pushBranch).not.toHaveBeenCalled();
+  });
+
   it("refuses after gate failures once the retries are used up", async () => {
     const world = makeWorld();
     world.gateFor = () => "ERROR";

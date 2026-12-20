@@ -245,6 +245,16 @@ function defectSummary(outcome: VerifyOutcome): string {
   return ` defects=${base}->${head}`;
 }
 
+/** What the refusal says when the gate could not run; the report and `requeue` key on this prefix. */
+export function gateErrorNote(error: string): string {
+  return `behavior gate could not run: ${error}`;
+}
+
+function verdictOf(outcome: VerifyOutcome): string {
+  if (outcome.error !== undefined) return "error";
+  return outcome.ok ? "pass" : "fail";
+}
+
 function failureNote(outcome: VerifyOutcome): string {
   const failed = outcome.results.filter((result) => !result.ok).map((result) => result.cmd);
   return `behavior gate failed: ${failed.join("; ")}`;
@@ -521,6 +531,8 @@ export class IssueRun {
       if (this.record.state !== "TIRION_RUNNING") return;
       const outcome = await this.runBehaviorGate();
       if (outcome.ok) return this.move("LOCAL_VERIFIED", "behavior gate passed");
+      // A gate that could not run says nothing about the change: no Tirion retry, no counted attempt.
+      if (outcome.error !== undefined) return this.move("REFUSED", gateErrorNote(outcome.error));
       await this.patchArtifacts({ feedback: formatVerifyFeedback(outcome) });
       await this.move("LOCAL_VERIFY_FAILED", failureNote(outcome));
       if (!(await this.retryOrRefuse())) return;
@@ -536,7 +548,10 @@ export class IssueRun {
     const outcome = await this.runBehaviorGate();
     await this.patchArtifacts({ reverify: false });
     if (outcome.ok) return true;
-    await this.retire(`behavior gate failed after rebasing onto ${shortSha(this.record.baseSha)}: ${failureNote(outcome)}`);
+    const rebased = `after rebasing onto ${shortSha(this.record.baseSha)}`;
+    await this.retire(
+      outcome.error === undefined ? `behavior gate failed ${rebased}: ${failureNote(outcome)}` : `${gateErrorNote(outcome.error)} ${rebased}`,
+    );
     return false;
   }
 
@@ -555,7 +570,7 @@ export class IssueRun {
       kind: "verify",
       agent: "verifier",
       detail:
-        `${outcome.ok ? "pass" : "fail"}: ${passed}/${outcome.results.length} commands ok, ${outcome.skipped.length} skipped` +
+        `${verdictOf(outcome)}: ${passed}/${outcome.results.length} commands ok, ${outcome.skipped.length} skipped` +
         defectSummary(outcome),
     });
     return outcome;

@@ -268,6 +268,23 @@ describe("unknown values", () => {
     );
   });
 
+  it("lists a refusal because the behavior gate could not run under what broke", () => {
+    const input = reportFixture();
+    const refused: LedgerEvent = {
+      ts: "2026-12-23T04:30:00.000Z",
+      agent: "verifier",
+      key: "e5e5e5e5e5",
+      kind: "transition",
+      from: "TIRION_RUNNING",
+      to: "REFUSED",
+      detail: "behavior gate could not run: baseline broken: Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@sentry/node'",
+    };
+    const { markdown } = buildReport({ ...input, events: [...input.events, refused] });
+    expect(section(markdown, "What broke, and what we did about it")).toContain(
+      "S4144 in src/auth.ts: behavior gate could not run: baseline broken: Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@sentry/node'. Refused without a Tirion retry; an operator can requeue it.",
+    );
+  });
+
   it("labels a sample", () => {
     const built = buildReport({ ...reportFixture(), banner: "Sample built from test data." });
     expect(built.markdown).toContain("> Sample built from test data.");

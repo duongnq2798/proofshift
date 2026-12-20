@@ -338,6 +338,20 @@ function permissionEntries(night: Night): Entry[] {
   });
 }
 
+const GATE_COULD_NOT_RUN = "behavior gate could not run:";
+
+/** A refusal because the behavior gate itself broke (crashed baseline, missing tool): an operator can `requeue` it. */
+function gateErrorEntries(night: Night): Entry[] {
+  return night.events
+    .filter((event) => event.kind === "transition" && event.to === "REFUSED" && event.detail.startsWith(GATE_COULD_NOT_RUN))
+    .map((event) => {
+      const view = night.views.find((item) => item.key === event.key);
+      const who = view === undefined ? (event.key ?? "unknown issue") : describeIssue(view);
+      const text = `${who}: ${oneLine(event.detail)}. Refused without a Tirion retry; an operator can requeue it.`;
+      return { at: timeOf(event), time: clock(night, timeOf(event)), text, ...(view === undefined ? {} : link(issueHref(night, view))) };
+    });
+}
+
 /** The operator moved a REFUSED issue back to QUEUED (`crew requeue`), with a reason. */
 function requeueEntries(night: Night): Entry[] {
   return night.events
@@ -417,6 +431,7 @@ function broke(night: Night): Section {
     ...night.crashes.flatMap((crash) => crashEntries(night, crash)),
     ...setbacks(night.views).map((item) => setbackEntry(night, item)),
     ...permissionEntries(night),
+    ...gateErrorEntries(night),
     ...requeueEntries(night),
     ...retirementEntries(night),
     ...errorEntries(night),
