@@ -49,7 +49,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <body>
 <main>
 <p class="eyebrow">Night-shift handover · 2026-12-20</p>
-<h1>13 crew runs, 1h33m of work · 23 Sonar issues fixed (25 PRs merged, 2 of them duplicate no-ops) · 17 refused · 39 still open · 1 resolved upstream · 3 crashes at 16:37, 16:47 and 16:58, resumed cleanly · $2.29 + unknown</h1>
+<h1>13 crew runs, 1h33m of work · 25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges · 20 refused · 33 still open · 1 resolved upstream · 3 crashes at 16:37, 16:47 and 16:58, resumed cleanly · $2.29 + unknown</h1>
 <section>
 <h2>Needs you</h2>
 <ul>
@@ -57,22 +57,22 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
 </ul>
-<p>5 more items below; we kept this list to 3.</p>
+<p>8 more items below; we kept this list to 3.</p>
 </section>
 <section>
 <h2>What shipped</h2>
-<p>We merged 25 PRs: 23 fixed a Sonar issue, 2 were duplicates of an earlier merge and changed nothing.</p>
+<p>We merged 25 PRs: 22 closed a Sonar issue, 1 did not close the Sonar issue, 2 redundant.</p>
 <table>
 <tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/1">#1</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 3 (0)</td><td>passed</td><td>pass</td><td>2</td><td>unknown</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/2">#2</a></td><td>S2871</td><td>src/git.ts</td><td>40 → 40 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/3">#3</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 3 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
-<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/4">#4</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 0 (-3)</td><td>passed (after 1 failed)</td><td>pass</td><td>2</td><td>$0.08</td><td>duplicate of #3 (no-op)</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/4">#4</a></td><td>S2871</td><td>src/plug-probe.ts</td><td>3 → 0 (-3)</td><td>passed (after 1 failed)</td><td>pass</td><td>2</td><td>$0.08</td><td>redundant: the issue was already closed by #3</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/5">#5</a></td><td>S2871</td><td>src/store.ts</td><td>20 → 22 (+2)</td><td>passed</td><td>pass</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/6">#6</a></td><td>S2871</td><td>src/verify.ts</td><td>42 → 42 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/7">#7</a></td><td>S8786</td><td>src/ledger-format.ts</td><td>5 → 10 (+5)</td><td>passed</td><td>pass</td><td>2</td><td>$0.21</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/8">#8</a></td><td>S8786</td><td>src/report-format.ts</td><td>11 → 11 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
-<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/9">#9</a></td><td>S8786</td><td>src/report-format.ts</td><td>13 → 0 (-13)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>duplicate of #8 (no-op)</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/9">#9</a></td><td>S8786</td><td>src/report-format.ts</td><td>13 → 0 (-13)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>redundant: the issue was already closed by #8</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/10">#10</a></td><td>S8786</td><td>src/sonar.ts</td><td>22 → 24 (+2)</td><td>passed</td><td>pass</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/12">#12</a></td><td>S8786</td><td>src/tirion.ts</td><td>25 → 30 (+5)</td><td>passed</td><td>pass</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/proofshift/pull/15">#15</a></td><td>S8786</td><td>src/tirion.ts</td><td>30 → 30 (0)</td><td>passed</td><td>pass</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
@@ -80,7 +80,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/2">#2</a></td><td>S2871</td><td>orchestrator/src/escalation.ts</td><td>26 → 28 (+2)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.06</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/3">#3</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>65 → 70 (+5)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.03</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/4">#4</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>70 → 75 (+5)</td><td>passed (after 1 failed)</td><td>pass, no-regression 9 → 9 defects</td><td>2</td><td>$0.10</td><td>fixed</td></tr>
-<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/5">#5</a></td><td>S8786</td><td>src/lib/facts.ts</td><td>6 → 6 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/5">#5</a></td><td>S8786</td><td>src/lib/facts.ts</td><td>6 → 6 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>did not close the Sonar issue (closed later by #17)</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/6">#6</a></td><td>S8786</td><td>src/lib/i18n/build.ts</td><td>6 → 12 (+6)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/7">#7</a></td><td>S8786</td><td>orchestrator/src/detail/audit.ts</td><td>94 → 94 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/8">#8</a></td><td>S2871</td><td>source-scraper/src/report.ts</td><td>51 → 56 (+5)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>3</td><td>$0.25</td><td>fixed</td></tr>
@@ -90,6 +90,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/12">#12</a></td><td>S8786</td><td>orchestrator/src/research/fetch-proof.ts</td><td>9 → 16 (+7)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.07</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/13">#13</a></td><td>S8786</td><td>orchestrator/src/research/judge.ts</td><td>31 → 31 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 </table>
+<p>4 PRs merged on later days are in those days' reports.</p>
 <p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
 </section>
 <section>
@@ -127,7 +128,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><time>11:30</time><a href="https://github.com/duongnq2798/proofshift/pull/1">S2871 in src/plug-probe.ts: Attempt failed before the PR (Tirion ended with attempt_failed (exit 1) and left no change.). We fixed it and merged.</a></li>
 <li><time>11:31</time>operator note, written 2026-12-20T12:47:32+07:00: Stopped run 1 by hand (SIGINT). Every Tirion run ended attempt_failed: the result-file folder did not exist, so we read no result, and Tirion's sandbox cannot run our git tests. A correct one-line diff was thrown away. Fixed in P12a (c7e8a62).</li>
 <li><time>11:42</time>operator note, written 2026-12-20T12:47:35+07:00: The requeue of 71c92f021a did not take effect (no requeued event in the ledger). The same Sonar issue was fixed anyway in PR #2 under a new key.</li>
-<li><time>11:47</time><a href="https://github.com/duongnq2798/proofshift/pull/4">S2871 in src/plug-probe.ts: Sonar gate failed on PR #4 (new_reliability_rating). Merged as a no-op: duplicate of #3.</a></li>
+<li><time>11:47</time><a href="https://github.com/duongnq2798/proofshift/pull/4">S2871 in src/plug-probe.ts: Sonar gate failed on PR #4 (new_reliability_rating). Merged; redundant: the issue was already closed by #3.</a></li>
 <li><time>11:54</time><a href="https://github.com/duongnq2798/proofshift/pull/7">S8786 in src/ledger-format.ts: Attempt failed before the PR (behavior gate failed: npm test). We fixed it and merged.</a></li>
 <li><time>12:03</time>Error from crew on 83598897e4: workflow failed in GATE_PASSED; the next run resumes it. S8786 in src/tirion.ts later ended refused (resolved upstream: no longer open in SonarQube).</li>
 <li><time>12:06</time><a href="https://github.com/duongnq2798/proofshift/pull/13">S8786 in src/tirion.ts: Sonar gate failed on PR #13 (new_maintainability_rating). This record was refused; the issue was fixed in #15.</a></li>
@@ -219,7 +220,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 </section>
 <section>
 <h2>What we refused to touch</h2>
-<p>We left 17 issues alone.</p>
+<p>We left 20 issues alone.</p>
 <ul>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&amp;issues=AaKNsjZ7Pz3OZibHMZBy&amp;open=AaKNsjZ7Pz3OZibHMZBy">3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue5&amp;open=AaKNU-fQJ7EgO8WESue5">626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
@@ -238,6 +239,9 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueH&amp;open=AaKNU-ckJ7EgO8WESueH">df7718b9e2 · S8786 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fUJ7EgO8WESue7&amp;open=AaKNU-fUJ7EgO8WESue7">7af6e86f1a · S5443 in scripts/build-og-card.mjs — needs a human: rules: CRITICAL vulnerability needs a human</a></li>
 <li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueI&amp;open=AaKNU-ckJ7EgO8WESueI">922677f47f · S5145 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueM&amp;open=AaKNU-dCJ7EgO8WESueM">b38cc46019 · S8786 in orchestrator/src/research/pipeline.ts — superseded by 0484579cb4 (file changed since it was queued)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueN&amp;open=AaKNU-dCJ7EgO8WESueN">079306f9a3 · S8786 in orchestrator/src/research/pipeline.ts — superseded by 800d4ae7ac (file changed since it was queued)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">305e896ca4, 46fa62741b · S4036 in orchestrator/src/executors.ts — needs a human: S4036 flags the bare &quot;make&quot; lookup in spawn(), which depends on PATH. A real fix means choosing an absolute make path or a trusted-PATH policy, which changes how the executor finds its…</a></li>
 </ul>
 </section>
 <section>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night-shift handover · 2026-12-21</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6a675f; --rule: #dedbd2; --accent: #b4540a; --band: #f1eee6;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17171a; --fg: #e8e6df; --muted: #9a978d; --rule: #34343a; --accent: #f0a45d; --band: #1f1f24; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+.eyebrow { margin: 0; color: var(--muted); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+h1 { margin: .35rem 0 1.5rem; padding-bottom: 1rem; border-bottom: 3px solid var(--accent); font-size: 1.55rem; line-height: 1.3; }
+h2 { margin: 2rem 0 .6rem; color: var(--accent); font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; }
+h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+.banner { margin: 0 0 1.25rem; padding: .6rem .9rem; border-left: 4px solid var(--accent); background: var(--band); }
+.note { color: var(--muted); font-size: .88rem; }
+a { color: var(--accent); }
+table { width: 100%; margin: .6rem 0; border-collapse: collapse; font-size: .88rem; }
+th, td { padding: .35rem .5rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; }
+ul { margin: .4rem 0; padding-left: 1.2rem; }
+li { margin: .25rem 0; }
+ul.timeline { padding-left: 0; list-style: none; border-left: 2px solid var(--rule); }
+ul.timeline li { position: relative; padding-left: 1rem; }
+ul.timeline li.cont { padding-left: 4.2rem; color: var(--muted); }
+ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+@page { size: A4; margin: 16mm; }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #444; --rule: #bbb; --accent: #8a3f05; --band: #f3f3f3; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  table, tr, li { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Night-shift handover · 2026-12-21</p>
+<h1>3 crew runs, 17m58s of work · 4 PRs merged · 4 Sonar issues closed · 18 refused · 35 still open · no crashes · $0.28 + unknown</h1>
+<section>
+<h2>Needs you</h2>
+<ul>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">S4036 in orchestrator/src/executors.ts: needs a human decision: PATH handling in executors.ts</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)</a></li>
+</ul>
+<p>6 more items below; we kept this list to 3.</p>
+</section>
+<section>
+<h2>What shipped</h2>
+<p>We merged 4 PRs.</p>
+<table>
+<tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/14">#14</a></td><td>S8786</td><td>orchestrator/src/research/pipeline.ts</td><td>61 → 61 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/15">#15</a></td><td>S8786</td><td>orchestrator/src/research/pipeline.ts</td><td>61 → 61 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/16">#16</a></td><td>S2871</td><td>orchestrator/src/vlm-views.ts</td><td>75 → 75 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.10</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/17">#17</a></td><td>S8786</td><td>src/lib/facts.ts</td><td>6 → 12 (+6)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.08</td><td>fixed</td></tr>
+</table>
+<p>12 PRs merged on earlier days are in those days' reports.</p>
+<p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
+</section>
+<section>
+<h2>Before → after</h2>
+<h3>timber</h3>
+<table>
+<tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>ncloc</td><td>68957</td><td>68957</td><td>0</td></tr>
+<tr><td>bugs</td><td>7</td><td>6</td><td>-1</td></tr>
+<tr><td>vulnerabilities</td><td>17</td><td>17</td><td>0</td></tr>
+<tr><td>code_smells</td><td>32</td><td>30</td><td>-2</td></tr>
+<tr><td>cognitive_complexity</td><td>6401</td><td>6401</td><td>0</td></tr>
+<tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
+<tr><td>reliability_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
+<tr><td>security_rating</td><td>D</td><td>D</td><td>unchanged</td></tr>
+</table>
+<p>After is Sonar's latest analysis of the base branch when the shift ended. Merges Sonar had not analysed yet are not in it.</p>
+</section>
+<section>
+<h2>What broke, and what we did about it</h2>
+<ul class="timeline">
+<li><time>05:23</time>operator note, written 2026-12-21T05:26:42+07:00: Operator error: this run was started from a shell without ~/.local/bin on PATH, so tirion was not found. b38cc46019 and 079306f9a3 were refused for that, not for anything in the issue; they will be requeued. The $1.00 of estimated unknown cost was never spent. P12l adds a Tirion preflight.</li>
+<li><time>05:24</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueM&amp;open=AaKNU-dCJ7EgO8WESueM">S8786 in orchestrator/src/research/pipeline.ts: Attempt failed before the PR (Tirion ended with attempt_failed (exit 1) and left no change.). Final outcome: refused.</a></li>
+<li><time>05:25</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueN&amp;open=AaKNU-dCJ7EgO8WESueN">S8786 in orchestrator/src/research/pipeline.ts: Attempt failed before the PR (Tirion ended with attempt_failed (exit 1) and left no change.). Final outcome: refused.</a></li>
+<li><time>05:31</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueM&amp;open=AaKNU-dCJ7EgO8WESueM">S8786 in orchestrator/src/research/pipeline.ts: an operator requeued it after we refused it (reason: refused because tirion was not on PATH (operator error, 05:23); retriage to exercise model triage (retriage)).</a></li>
+<li><time>05:42</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueM&amp;open=AaKNU-dCJ7EgO8WESueM">S8786 in orchestrator/src/research/pipeline.ts: retired, not run again (superseded by 0484579cb4 (file changed since it was queued)).</a></li>
+<li><time>05:42</time><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dCJ7EgO8WESueN&amp;open=AaKNU-dCJ7EgO8WESueN">S8786 in orchestrator/src/research/pipeline.ts: retired, not run again (superseded by 800d4ae7ac (file changed since it was queued)).</a></li>
+</ul>
+</section>
+<section>
+<h2>What we refused to touch</h2>
+<p>We left 18 issues alone.</p>
+<ul>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufF&amp;open=AaKNU-fcJ7EgO8WESufF">0579427f24 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bGJ7EgO8WESueD&amp;open=AaKNU-bGJ7EgO8WESueD">1d1afdbef0 · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-dsJ7EgO8WESuel&amp;open=AaKNU-dsJ7EgO8WESuel">46fa62741b, 305e896ca4 · S4036 in orchestrator/src/executors.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ciJ7EgO8WESueG&amp;open=AaKNU-ciJ7EgO8WESueG">3d1bc0eb11 · S2871 in model-builder/src/check.ts — needs a human: rules: next to a refused path (model-builder/src/check.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue6&amp;open=AaKNU-fQJ7EgO8WESue6">5251eeea6b · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fQJ7EgO8WESue5&amp;open=AaKNU-fQJ7EgO8WESue5">626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-diJ7EgO8WESuei&amp;open=AaKNU-diJ7EgO8WESuei">7954c9e5d6 · S8786 in orchestrator/src/detail/research-loop.ts — resolved upstream: no longer open in SonarQube</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fUJ7EgO8WESue7&amp;open=AaKNU-fUJ7EgO8WESue7">7af6e86f1a · S5443 in scripts/build-og-card.mjs — needs a human: rules: CRITICAL vulnerability needs a human</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufC&amp;open=AaKNU-fcJ7EgO8WESufC">8ecb6a4039 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueI&amp;open=AaKNU-ckJ7EgO8WESueI">922677f47f · S5145 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufH&amp;open=AaKNU-fcJ7EgO8WESufH">9b30ea8954 · S8543 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufG&amp;open=AaKNU-fcJ7EgO8WESufG">a5f89d2bdc · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bHJ7EgO8WESueF&amp;open=AaKNU-bHJ7EgO8WESueF">beada629b8 · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufB&amp;open=AaKNU-fcJ7EgO8WESufB">c147b56ad5 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufE&amp;open=AaKNU-fcJ7EgO8WESufE">d7803a0645 · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-bHJ7EgO8WESueE&amp;open=AaKNU-bHJ7EgO8WESueE">dd9842d99d · S2871 in model-builder/src/hypergraph.ts — needs a human: rules: next to a refused path (model-builder/src/hypergraph.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-ckJ7EgO8WESueH&amp;open=AaKNU-ckJ7EgO8WESueH">df7718b9e2 · S8786 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)</a></li>
+<li><a href="https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&amp;issues=AaKNU-fcJ7EgO8WESufD&amp;open=AaKNU-fcJ7EgO8WESufD">e2f0785bcd · S6505 in .github/workflows/ci.yml — the file matches refuse_paths in the config</a></li>
+</ul>
+</section>
+<section>
+<h2>Receipt</h2>
+<table>
+<tr><th>What</th><th>Value</th></tr>
+<tr><td>Crew runs</td><td>3 runs</td></tr>
+<tr><td>Run 1</td><td>05:23 → 05:25 (1m35s), ended by max-issues</td></tr>
+<tr><td>Run 2</td><td>05:31 → 05:38 (6m23s), ended by max-issues</td></tr>
+<tr><td>Run 3</td><td>05:42 → 05:52 (10m00s), ended by max-issues</td></tr>
+<tr><td>Working time (sum of the crew runs)</td><td>17m58s</td></tr>
+<tr><td>First event to last event (includes idle time between runs)</td><td>28m35s</td></tr>
+<tr><td>Down after a crash</td><td>0s</td></tr>
+<tr><td>Waiting on SonarQube</td><td>3m33s</td></tr>
+<tr><td>Working vs waiting (time we were up)</td><td>80% working, 20% waiting</td></tr>
+<tr><td>Tirion runs</td><td>8</td></tr>
+<tr><td>Triage</td><td>model</td></tr>
+<tr><td>Omega triage calls</td><td>7</td></tr>
+<tr><td>Omega (triage)</td><td>$0.03 · 20564 tokens</td></tr>
+<tr><td>Tirion</td><td>$0.25 known + 4 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Runs with unknown cost</td><td>4 (Tirion left no result file; the budget counted $0.25 for each)</td></tr>
+<tr><td>Total spend</td><td>$0.28 + unknown</td></tr>
+</table>
+</section>
+</main>
+</body>
+</html>
