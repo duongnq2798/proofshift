@@ -129,7 +129,9 @@ Reports: [`morning-report.md`](runs/2026-12-20/morning-report.md), [`morning-rep
 
 Headline, copied from the report:
 
-> **7 crew runs, 1h17m of work · 19 Sonar issues fixed (21 PRs merged, 2 of them duplicate no-ops) · 19 refused · 43 still open · no crashes · $2.05 + unknown**
+> **7 crew runs, 1h17m of work · 25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges · 19 refused · 43 still open · no crashes · $2.05 + unknown**
+
+This is the headline as the report reads after P12n. The first version said "19 Sonar issues fixed (21 PRs merged, 2 of them duplicate no-ops)", and the first version of this README copied it. The operator later checked every merged record against SonarQube, and that count was wrong (see the corrected counts below).
 
 "No crashes" means no unplanned crash. Runs 1 and 2 were stopped by hand with SIGINT because of the bugs below. The 1h17m is the sum of the seven crew runs. The first event to the last event spans 4h55m, with idle time between runs. Triage was rule-based, so it cost $0. Tirion cost $2.05 for the runs whose cost we know, plus 4 runs whose cost is unknown (before the P12a fix). The report counts 40 Tirion runs.
 
@@ -147,43 +149,43 @@ SonarQube Cloud project `duongnq2798_proofshift`, automatic analysis, the defaul
 | cognitive complexity | 878 | 1039 | +161 |
 | quality gate | NONE | OK | |
 
-The crew merged PRs #1–#10, #12, #15 and #16 (13 PRs). #4 and #9 were duplicate no-ops of #3 and #8, so **11 Sonar issues were fixed**. It closed #11, #13, #14 and #17 with a comment (superseded or stale base) and kept their branches. 0 PRs were open at the end. Cognitive complexity went up. Some of it comes from the Sonar fixes themselves (the per-PR change in the report goes up to +5). The P12a–P12c fix commits also landed on `main` the same day, and `ncloc` grew from 10334 to 12554.
+The crew merged PRs #1–#10, #12, #15 and #16 (13 PRs). #4 (+2 −2) and #9 (+7 −1) were **redundant**: #3 and #8 had already closed the same Sonar issues (in the analyses at 04:45:50Z and 04:58:18Z), but neither PR has an empty diff. So **11 Sonar issues were closed**. It closed #11, #13, #14 and #17 with a comment (superseded or stale base) and kept their branches. 0 PRs were open at the end. Cognitive complexity went up. Some of it comes from the Sonar fixes themselves (the per-PR change in the report goes up to +5). The P12a–P12c fix commits also landed on `main` the same day, and `ncloc` grew from 10334 to 12554.
 
 Check it: [SonarQube project](https://sonarcloud.io/project/overview?id=duongnq2798_proofshift), [gate API](https://sonarcloud.io/api/qualitygates/project_status?projectKey=duongnq2798_proofshift), [GitHub PRs](https://github.com/duongnq2798/proofshift/pulls?q=is%3Apr).
 
 #### Project B: `duongnq2798/timber-nightshift-target` (the Timber target)
 
-SonarQube Cloud project `duongnq2798_timber-nightshift-target`, automatic analysis, default gate. Four short runs (`--max-issues 3` each) merged PRs #2–#9. The three real plug-tests (above) merged PRs #10–#13, all `typescript:S8786`. In total that is 12 PRs, #2–#13: 5 × `typescript:S2871` (an explicit compare function on a `.sort()` of strings) and 7 × `typescript:S8786` (regexes rewritten without super-linear backtracking). PR #1 on that repo is a manual spike from 2026-12-19, not the crew's.
+SonarQube Cloud project `duongnq2798_timber-nightshift-target`, automatic analysis, default gate. Four short runs (`--max-issues 3` each) merged PRs #2–#9. The three real plug-tests (above) merged PRs #10–#13, all `typescript:S8786`. On 2026-12-20 that is 12 PRs, #2–#13: 5 × `typescript:S2871` (an explicit compare function on a `.sort()` of strings) and 7 × `typescript:S8786` (regexes rewritten without super-linear backtracking). PR #5 (+1 −1) changed the regex in `src/lib/facts.ts:13`, but SonarQube kept that issue open; PR #17 on 2026-12-21 closed it (`closeDate` 2026-12-20T22:52:31Z, the analysis of `b28d7433`). So the 2026-12-20 report says "25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges". Before P12n it said "23 Sonar issues fixed". With the 2026-12-21 run, the crew has merged 16 PRs on Timber (#2–#17) and **closed 15 Sonar issues**. PR #1 on that repo is a manual spike from 2026-12-19, not the crew's.
 
-| Measure | Before (ledger, 2026-12-20 08:25Z) | After (analysis of `08393a4`) | Change |
-| --- | --- | --- | --- |
-| open issues | 69 | 61 | -8 |
-| bugs | 13 | 7 | -6 |
-| code smells | 39 | 37 | -2 |
-| vulnerabilities | 17 | 17 | 0 |
-| reliability rating | D | D | unchanged |
-| cognitive complexity | 6365 | 6388 | +23 |
-| quality gate on `main` | NONE (first analysis, no baseline yet; `docs/SPEC.md`) | OK | |
+The operator checked every merged record against SonarQube: all 29 merged records' Sonar issues are now `CLOSED/FIXED`.
 
-This table is the analysis of `08393a4`, after 8 merged PRs (#2–#9). The later PRs #10–#13 are not in it, and we have no newer numbers. The reliability rating is D before and D after (SonarQube's `reliability_rating` 4.0 is D; other bugs remain). Cognitive complexity went up a little: the explicit comparators and the digit-grouping loop add branches. We say so rather than hide it. Two more caveats on these numbers:
+| Measure | Before (first analysis) | After (analysis of `b28d743`, after #17) |
+| --- | --- | --- |
+| Open issues | 69 | 52 |
+| Bugs | 13 | 6 |
+| Code smells | 39 | 29 |
+| Cognitive complexity | 6365 | 6407 |
+| Reliability | D | D |
+| Gate | OK | OK |
 
-- The committed Morning Report was written before SonarQube had analysed the last merges, so its after-table says 9 bugs. The 7 above is from the later analysis of `08393a4`.
+This table is the analysis of `b28d743`, after #17. It replaces the earlier `08393a4` table. Reliability is D before and D after; other bugs remain. Cognitive complexity went up a little: the explicit comparators, the digit-grouping loop and the hand-written parser in #17 add branches. We say so rather than hide it. One more caveat on these numbers:
+
 - The Morning Report counts `67c304cffc` (`S2871`, `source-scraper/src/report.ts:117`) as refused, because it was generated before P12g. SonarQube later showed no `S2871` left in that file: PR #9 had already fixed it.
 
 Operator review of the regex PRs: each keeps the same results. For #5 the captures differ only by whitespace that `parseFacts` trims (checked on all 57 real fact lines). For the later ones the operator compared old and new behavior: #10 (`slugify`) on 1.5 million random inputs, 0 differences; #11 and #12 on 400,000 random inputs each, 0 differences; #13 trims the capture on the next line, the same as #7.
 
-Independent fresh-clone checks of the Timber target passed every `verify_cpu` command at `7ed6dc8` (after the first Timber run) and again at `08393a4` (after 8 merged PRs), with the same numbers both times: root lint, typecheck and tests; model-builder 73 tests, orchestrator 595, source-scraper 32, texture-pipeline 124; the `chua-mot-cot` silhouette gate at its baseline of 8 defects (no regression) and `khue-van-cac` with 0 defects.
+Independent fresh-clone checks of the Timber target passed every `verify_cpu` command at `7ed6dc8` (after the first Timber run) and again at `08393a4` (after 8 merged PRs), with the same numbers both times: root lint, typecheck and tests; model-builder 73 tests, orchestrator 595, source-scraper 32, texture-pipeline 124; the `chua-mot-cot` silhouette gate at its baseline of 8 defects (no regression) and `khue-van-cac` with 0 defects. A third check, on a fresh clone of `b28d743` (after #17), gave the same results.
 
 Check it: [SonarQube project](https://sonarcloud.io/project/overview?id=duongnq2798_timber-nightshift-target), [GitHub PRs](https://github.com/duongnq2798/timber-nightshift-target/pulls?q=is%3Apr).
 
-#### What went wrong on the first real day
+#### What went wrong
 
-The first real day found seven pipeline bugs and one config bug, and the real plug-tests found four more (P12h–P12k). Each has a task prompt in [`prompts/`](prompts/) and a fix commit in `git log`. We list them because a night run you cannot trust is not worth running.
+The first real day found seven pipeline bugs and one config bug, the real plug-tests found four more (P12h–P12k), and the 2026-12-21 run found four more (P12l–P12o). Each has a task prompt in [`prompts/`](prompts/) and a fix commit in `git log`. We list them because a night run you cannot trust is not worth running.
 
 | Prompt | What went wrong | Fix commit |
 | --- | --- | --- |
 | [P12a](prompts/P12a-first-real-run-fixes.md) | Tirion does not create the folder of `--result-file`, so no result was read and the cost showed as $0. Tirion also exited 1 because its sandbox cannot run our git tests, and a correct one-line diff was thrown away. | `c7e8a62` |
-| [P12b](prompts/P12b-supersede.md) | One Sonar issue was live under two keys, because the key includes the file's blob and the file had changed. PR #4 duplicated #3, PR #9 duplicated #8, and #11, #13 and #14 were opened from stale bases. | `57b4b39` |
+| [P12b](prompts/P12b-supersede.md) | One Sonar issue was live under two keys, because the key includes the file's blob and the file had changed. PR #4 came after #3 had closed the same Sonar issue, PR #9 after #8, and #11, #13 and #14 were opened from stale bases. | `57b4b39` |
 | [P12c](prompts/P12c-honest-report.md) | The report counted keys, not issues, showed an unknown cost as $0 and showed a fake token count for rule-based Triage. Scout also read a stale analysis, queued an issue that was already fixed and ran Tirion on it ($0.05). | `4d7c910` |
 | [P12d](prompts/P12d-fresh-base.md) | On Timber, a worktree was built from the scan-time base. PR #4 failed the Sonar gate once (`new_reliability_rating`) and cost one extra Tirion round. | `a548bfe` |
 | [P12e](prompts/P12e-report-duration.md) | The headline showed the first-to-last span as if it were working time. | `af3e305` |
@@ -194,10 +196,40 @@ The first real day found seven pipeline bugs and one config bug, and the real pl
 | [P12i](prompts/P12i-plug-verdict-squash.md) | The plug-test verdict counted GitHub's squash-merge commit on `main` (it copies the `ProofShift-Key` trailer) as a second attempt, and said FAIL on "No duplicate work" for a correct run. | `63eb2dd` |
 | [P12j](prompts/P12j-plug-verdict-dedupe.md) | The verdict still counted the same squash commit twice, once from the rebased branch's history. Another false FAIL. | `b0dea95` |
 | [P12k](prompts/P12k-setup-signal.md) | A `setup` command killed by the plug-test's own shutdown signal was counted as a refusal (`b38cc46019`, `QUEUED → REFUSED`), though the same command succeeds when run again. | `16fcf7e` |
+| [P12l](prompts/P12l-preflight-retriage.md) | Run 1 on 2026-12-21 started from a shell without `~/.local/bin` on `PATH` (operator error). `tirion` was not found, so `b38cc46019` and `079306f9a3` were refused after "attempts" that never started, and the budget charged $0.25 for each of the 4 attempts ($1.00 for runs that never started). Now a preflight stops the crew before it touches anything. A Tirion that never started is not an attempt. `crew requeue … --retriage` lets Triage decide again. | `d123c09` |
+| [P12m](prompts/P12m-triage-at-start.md) | At start-up the crew scouted but did not triage, so newly queued and retriaged issues waited behind older decisions for 30 minutes, or for the whole of a short run. | `3086750` |
+| [P12n](prompts/P12n-report-scope-and-closer.md) | The daily report listed earlier days' merges and called the wrong PR a "duplicate no-op". Now each merge is classified by the Sonar analysis that closed its issue. | `1442597` |
+| [P12o](prompts/P12o-report-other-days.md) | "Merged on earlier days" also counted later days. | `e50bbe5` |
 
 Runs 1 and 2 on our own repo were stopped by hand because of P12a and P12b. The operator notes in the report say so.
 
-**Triage mode.** All the runs on 2026-12-20 used `--triage rules`, because no `ANTHROPIC_API_KEY` was set. The Omega Triage agent, its handoffs and the `needs_human` approval policy ran, but a deterministic rule provider made the choices, not a model. The report shows "81 calls, rule-based, $0, no model tokens". What this means: the real-run evidence covers the Omega agent graph and the policy, not the quality of model-based triage.
+**Triage mode.** All the runs on 2026-12-20 used `--triage rules`, because no `ANTHROPIC_API_KEY` was set. The Omega Triage agent, its handoffs and the `needs_human` approval policy ran, but a deterministic rule provider made the choices, not a model. The report shows "81 calls, rule-based, $0, no model tokens". Model triage (`claude-haiku-5-5`) has now run once on a real target, in run 3 on 2026-12-21: 7 decisions, $0.03 (see below). That is one short run, not a measure of model triage quality.
+
+### 2026-12-21: first model-triage run
+
+Report: [`morning-report.md`](runs/2026-12-21/morning-report.md). Ledger: [`ledger.jsonl`](runs/2026-12-21/ledger.jsonl). Target: Timber. Headline, copied from the report:
+
+> **3 crew runs, 17m58s of work · 4 PRs merged · 4 Sonar issues closed · 18 refused · 35 still open · no crashes · $0.28 + unknown**
+
+- **Run 1 (05:23).** Started from a shell without `~/.local/bin` on `PATH` (operator error). `tirion` was not found, so `b38cc46019` and `079306f9a3` were refused after "attempts" that never started, and the budget charged $0.25 for each of the 4 attempts. An operator note in the ledger says so. This led to P12l.
+- **Run 2 (05:31).** The P12l preflight was checked live first. With `tirion` not on `PATH`, the crew printed `preflight: tirion not runnable`, exited 1, and no checkpoint changed. The two keys were then requeued with `--retriage`. Run 2 merged #14 and #15, which had older `fixer` decisions, but Triage was never asked about the requeued keys. This led to P12m.
+- **Run 3 (05:42), after P12m: the first real model-triage run** (`--triage model`, `claude-haiku-5-5`).
+  - 7 decisions: 6 `fixer`, 1 `needs_human`. The Omega spend ledger metered $0.03 and 20,564 tokens for the 7 calls.
+  - The `needs_human` was `S4036` in `orchestrator/src/executors.ts:459`. The model's reason: the bare `make` lookup depends on `PATH`, and fixing it means choosing an absolute path or a trusted-`PATH` policy, which is a security and deployment decision. Rule-based triage had also sent the earlier `S4036` record there.
+  - 5 of the 7 issues had been queued on earlier runs and never triaged, because of the P12m bug.
+  - Run 3 merged #16 (`S2871`, `orchestrator/src/vlm-views.ts`) and #17 (`S8786`, `src/lib/facts.ts`). The other 4 `fixer` issues are still queued.
+  - Before run 3, Scout retired the two requeued keys as superseded, because #14 and #15 had changed the file. The same Sonar issues were queued under new keys and triaged by the model.
+
+**Gates for #14–#17.** All 4 passed the Sonar PR gate, and the behavior gate passed in no-regression mode (9 → 9 defects). #17 took the cognitive complexity of `src/lib/facts.ts` from 6 to 12, because it replaced a regex with a hand-written parser.
+
+**Independent check of `b28d743`.** On a fresh clone: root lint, typecheck and tests pass; package tests pass (model-builder 73, orchestrator 595, source-scraper 32, texture-pipeline 124); the `chua-mot-cot` silhouette gate has 8 defects, the same as the baseline; `khue-van-cac` has 0 defects.
+
+**Operator behavior review of #14–#17.**
+
+- **#14:** same language. The rewrite only moves the optional `[]` group, and its capture was unused.
+- **#15** (`^\s+` → `^[ \t]+`, with the `m` flag): identical on all 7 real blocks of `source-scraper/SOURCES/khue-van-cac/sources.yaml`, and identical on 300,000 random blocks indented with spaces and tabs. It differs only when indentation uses other whitespace (` `, `\v`, `\f`), which YAML does not allow for indentation. So the model's triage reason ("without changing what matches") holds for valid YAML only.
+- **#16:** `localeCompare` versus the default sort on 200,000 random sets of paths shaped like Timber's run directories (`runs/<slug>/<runId>/…/photos`), with 0 order differences. No real `orchestrator/runs` directory exists to test, because it is git-ignored.
+- **#17:** the new parser matches the old regex on all 754 lines of the three real fact files, and on 3,000,000 structured random lines (2,249,914 of which the old regex accepts), with 0 differences.
 
 ## Run it yourself
 
@@ -256,13 +288,13 @@ npm run plug-test -- --config proofshift.yml --target myrepo --issues 3
 npm run report -- --date 2026-12-20
 
 # the operator's way out of REFUSED: back to QUEUED, attempt reset to 0
-npm run crew -- requeue <key> [<key>...] --reason "why"
+npm run crew -- requeue <key> [<key>...] --reason "why" --retriage
 
 # record why something happened, without rewriting the ledger
 npm run crew -- note --about <ISO time> "why run 1 was stopped"
 ```
 
-`--triage model` is the default and needs `ANTHROPIC_API_KEY`. `--hours` defaults to 7. A target can set `fixer_test`, a plain command that replaces `npm --prefix <pkg> test` as the one check Tirion may run (for tests its sandbox cannot run). The behavior gate still runs everything.
+`--triage model` is the default and needs `ANTHROPIC_API_KEY`. `--hours` defaults to 7. `--retriage` on `requeue` lets Triage decide again. The crew checks that `tirion --version` runs before it starts. A target can set `fixer_test`, a plain command that replaces `npm --prefix <pkg> test` as the one check Tirion may run (for tests its sandbox cannot run). The behavior gate still runs everything.
 
 Develop it with `npm test`, `npm run lint` and `npm run typecheck`.
 
@@ -272,13 +304,13 @@ Vortex fixes the issues that Tirion's own change creates, inside one run. ProofS
 
 ## Limits
 
-- **Model triage has not run on a real night.** Every real run so far used `--triage rules`.
+- **Model triage has run on one short real run (7 decisions), not a full night.** Its quality is not yet measured beyond the operator reading each decision.
 - **Real kill-and-resume is recorded for three states only.** `TIRION_RUNNING`, `SONAR_PENDING` and `LOCAL_VERIFIED` (see the real plug-test above). Not yet tested for real: a kill at `GATE_PASSED` or `PR_OPEN`, a kill during the merge itself, and a kill on a target other than Timber. The three fixture-mode records all kill at `TIRION_RUNNING` too, so those states rest on unit tests of reconcile only. The first two real records also carry a FAIL verdict from a verdict bug, so only the third is a clean PASS.
 - **Tirion's sandbox cannot run tests that `git push` to a local bare repo** (`Invalid cross-device link`). That is why `fixer_test` exists. Our own config excludes two test files from the fixer's check; the behavior gate runs the full suite outside the sandbox.
 - **The cost of 4 early Tirion runs is unknown.** They ran before the P12a fix, and no result file was read.
-- **One issue at a time.** There is no parallelism, so a night is slow. On 2026-12-20, 40 Tirion runs and 21 merged PRs took 1h17m of crew time.
+- **One issue at a time.** There is no parallelism, so a night is slow. On 2026-12-20, 40 Tirion runs and 25 merged PRs took 1h17m of crew time.
 - **Short real runs.** The Timber runs used `--max-issues 3`. We have not run a full 7-hour night, and the longest single crew run was 29 minutes.
-- **Only two kinds of mechanical fix were merged on Timber** (`S2871`, `S8786`), chosen by `priority_rules`. Most of Timber's backlog is untouched: 61 issues were open at the analysis of `08393a4`, and PRs #10–#13 are not counted in that.
+- **Only two kinds of mechanical fix were merged on Timber** (`S2871`, `S8786`), chosen by `priority_rules`. Most of Timber's backlog is untouched: 52 issues were open at the analysis of `b28d743`.
 - **The behavior gate is only as strong as the repo's checks.** For the regex PRs we also read the diffs by hand, and for #10–#13 the operator compared old and new behavior on random inputs.
 - **Triage by rules is crude.** It refuses by directory (everything next to a refused path), not by what the change would do.
 - **A SonarQube lag can cost a round.** The Sonar analysis of a merge arrives after the merge, so the report's numbers can trail reality (see the Timber caveats above).
