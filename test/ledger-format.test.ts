@@ -24,4 +24,12 @@ describe("ledger details", () => {
     expect(parseKeyValues("no pairs here").size).toBe(0);
     expect(parseKeyValues("pr=7 file=src/a.ts").get("file")).toBe("src/a.ts");
   });
+
+  it("skips non-word prefixes and handles long runs without a pair", () => {
+    expect(parseKeyValues("1abc=2 -x-y=3").get("abc")).toBe("2");
+    expect(parseKeyValues("-x-y=3").get("x-y")).toBe("3");
+    expect(parseKeyValues("1=a=b").get("a")).toBe("b");
+    expect(parseKeyValues("123=4").size).toBe(0);
+    expect(parseKeyValues("a".repeat(50_000)).size).toBe(0);
+  });
 });

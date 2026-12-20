@@ -9,9 +9,19 @@ export function formatMeasuresDetail(target: string, measures: Readonly<Record<s
 /** Every `word=value` pair (value without spaces) in a detail; the first occurrence of a word wins. */
 export function parseKeyValues(detail: string): Map<string, string> {
   const pairs = new Map<string, string>();
-  for (const match of detail.matchAll(/([A-Za-z_][\w-]*)=(\S*)/g)) {
-    const [, name, value] = match;
-    if (name !== undefined && value !== undefined && !pairs.has(name)) pairs.set(name, value);
+  // Candidates start only at the beginning of a `[\w-]` run, so a long run without `=` is scanned once.
+  const candidate = /(?<![\w-])([\w-]+)=(\S*)/g;
+  let match = candidate.exec(detail);
+  while (match !== null) {
+    const [, run, value] = match;
+    const start = run === undefined ? -1 : run.search(/[A-Za-z_]/);
+    if (run === undefined || value === undefined || start < 0) {
+      candidate.lastIndex = match.index + 1;
+    } else {
+      const name = run.slice(start);
+      if (!pairs.has(name)) pairs.set(name, value);
+    }
+    match = candidate.exec(detail);
   }
   return pairs;
 }

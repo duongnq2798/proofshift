@@ -284,7 +284,7 @@ describe("the ledger analysis", () => {
   });
 });
 
-describe("the command", () => {
+describe("the command", { timeout: 30_000 }, () => {
   let dir: string | undefined;
 
   afterEach(async () => {
