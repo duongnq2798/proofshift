@@ -3,13 +3,13 @@
 exports[`the morning report from the fixture ledger > matches the Markdown snapshot 1`] = `
 "# Night-shift handover · 2026-12-22
 
-**Night shift 7h00m · 3 fixed & merged · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71**
+**Night shift 7h00m · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71**
 
 ## Needs you
 
 - [Something failed oddly on S2871 in src/util.ts (now SONAR_PENDING): workflow cancelled in SONAR_PENDING; the next run resumes it](https://github.com/owner/timber/pull/14)
-- [We refused S6544 in src/api.ts: needs a human: changes the public API. It needs your decision.](https://sonarcloud.io/project/issues?id=owner_timber&issues=AX-f6f6f6f6f6&open=AX-f6f6f6f6f6)
-- [We refused S4144 in src/auth.ts: retries exhausted (Tirion ended with permission_fail (exit 4) and left no change.). It needs your decision.](https://sonarcloud.io/project/issues?id=owner_timber&issues=AX-e5e5e5e5e5&open=AX-e5e5e5e5e5)
+- [S6544 in src/api.ts: needs a human decision: changes the public API](https://sonarcloud.io/project/issues?id=owner_timber&issues=AX-f6f6f6f6f6&open=AX-f6f6f6f6f6)
+- [S4144 in src/auth.ts: needs a human decision: retries exhausted (Tirion ended with permission_fail (exit 4) and left no change.)](https://sonarcloud.io/project/issues?id=owner_timber&issues=AX-e5e5e5e5e5&open=AX-e5e5e5e5e5)
 
 1 more item below; we kept this list to 3.
 
@@ -17,11 +17,11 @@ exports[`the morning report from the fixture ledger > matches the Markdown snaps
 
 We merged 3 PRs.
 
-| PR | Rule | File | Δ cognitive complexity | Sonar PR gate | Behavior gate | Tirion attempts | Cost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| [#11](https://github.com/owner/timber/pull/11) | S2871 | src/sort.ts | 40 → 31 (-9) | passed | pass, no-regression 8 → 8 defects | 1 | $0.09 |
-| [#12](https://github.com/owner/timber/pull/12) | S3776 | src/parse.ts | 22 → 17 (-5) | passed (after 1 failed) | pass, no-regression 8 → 8 defects | 2 | $0.20 |
-| [#13](https://github.com/owner/timber/pull/13) | S1192 | src/render.ts | unknown | passed | pass, no-regression 8 → 8 defects | 1 | $0.11 |
+| PR | Rule | File | Δ cognitive complexity | Sonar PR gate | Behavior gate | Tirion attempts | Cost | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [#11](https://github.com/owner/timber/pull/11) | S2871 | src/sort.ts | 40 → 31 (-9) | passed | pass, no-regression 8 → 8 defects | 1 | $0.09 | fixed |
+| [#12](https://github.com/owner/timber/pull/12) | S3776 | src/parse.ts | 22 → 17 (-5) | passed (after 1 failed) | pass, no-regression 8 → 8 defects | 2 | $0.20 | fixed |
+| [#13](https://github.com/owner/timber/pull/13) | S1192 | src/render.ts | unknown | passed | pass, no-regression 8 → 8 defects | 1 | $0.11 | fixed |
 
 Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.
 
@@ -55,7 +55,7 @@ After is Sonar's latest analysis of the base branch when the shift ended. Merges
 - **03:14** We restarted after 2m30s down. We resumed cleanly: everything in flight reached MERGED or REFUSED with no error.
   - Reconcile d4d4d4d4d4: resume: no commit with the key trailer yet; tirion --resume ps-d4d4d4d4d4
   - Reconcile skipped 6 issues that were already done.
-- **05:00** Error from crew on a7a7a7a7a7: workflow cancelled in SONAR_PENDING; the next run resumes it
+- **05:00** Error from crew on a7a7a7a7a7: workflow cancelled in SONAR_PENDING; the next run resumes it. S2871 in src/util.ts is still SONAR_PENDING.
 
 ## What we refused to touch
 
@@ -71,6 +71,9 @@ We left 4 issues alone.
 | What | Value |
 | --- | --- |
 | Total runtime | 7h00m |
+| Crew runs | 2 runs, 6h58m in total |
+| Run 1 | 22:00 → 03:12 (5h12m), killed (no finish entry) |
+| Run 2 | 03:14 → 05:00 (1h46m), ended by deadline |
 | Down after a crash | 2m30s |
 | Waiting on SonarQube | 1h16m |
 | Working vs waiting (time we were up) | 82% working, 18% waiting |

@@ -295,3 +295,28 @@ describe("authentication", () => {
     expect(calls[0]!.url.pathname).toBe("/api/qualitygates/project_status");
   });
 });
+
+describe("getLatestAnalysisRevision", () => {
+  // The shape of `api/project_analyses/search`, written by hand: the revision is the commit that was analysed.
+  const REVISION = "63a341fc0ab9c6c6a3d5e4a1c9a1f2c0e7b8d9a1";
+  const analyses = JSON.stringify({
+    paging: { pageIndex: 1, pageSize: 1, total: 17 },
+    analyses: [{ key: "AaKN", date: "2026-12-20T05:30:00+0000", projectVersion: "1.0", revision: REVISION, events: [] }],
+  });
+
+  it("asks for the newest analysis only, and returns its revision", async () => {
+    const { client, calls } = makeClient(() => json(analyses));
+    expect(await client.getLatestAnalysisRevision(PROJECT)).toBe(REVISION);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url.pathname).toBe("/api/project_analyses/search");
+    expect(calls[0]!.url.searchParams.get("project")).toBe(PROJECT);
+    expect(calls[0]!.url.searchParams.get("ps")).toBe("1");
+  });
+
+  it("returns undefined when the project has no analysis, or the analysis carries no revision", async () => {
+    const none = makeClient(() => json(JSON.stringify({ paging: { pageIndex: 1, pageSize: 1, total: 0 }, analyses: [] })));
+    expect(await none.client.getLatestAnalysisRevision(PROJECT)).toBeUndefined();
+    const bare = makeClient(() => json(JSON.stringify({ analyses: [{ key: "AaKN" }] })));
+    expect(await bare.client.getLatestAnalysisRevision(PROJECT)).toBeUndefined();
+  });
+});

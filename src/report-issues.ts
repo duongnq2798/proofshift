@@ -112,7 +112,13 @@ function formatCost(view: IssueView, spend: Spend): string {
   return entry === undefined ? UNKNOWN : formatSpend(entry.micros, entry.unknownRuns);
 }
 
-export function shippedRows(views: readonly IssueView[], spend: Spend, links: ReportLinks): ShippedRow[] {
+/** `result` says what each merge amounted to: a fix, or a duplicate of an earlier merge. */
+export function shippedRows(
+  views: readonly IssueView[],
+  spend: Spend,
+  links: ReportLinks,
+  result: (view: IssueView) => string,
+): ShippedRow[] {
   return byFinish(views.filter((view) => view.state === "MERGED")).map((view) => {
     const href = view.prNumber === undefined ? undefined : links.pr(targetOf(view), view.prNumber);
     const pr: Cell = { text: view.prNumber === undefined ? UNKNOWN : `#${view.prNumber}`, ...(href === undefined ? {} : { href }) };
@@ -128,6 +134,7 @@ export function shippedRows(views: readonly IssueView[], spend: Spend, links: Re
         plain(formatBehaviorGate(view)),
         plain(formatAttempts(view)),
         plain(formatCost(view, spend)),
+        plain(result(view)),
       ],
     };
   });

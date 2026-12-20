@@ -16,7 +16,7 @@ import type { ReportInput } from "../src/report-types.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "../src/store.js";
 import { FIXTURE_DATE, reportFixture } from "./fixtures/report-fixture.js";
 
-const HEADLINE = "Night shift 7h00m · 3 fixed & merged · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
+const HEADLINE = "Night shift 7h00m · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
 
 const EMPTY: ReportInput = { date: FIXTURE_DATE, events: [], records: [], targets: [] };
 
@@ -140,7 +140,7 @@ describe("the HTML page", () => {
 describe("unknown values", () => {
   it("prints unknown for everything when there is no ledger and no checkpoint", () => {
     const { markdown } = buildReport(EMPTY);
-    expect(markdown).toContain("**Night shift unknown · unknown fixed & merged · unknown refused · unknown · unknown**");
+    expect(markdown).toContain("**Night shift unknown · unknown Sonar issues fixed · unknown refused · unknown still open · unknown · unknown**");
     expect(section(markdown, "What shipped")).toContain("unknown");
     expect(section(markdown, "Before → after")).toContain("unknown");
     expect(section(markdown, "Receipt")).toContain("| Total runtime | unknown |");
@@ -166,7 +166,7 @@ describe("unknown values", () => {
       { ts: "2026-12-22T23:00:00.000Z", agent: "crew", kind: "finished", detail: "backlog-empty after 1h00m, 0 issue(s) run" },
     ];
     const { markdown } = buildReport({ ...EMPTY, events });
-    expect(markdown).toContain("**Night shift 1h00m · 0 fixed & merged · 0 refused · no crashes · $0.00**");
+    expect(markdown).toContain("**Night shift 1h00m · 0 Sonar issues fixed · 0 refused · 0 still open · no crashes · $0.00**");
     expect(markdown).toContain("Nothing is waiting for you.");
     expect(markdown).toContain("Nothing broke tonight");
     expect(markdown).toContain("We refused nothing.");
@@ -187,7 +187,7 @@ describe("unknown values", () => {
       const { markdown, document } = buildReport({ ...EMPTY, events });
       const receipt = section(markdown, "Receipt");
       expect(receipt).toContain("| Tirion runs | 2 |");
-      expect(receipt).toContain("| Tirion | $0.09 + unknown · tokens unknown (Tirion reports USD only) |");
+      expect(receipt).toContain("| Tirion | $0.09 known + 1 run of unknown cost (no result file) · tokens unknown (Tirion reports USD only) |");
       expect(receipt).toContain("| Runs with unknown cost | 1 (Tirion left no result file; the budget counted $0.25 for each) |");
       expect(receipt).toContain("| Total spend | $0.09 + unknown |");
       expect(document.headline).toContain("$0.09 + unknown");
@@ -325,9 +325,9 @@ describe("the ledger analysis", () => {
   });
 
   it("reads the measures the crew logged", () => {
-    const [timber] = collectMeasures(input.events, ["timber"]);
+    const [timber] = collectMeasures(input.events);
     expect(timber?.rows.find((row) => row.metric === "ncloc")).toEqual({ metric: "ncloc", before: "4200", after: "4200", change: "0" });
-    expect(collectMeasures([], ["timber"])[0]?.rows.every((row) => row.before === "unknown")).toBe(true);
+    expect(collectMeasures([])).toEqual([]); // no measures_start, no table
   });
 });
 
@@ -377,7 +377,7 @@ describe("the command", { timeout: 30_000 }, () => {
     await reportCommand(["--date", FIXTURE_DATE], { root, env: {}, print: (line) => lines.push(line) });
     const markdown = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.md"), "utf8");
     const html = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.html"), "utf8");
-    expect(markdown).toContain("Night shift 7h00m · 3 fixed & merged");
+    expect(markdown).toContain("Night shift 7h00m · 3 Sonar issues fixed");
     expect(html).toContain("<!doctype html>");
     expect(lines.some((line) => line.startsWith("wrote "))).toBe(true);
   });

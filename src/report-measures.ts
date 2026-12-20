@@ -40,12 +40,15 @@ function measuresOf(events: readonly LedgerEvent[], kind: string, target: string
   return chosen === undefined ? undefined : parseKeyValues(chosen.detail);
 }
 
-/** The first `measures_start` and the last `measures_end` of every target. */
-export function collectMeasures(events: readonly LedgerEvent[], targets: readonly string[]): TargetMeasures[] {
-  const named = events
-    .filter((event) => event.kind === "measures_start" || event.kind === "measures_end")
+/**
+ * The first `measures_start` and the last `measures_end` of every target that has a `measures_start` that day.
+ * A target the crew never measured gets no table: a block of unknowns says nothing.
+ */
+export function collectMeasures(events: readonly LedgerEvent[]): TargetMeasures[] {
+  const started = events
+    .filter((event) => event.kind === "measures_start")
     .flatMap((event) => parseKeyValues(event.detail).get("target") ?? []);
-  return [...new Set([...targets, ...named])].map((target) => {
+  return [...new Set(started)].map((target) => {
     const [start, end] = [measuresOf(events, "measures_start", target), measuresOf(events, "measures_end", target)];
     return {
       target,

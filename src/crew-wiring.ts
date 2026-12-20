@@ -27,7 +27,7 @@ import { runIssue, type WorkflowDeps } from "./workflow.js";
 /** The Sonar calls the crew makes. `SonarClient` is the real one; the plug-test fixture brings a fake. */
 export type CrewSonar = Pick<
   SonarClient,
-  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis" | "getMeasures"
+  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis" | "getMeasures" | "getLatestAnalysisRevision"
 >;
 
 /** Replaces the outside world: for the plug-test fixture and for tests. Unset means the real thing. */
@@ -143,11 +143,13 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     ...(tirionCommand ? { tirionCommand } : {}),
   };
   const { pacing, max_retries_per_issue: maxRetries } = options.config;
+  const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+  const [pollMs, timeoutMs] = [pacing.sonar_poll_seconds * 1000, pacing.sonar_timeout_minutes * 60_000];
   const workflow: WorkflowDeps = {
     target,
     maxRetries,
-    sonarPollMs: pacing.sonar_poll_seconds * 1000,
-    sonarTimeoutMs: pacing.sonar_timeout_minutes * 60_000,
+    sonarPollMs: pollMs,
+    sonarTimeoutMs: timeoutMs,
     ...(options.verifyAll === undefined ? {} : { verifyAll: options.verifyAll }),
     projectRoot: options.projectRoot,
     stateDir,
@@ -156,13 +158,15 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     ledger: shared.ledger,
     reconcile: createReconcileDeps(opsOptions, (message) => options.print(`warning: ${message}`)),
     now: shared.now,
-    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    sleep,
   };
   return {
     target,
     scout: {
       sonar: remembering,
       git: options.dryRun ? dryRunGit : repoGit(target, repoDir),
+      // A dry run never fetches, so there is no base tip to wait for.
+      ...(options.dryRun ? {} : { analysis: { source: sonar, pollMs, timeoutMs, sleep } }),
       closePr: (branch, comment) => (options.dryRun ? Promise.resolve() : workflow.ops.closePr(branch, comment)),
     },
     triageContext: async (record) => {

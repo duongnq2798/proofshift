@@ -1,11 +1,10 @@
 import { UNKNOWN_RUN_MICROS } from "./budget.js";
-import { formatDuration } from "./crew-log.js";
+import { formatDuration, formatLocalIso } from "./crew-log.js";
 import { formatClock, formatSpend, formatUsd, oneLine, plural, ReportLinks } from "./report-format.js";
 import {
   buildIssueViews,
   describeIssue,
   failedConditions,
-  outcomeOf,
   refusals,
   retirements,
   setbacks,
@@ -18,6 +17,7 @@ import {
   type ShippedRow,
 } from "./report-issues.js";
 import {
+  describeRun,
   describeTriage,
   downtimeMs,
   findCrashes,
@@ -32,10 +32,21 @@ import {
   type Spend,
 } from "./report-ledger.js";
 import { collectMeasures } from "./report-measures.js";
+import {
+  countOutcomes,
+  decisionTopic,
+  fateOf,
+  mergeResult,
+  outcomeOfView,
+  outcomesByIssue,
+  type SonarIssueOutcome,
+} from "./report-outcomes.js";
 import { UNKNOWN, type Block, type Cell, type Item, type ReportDocument, type ReportInput, type Section } from "./report-types.js";
 import type { LedgerEvent } from "./store.js";
 
 const MAX_NEEDS = 3;
+
+const isDone = (view: IssueView): boolean => view.state === "MERGED" || view.state === "REFUSED";
 
 /** Everything the sections draw on; built once from the ledger and the checkpoints. */
 interface Night {
@@ -49,14 +60,31 @@ interface Night {
   offset: number;
   runtimeMs: number | undefined;
   merged: ShippedRow[];
+  /** One entry per Sonar issue, whatever keys it was queued under. */
+  outcomes: SonarIssueOutcome[];
+  /** The standing refusals: Sonar issues nobody has fixed and the crew declined. */
   refused: Refusal[];
   open: IssueView[];
+  /** What the operator wrote down afterwards (`crew note`); not part of the crew's own timeline. */
+  notes: LedgerEvent[];
   input: ReportInput;
 }
 
+const NOTE_KIND = "operator_note";
+
+/** The refusals that stand, in the order they were made: one per refused Sonar issue. */
+function standingRefusals(views: readonly IssueView[], outcomes: readonly SonarIssueOutcome[]): Refusal[] {
+  const standing = new Set(outcomes.flatMap((item) => (item.refusal === undefined ? [] : [item.refusal.view])));
+  return refusals(views).filter((refusal) => standing.has(refusal.view));
+}
+
 function buildNight(input: ReportInput): Night {
-  const events = usableEvents(input.events);
+  const usable = usableEvents(input.events);
+  // A note is written after the night, so it must not stretch the night's runtime or end a run.
+  const events = usable.filter((event) => event.kind !== NOTE_KIND);
+  const notes = usable.filter((event) => event.kind === NOTE_KIND);
   const views = buildIssueViews(input.records, events);
+  const outcomes = outcomesByIssue(views);
   const sessions = splitSessions(events);
   const spend = summarizeSpend(events);
   const links = new ReportLinks(input.targets, input.sonarUrl);
@@ -71,9 +99,11 @@ function buildNight(input: ReportInput): Night {
     links,
     offset: input.offsetMinutes ?? 0,
     runtimeMs: times.length === 0 ? undefined : Math.max(...times) - Math.min(...times),
-    merged: shippedRows(views, spend, links),
-    refused: refusals(views),
+    merged: shippedRows(views, spend, links, (view) => mergeResult(outcomes, view)),
+    outcomes,
+    refused: standingRefusals(views, outcomes),
     open: views.filter((view) => view.state !== "MERGED" && view.state !== "REFUSED"),
+    notes,
     input,
   };
 }
@@ -113,13 +143,23 @@ function count(night: Night, value: number): string {
   return night.known ? String(value) : UNKNOWN;
 }
 
+/** The fixed count, and when more PRs merged than issues were fixed, how many merges changed nothing. */
+function fixedPart(night: Night, fixed: number): string {
+  const duplicates = night.merged.length - fixed;
+  const prs = duplicates > 0 ? ` (${plural(night.merged.length, "PR")} merged, ${duplicates} of them duplicate no-ops)` : "";
+  return `${count(night, fixed)} Sonar ${fixed === 1 ? "issue" : "issues"} fixed${night.known ? prs : ""}`;
+}
+
+/** The headline counts Sonar issues, not keys and not PRs. */
 function headline(night: Night): string {
   const duration = night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs);
+  const counts = countOutcomes(night.outcomes);
   const parts = [
     `Night shift ${duration}`,
-    `${count(night, night.merged.length)} fixed & merged`,
-    `${count(night, night.refused.length)} refused`,
-    ...(night.open.length > 0 ? [`${night.open.length} still open`] : []),
+    fixedPart(night, counts.fixed),
+    `${count(night, counts.refused)} refused`,
+    `${count(night, counts.open)} still open`,
+    ...(counts.resolved > 0 ? [`${counts.resolved} resolved upstream`] : []),
     crashPart(night),
     night.events.length === 0 ? UNKNOWN : totalSpend(night),
   ];
@@ -128,22 +168,30 @@ function headline(night: Night): string {
 
 // ------------------------------------------------------------- needs you
 
-function oddFailures(night: Night): Item[] {
+/** An error whose record is still unfinished. One that later ended MERGED or REFUSED is history: "What broke". */
+function pendingErrors(night: Night): LedgerEvent[] {
   const seen = new Set<string>();
   return night.events
     .filter((event) => event.kind === "error")
     .filter((event) => !seen.has(`${event.key}`) && seen.add(`${event.key}`))
-    .map((event) => {
+    .filter((event) => {
       const view = night.views.find((item) => item.key === event.key);
-      const where = view === undefined ? "" : ` on ${describeIssue(view)} (now ${view.state})`;
-      const href = view === undefined ? undefined : issueHref(night, view);
-      return { cell: { text: `Something failed oddly${where}: ${oneLine(event.detail)}`, ...link(href) } };
+      return view === undefined || !isDone(view);
     });
+}
+
+function oddFailures(night: Night): Item[] {
+  return pendingErrors(night).map((event) => {
+    const view = night.views.find((item) => item.key === event.key);
+    const where = view === undefined ? "" : ` on ${describeIssue(view)} (now ${view.state})`;
+    const href = view === undefined ? undefined : issueHref(night, view);
+    return { cell: { text: `Something failed oddly${where}: ${oneLine(event.detail)}`, ...link(href) } };
+  });
 }
 
 /** A PR that is waiting, unless an error already brought its issue to the list. */
 function waitingPrs(night: Night): Item[] {
-  const failed = new Set(night.events.filter((event) => event.kind === "error").map((event) => event.key));
+  const failed = new Set(pendingErrors(night).map((event) => event.key));
   return night.open
     .filter((view) => view.prNumber !== undefined && !failed.has(view.key))
     .map((view) => ({
@@ -157,8 +205,11 @@ function waitingPrs(night: Night): Item[] {
 function decisions(night: Night): Item[] {
   return night.refused
     .filter((refusal) => refusal.needsDecision)
-    .map(({ view, reason }) => ({
-      cell: { text: `We refused ${describeIssue(view)}: ${reason}. It needs your decision.`, ...link(issueHref(night, view)) },
+    .map((refusal) => ({
+      cell: {
+        text: `${describeIssue(refusal.view)}: needs a human decision: ${decisionTopic(refusal)}`,
+        ...link(issueHref(night, refusal.view)),
+      },
     }));
 }
 
@@ -186,7 +237,15 @@ const SHIPPED_HEAD = [
   "Behavior gate",
   "Tirion attempts",
   "Cost",
+  "Result",
 ];
+
+function mergedSummary(night: Night): string {
+  const fixes = night.merged.filter((row) => row.cells.at(-1)?.text === "fixed").length;
+  const duplicates = night.merged.length - fixes;
+  const tail = duplicates === 0 ? "" : `: ${fixes} fixed a Sonar issue, ${plural(duplicates, "was a duplicate", "were duplicates")} of an earlier merge and changed nothing`;
+  return `We merged ${plural(night.merged.length, "PR")}${tail}.`;
+}
 
 function shipped(night: Night): Section {
   if (night.merged.length === 0) {
@@ -197,7 +256,7 @@ function shipped(night: Night): Section {
   return {
     title: "What shipped",
     blocks: [
-      { kind: "p", cell: { text: `We merged ${plural(night.merged.length, "PR")}.` } },
+      { kind: "p", cell: { text: mergedSummary(night) } },
       { kind: "table", head: SHIPPED_HEAD, rows: night.merged.map((row) => row.cells) },
       { kind: "p", cell: { text: note } },
     ],
@@ -207,9 +266,7 @@ function shipped(night: Night): Section {
 // --------------------------------------------------------- before → after
 
 function beforeAfter(night: Night): Section {
-  const names = [...new Set([...night.input.targets.map((target) => target.name), ...night.views.map(targetOf)])]
-    .filter((name) => name !== UNKNOWN);
-  const measured = collectMeasures(night.events, names);
+  const measured = collectMeasures(night.events);
   if (measured.length === 0) {
     return { title: "Before → after", blocks: [{ kind: "p", cell: { text: `No Sonar measures in the ledger: ${UNKNOWN}.` } }] };
   }
@@ -256,7 +313,7 @@ function setbackEntry(night: Night, item: Setback): Entry {
     item.kind === "gate"
       ? `Sonar gate failed on PR #${view.prNumber ?? "?"}${failed === "" ? "" : ` (${failed})`}`
       : `Attempt failed before the PR (${item.note})`;
-  const end = view.state === "MERGED" ? "We fixed it and merged." : `Final outcome: ${outcomeOf(view)}.`;
+  const end = fateOf(night.outcomes, view);
   const href = issueHref(night, view);
   return { at: item.at, time: clock(night, item.at), text: `${describeIssue(view)}: ${what}. ${end}`, ...link(href) };
 }
@@ -302,14 +359,39 @@ function retirementEntries(night: Night): Entry[] {
   return [...items.map((item) => retirementEntry(night, item)), ...summary];
 }
 
+/** How a record that logged an error ended, so an error that was resolved reads as history. */
+function laterEnd(view: IssueView): string {
+  if (view.state === "MERGED") return `later ended merged${view.prNumber === undefined ? "" : ` as PR #${view.prNumber}`}`;
+  if (view.state === "REFUSED") return `later ended refused (${oneLine(view.record?.refusedReason ?? UNKNOWN)})`;
+  return `is still ${view.state}`;
+}
+
 function errorEntries(night: Night): Entry[] {
   return night.events
     .filter((event) => event.kind === "error")
-    .map((event) => ({
-      at: timeOf(event),
-      time: clock(night, timeOf(event)),
-      text: `Error from ${event.agent}${event.key === undefined ? "" : ` on ${event.key}`}: ${oneLine(event.detail)}`,
-    }));
+    .map((event) => {
+      const view = night.views.find((item) => item.key === event.key);
+      const ending = view === undefined ? "" : `${describeIssue(view)} ${laterEnd(view)}.`;
+      const base = `Error from ${event.agent}${event.key === undefined ? "" : ` on ${event.key}`}: ${oneLine(event.detail)}`;
+      const text = ending === "" ? base : `${base.replace(/\.$/, "")}. ${ending.trim()}`;
+      return { at: timeOf(event), time: clock(night, timeOf(event)), text };
+    });
+}
+
+/** What the operator wrote afterwards, placed at the time it is about and labelled with when it was written. */
+function noteEntries(night: Night): Entry[] {
+  return night.notes.map((event) => {
+    const about = Date.parse(event.about ?? "");
+    const at = Number.isFinite(about) ? about : timeOf(event);
+    const written = formatLocalIso(new Date(timeOf(event)), night.offset);
+    return { at, time: clock(night, at), text: `operator note, written ${written}: ${oneLine(event.detail, 400)}` };
+  });
+}
+
+/** The same sentence at the same minute is said once (two failed attempts of one issue read alike). */
+function withoutRepeats(entries: readonly Entry[]): Entry[] {
+  const seen = new Set<string>();
+  return entries.filter((entry) => !seen.has(`${entry.time}|${entry.text}`) && seen.add(`${entry.time}|${entry.text}`));
 }
 
 function unfinishedEntry(night: Night): Entry[] {
@@ -320,23 +402,25 @@ function unfinishedEntry(night: Night): Entry[] {
 }
 
 function broke(night: Night): Section {
-  const entries = [
+  const entries: Entry[] = [
     ...night.crashes.flatMap((crash) => crashEntries(night, crash)),
     ...setbacks(night.views).map((item) => setbackEntry(night, item)),
     ...permissionEntries(night),
     ...requeueEntries(night),
     ...retirementEntries(night),
     ...errorEntries(night),
+    ...noteEntries(night),
     ...unfinishedEntry(night),
-  ].sort((a, b) => a.at - b.at);
+  ];
+  const timeline = withoutRepeats(entries.sort((a, b) => a.at - b.at));
   const title = "What broke, and what we did about it";
-  if (entries.length === 0) {
+  if (timeline.length === 0) {
     const text = night.known
       ? "Nothing broke tonight: the ledger shows no crash, failed gate, permission request or error."
       : UNKNOWN;
     return { title, blocks: [{ kind: "p", cell: { text } }] };
   }
-  const items = entries.map((entry): Item => ({ time: entry.time, cell: { text: entry.text, ...link(entry.href) } }));
+  const items = timeline.map((entry): Item => ({ time: entry.time, cell: { text: entry.text, ...link(entry.href) } }));
   return { title, blocks: [{ kind: "list", items, timeline: true }] };
 }
 
@@ -347,13 +431,14 @@ function refused(night: Night): Section {
   if (night.refused.length === 0) {
     return { title, blocks: [{ kind: "p", cell: { text: night.known ? "We refused nothing." : UNKNOWN } }] };
   }
-  const items = night.refused.map(({ view, reason }): Item => ({
-    cell: { text: `${view.key} · ${describeIssue(view)} — ${reason}`, ...link(issueHref(night, view)) },
-  }));
+  const items = night.refused.map(({ view, reason }): Item => {
+    const keys = outcomeOfView(night.outcomes, view)?.views.map((record) => record.key) ?? [view.key];
+    return { cell: { text: `${keys.join(", ")} · ${describeIssue(view)} — ${reason}`, ...link(issueHref(night, view)) } };
+  });
   return {
     title,
     blocks: [
-      { kind: "p", cell: { text: `We left ${plural(night.refused.length, "issue")} alone.` } },
+      { kind: "p", cell: { text: `We left ${plural(items.length, "issue")} alone.` } },
       { kind: "list", items, timeline: false },
     ],
   };
@@ -373,12 +458,54 @@ function timeSplit(night: Night, waitMs: number): string {
   return `${working}% working, ${100 - working}% waiting`;
 }
 
-/** Only when some Tirion run left no result file: how many, and what the budget assumed for them. */
+/** Only when some Tirion run logged `usdMicros=unknown`: how many, and what the budget assumed for them. */
 function unknownCostRows(night: Night): [string, string][] {
-  const runs = night.spend.tirionUnknownRuns;
+  const runs = night.spend.tirionUnknownRuns - night.spend.tirionZeroRuns;
   if (runs === 0) return [];
   const each = formatUsd(UNKNOWN_RUN_MICROS);
   return [["Runs with unknown cost", `${runs} (Tirion left no result file; the budget counted ${each} for each)`]];
+}
+
+/** Why the cost of some Tirion runs is unknown: the pre-P12a zero, or a result file that is missing now. */
+function unknownReason(spend: Spend): string {
+  const [zero, missing] = [spend.tirionZeroRuns, spend.tirionUnknownRuns - spend.tirionZeroRuns];
+  if (missing === 0) return "before the P12a fix";
+  if (zero === 0) return "no result file";
+  return `${zero} before the P12a fix, ${missing} with no result file`;
+}
+
+/** `$1.01 known + 4 runs of unknown cost (before the P12a fix)`: unknown runs are named, never counted as free. */
+function tirionSpend(spend: Spend): string {
+  const tail = "tokens unknown (Tirion reports USD only)";
+  if (spend.tirionUnknownRuns === 0) return `${formatUsd(spend.tirionMicros)} · ${tail}`;
+  const runs = `${plural(spend.tirionUnknownRuns, "run")} of unknown cost (${unknownReason(spend)})`;
+  const known = spend.tirionMicros === 0 ? "" : `${formatUsd(spend.tirionMicros)} known + `;
+  return `${known}${runs} · ${tail}`;
+}
+
+/** Every crew run, and their total: a night is rarely one run. */
+function runRows(night: Night): [string, string][] {
+  const runs = night.sessions.map(describeRun);
+  if (runs.length === 0) return [];
+  const total = runs.reduce((sum, run) => sum + (run.end - run.start), 0);
+  const rows = runs.map((run, index): [string, string] => [
+    `Run ${index + 1}`,
+    `${clock(night, run.start)} → ${clock(night, run.end)} (${formatDuration(run.end - run.start)}), ${run.ending}`,
+  ]);
+  return [["Crew runs", `${plural(runs.length, "run")}, ${formatDuration(total)} in total`], ...rows];
+}
+
+function triageRows(night: Night, dash: (value: string) => string): [string, string][] {
+  const { spend } = night;
+  const { model, unknown } = spend.triageModes;
+  if (spend.triageCalls > 0 && model === 0 && unknown === 0) {
+    return [["Omega triage", `${plural(spend.triageCalls, "call")}, rule-based, $0, no model tokens`]];
+  }
+  return [
+    ["Triage", dash(describeTriage(spend.triageModes))],
+    ["Omega triage calls", dash(String(spend.triageCalls))],
+    ["Omega (triage)", dash(`${formatUsd(spend.omegaMicros)} · ${tokens(spend.omegaTokens)}`)],
+  ];
 }
 
 function receipt(night: Night): Section {
@@ -388,14 +515,13 @@ function receipt(night: Night): Section {
   const dash = (value: string): string => (night.events.length === 0 ? UNKNOWN : value);
   const rows: [string, string][] = [
     ["Total runtime", night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs)],
+    ...runRows(night),
     ["Down after a crash", dash(formatDuration(down))],
     ["Waiting on SonarQube", dash(formatDuration(wait))],
     ["Working vs waiting (time we were up)", night.runtimeMs === undefined ? UNKNOWN : timeSplit(night, wait)],
     ["Tirion runs", dash(String(spend.tirionRuns))],
-    ["Triage", dash(describeTriage(spend.triageModes))],
-    ["Omega triage calls", dash(String(spend.triageCalls))],
-    ["Omega (triage)", dash(`${formatUsd(spend.omegaMicros)} · ${tokens(spend.omegaTokens)}`)],
-    ["Tirion", dash(`${formatSpend(spend.tirionMicros, spend.tirionUnknownRuns)} · tokens unknown (Tirion reports USD only)`)],
+    ...triageRows(night, dash),
+    ["Tirion", dash(tirionSpend(spend))],
     ...unknownCostRows(night),
     ["Total spend", dash(totalSpend(night))],
   ];

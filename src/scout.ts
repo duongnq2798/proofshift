@@ -19,12 +19,25 @@ export interface ScoutGit {
   blobSha(baseSha: string, filePath: string): Promise<string>;
 }
 
+/**
+ * What Scout needs to avoid reading a stale analysis: SonarQube's latest analysed revision of the base branch,
+ * polled until it equals the tip of `origin/<base_branch>`. Unset in a dry run, which never fetches.
+ */
+export interface AnalysisWait {
+  source: { getLatestAnalysisRevision(project: string): Promise<string | undefined> };
+  pollMs: number;
+  timeoutMs: number;
+  sleep(ms: number): Promise<void>;
+}
+
 export interface ScoutDeps {
   target: TargetConfig;
   sonar: ScoutSonar;
   git: ScoutGit;
   store: RecordStore;
   ledger: { append(event: LedgerEvent): Promise<void> };
+  /** When set, Scout scans only once SonarQube has analysed the tip of the base branch. */
+  analysis?: AnalysisWait;
   /** Closes the open PR of a branch (a retired record's), never deleting the branch. */
   closePr(branch: string, comment: string): Promise<unknown>;
   now: () => Date;
@@ -45,6 +58,8 @@ export interface ScoutResult {
   unresolved: number;
   /** Everything Sonar returned (the crew keeps it for the prompts). */
   issues: SonarIssue[];
+  /** Set when the scan was skipped because SonarQube had not analysed this base commit in time. */
+  deferredFor?: string;
 }
 
 function newRecord(target: TargetConfig, issue: SonarIssue, key: string, baseSha: string): IssueRecord {
@@ -189,15 +204,47 @@ async function admitIssue(deps: ScoutDeps, issue: SonarIssue, key: string, baseS
 }
 
 /**
+ * Polls until SonarQube's latest analysis of the base branch is `sha`. False when `timeoutMs` passes first
+ * (counted in polls, so a fake `sleep` needs no clock).
+ */
+export async function waitForAnalysis(wait: AnalysisWait, project: string, sha: string): Promise<boolean> {
+  for (let waited = 0; ; waited += wait.pollMs) {
+    if ((await wait.source.getLatestAnalysisRevision(project)) === sha) return true;
+    if (waited + wait.pollMs > wait.timeoutMs) return false;
+    await wait.sleep(wait.pollMs);
+  }
+}
+
+function emptyResult(): ScoutResult {
+  return { queued: [], refused: [], superseded: [], violations: [], known: 0, unresolved: 0, issues: [] };
+}
+
+/** Waits for the analysis of the base tip; returns the tip, or what to report when SonarQube is behind. */
+async function awaitBase(deps: ScoutDeps): Promise<{ baseSha: string } | { deferred: ScoutResult }> {
+  if (deps.analysis === undefined) return { baseSha: "" };
+  const baseSha = await deps.git.baseSha();
+  if (await waitForAnalysis(deps.analysis, deps.target.sonar_project, baseSha)) return { baseSha };
+  await deps.ledger.append({
+    ts: deps.now().toISOString(),
+    agent: "scout",
+    kind: "scan",
+    detail: `scan deferred: SonarQube has not analysed ${baseSha} yet`,
+  });
+  return { deferred: { ...emptyResult(), deferredFor: baseSha } };
+}
+
+/**
  * Looks for new work: one QUEUED record per new key, REFUSED for `refuse_paths`, nothing for known keys.
  * An issue with a new key retires its older unfinished records, so one Sonar issue has one live record.
  */
 export async function runScout(deps: ScoutDeps): Promise<ScoutResult> {
   const { target } = deps;
   const { types, max_severity: maxSeverity } = target.issue_filter;
+  const base = await awaitBase(deps);
+  if ("deferred" in base) return base.deferred;
   const issues = await deps.sonar.searchIssues(target.sonar_project, { types, maxSeverity });
-  const result: ScoutResult = { queued: [], refused: [], superseded: [], violations: [], known: 0, unresolved: 0, issues };
-  const baseSha = issues.length === 0 ? "" : await deps.git.baseSha();
+  const result: ScoutResult = { ...emptyResult(), issues };
+  const baseSha = base.baseSha === "" && issues.length > 0 ? await deps.git.baseSha() : base.baseSha;
   for (const issue of issues) {
     const key = await keyFor(deps, issue, baseSha);
     if (key === undefined) {

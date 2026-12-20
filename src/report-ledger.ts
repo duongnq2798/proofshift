@@ -10,6 +10,14 @@ export function timeOf(event: LedgerEvent): number {
   return Date.parse(event.ts);
 }
 
+/**
+ * A Tirion run whose cost the ledger does not know: `usdMicros=unknown`, or `usdMicros=0`. Before P12a a missing
+ * result file was logged as 0, and a real Tirion run never costs exactly nothing.
+ */
+export function isUnknownTirionCost(detail: string): boolean {
+  return isUnknownCost(detail) || parseUsdMicros(detail) === 0;
+}
+
 /** The events with a readable time stamp, in ledger order. */
 export function usableEvents(events: readonly LedgerEvent[]): LedgerEvent[] {
   return events.filter((event) => Number.isFinite(timeOf(event)));
@@ -23,16 +31,26 @@ export interface Session {
   start: number;
   last: number;
   ended: boolean;
+  /** How it ended, from its `finished` or `shutdown` entry: `signal`, `backlog-empty`, `budget`, `deadline`... */
+  endedBy: string | undefined;
 }
 
 function toSession(events: LedgerEvent[]): Session {
   const times = events.map(timeOf);
+  const end = events.find((event) => END_KINDS.has(event.kind));
   return {
     events,
     start: Math.min(...times),
     last: Math.max(...times),
-    ended: events.some((event) => END_KINDS.has(event.kind)),
+    ended: end !== undefined,
+    endedBy: end === undefined ? undefined : end.detail.split(" ")[0],
   };
+}
+
+/** What each crew run did: when it started and ended, and how (`killed` when it left no end entry). */
+export function describeRun(session: Session): { start: number; end: number; ending: string } {
+  const ending = session.endedBy === undefined ? "killed (no finish entry)" : `ended by ${session.endedBy}`;
+  return { start: session.start, end: session.last, ending };
 }
 
 export function splitSessions(events: readonly LedgerEvent[]): Session[] {
@@ -144,8 +162,10 @@ export function sonarWaitMs(events: readonly LedgerEvent[], crashes: readonly Cr
 export interface Spend {
   /** The Tirion cost that is known: runs with an unknown cost add nothing here. */
   tirionMicros: number;
-  /** Tirion runs that left no result file, so their cost is unknown. */
+  /** Tirion runs whose cost is unknown: no result file (`unknown`), or the pre-P12a `usdMicros=0`. */
   tirionUnknownRuns: number;
+  /** Of those, the runs logged as exactly `usdMicros=0`: the result file was missing before the P12a fix. */
+  tirionZeroRuns: number;
   omegaMicros: number;
   /** Undefined when no triage event says how many tokens it used. */
   omegaTokens: number | undefined;
@@ -163,7 +183,7 @@ function addKey(perKey: Spend["perKey"], event: LedgerEvent): void {
   perKey.set(event.key, {
     micros: entry.micros + parseUsdMicros(event.detail),
     runs: entry.runs + 1,
-    unknownRuns: entry.unknownRuns + (isUnknownCost(event.detail) ? 1 : 0),
+    unknownRuns: entry.unknownRuns + (isUnknownTirionCost(event.detail) ? 1 : 0),
   });
 }
 
@@ -171,6 +191,7 @@ export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
   const spend: Spend = {
     tirionMicros: 0,
     tirionUnknownRuns: 0,
+    tirionZeroRuns: 0,
     omegaMicros: 0,
     omegaTokens: undefined,
     tirionRuns: 0,
@@ -182,18 +203,26 @@ export function summarizeSpend(events: readonly LedgerEvent[]): Spend {
     if (event.kind === "tirion") {
       spend.tirionRuns++;
       spend.tirionMicros += parseUsdMicros(event.detail);
-      if (isUnknownCost(event.detail)) spend.tirionUnknownRuns++;
+      if (isUnknownTirionCost(event.detail)) spend.tirionUnknownRuns++;
+      if (!isUnknownCost(event.detail) && parseUsdMicros(event.detail) === 0) spend.tirionZeroRuns++;
       addKey(spend.perKey, event);
     }
-    if (event.kind === "triage" && event.detail.startsWith("route=")) {
-      spend.triageCalls++;
-      spend.triageModes[event.mode ?? "unknown"]++;
-      spend.omegaMicros += parseUsdMicros(event.detail);
-      const tokens = parseKeyValues(event.detail).get("tokens");
-      if (tokens !== undefined) spend.omegaTokens = (spend.omegaTokens ?? 0) + Number(tokens);
-    }
+    if (event.kind === "triage" && event.detail.startsWith("route=")) addTriage(spend, event);
   }
   return spend;
+}
+
+/**
+ * One triage call. When the rules decided, no model ran: tokens and cost count as 0 even if the event says
+ * otherwise, because those numbers came from the stand-in provider before P12a.
+ */
+function addTriage(spend: Spend, event: LedgerEvent): void {
+  spend.triageCalls++;
+  spend.triageModes[event.mode ?? "unknown"]++;
+  if (event.mode === "rules") return;
+  spend.omegaMicros += parseUsdMicros(event.detail);
+  const tokens = parseKeyValues(event.detail).get("tokens");
+  if (tokens !== undefined) spend.omegaTokens = (spend.omegaTokens ?? 0) + Number(tokens);
 }
 
 /** Who decided the night's triage, said plainly: a rules decision is never presented as a model decision. */

@@ -126,6 +126,8 @@ export interface LedgerEvent {
   detail: string;
   /** On triage events: who decided, `model` or `rules`. */
   mode?: "model" | "rules";
+  /** On `operator_note` events: the time the note is about; `ts` is when it was written. */
+  about?: string;
 }
 
 export class Ledger {

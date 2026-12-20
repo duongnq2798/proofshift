@@ -19,7 +19,7 @@ const MS_PER_HOUR = 3_600_000;
 /** Everything the crew needs to work on one target. */
 export interface TargetRuntime {
   target: TargetConfig;
-  scout: Pick<ScoutDeps, "sonar" | "git" | "closePr">;
+  scout: Pick<ScoutDeps, "sonar" | "git" | "closePr" | "analysis">;
   /** What Triage reads besides the record: Sonar's message and a code excerpt. */
   triageContext(record: IssueRecord): Promise<{ message: string; excerpt: string; type?: string }>;
   reconcile: ReconcileDeps;

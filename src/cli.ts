@@ -6,6 +6,7 @@ import { loadConfig } from "./config.js";
 import { runCrew } from "./crew.js";
 import type { TriageMode } from "./triage.js";
 import { createCrewDeps, type CrewOverrides } from "./crew-wiring.js";
+import { noteCommand } from "./note.js";
 import { requeueCommand } from "./requeue.js";
 
 export const DEFAULT_CONFIG_FILE = "proofshift.yml";
@@ -23,7 +24,8 @@ export interface CrewArgs {
 
 export const USAGE =
   "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules]\n" +
-  '       crew requeue <key> [<key>...] --reason "<text>"';
+  '       crew requeue <key> [<key>...] --reason "<text>"\n' +
+  '       crew note --about <ISO time> "<text>"';
 
 function positiveNumber(name: string, value: string, integer: boolean): number {
   const parsed = Number(value);
@@ -84,6 +86,8 @@ function installSignalHandlers(print: (line: string) => void): () => boolean {
 export async function crewCommand(argv: readonly string[], overrides?: CrewOverrides): Promise<void> {
   // `npm run crew -- requeue <key>... --reason "..."`: the operator's way out of REFUSED.
   if (argv[0] === "requeue") return requeueCommand(argv.slice(1));
+  // `npm run crew -- note --about <ISO time> "<text>"`: why a run was stopped, without rewriting the ledger.
+  if (argv[0] === "note") return noteCommand(argv.slice(1));
   const args = parseCrewArgs(argv);
   if (existsSync(".env")) process.loadEnvFile(".env");
   const print = (line: string): void => console.log(line);
@@ -111,6 +115,7 @@ export async function crewCommand(argv: readonly string[], overrides?: CrewOverr
 const COMMANDS: Record<string, (argv: readonly string[]) => Promise<void>> = {
   crew: (argv) => crewCommand(argv),
   requeue: (argv) => requeueCommand(argv),
+  note: (argv) => noteCommand(argv),
 };
 
 export async function main(argv: readonly string[]): Promise<number> {

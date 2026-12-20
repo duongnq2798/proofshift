@@ -238,6 +238,72 @@ describe("Scout: one live record per Sonar issue", () => {
   });
 });
 
+describe("Scout: does not read a stale analysis", () => {
+  const STALE = "a".repeat(40);
+  const FILE = "pkg-a/src/a.ts";
+
+  /** SonarQube answers `revisions` in turn (the last one for ever); `log` shows the order of polls, sleeps and the search. */
+  function waiting(revisions: (string | undefined)[], store: MemoryStore, events: LedgerEvent[]) {
+    const log: string[] = [];
+    let polls = 0;
+    const deps = scoutDeps([sonarIssue("A", FILE)], store, events);
+    const search = deps.sonar.searchIssues;
+    deps.sonar = {
+      searchIssues: (...args) => {
+        log.push("search");
+        return search(...args);
+      },
+    };
+    deps.analysis = {
+      source: {
+        getLatestAnalysisRevision: () => {
+          log.push("poll");
+          return Promise.resolve(revisions[Math.min(polls++, revisions.length - 1)]);
+        },
+      },
+      pollMs: 20_000,
+      timeoutMs: 100_000,
+      sleep: (ms) => Promise.resolve(void log.push(`sleep ${ms}`)),
+    };
+    return { deps, log };
+  }
+
+  it("polls until the latest analysis is the tip of the base branch, and only then looks at the issues", async () => {
+    const [store, events] = [new MemoryStore(), [] as LedgerEvent[]];
+    const { deps, log } = waiting([STALE, STALE, BASE], store, events);
+    const result = await runScout(deps);
+    expect(log).toEqual(["poll", "sleep 20000", "poll", "sleep 20000", "poll", "search"]);
+    expect(result.queued).toHaveLength(1);
+    expect(result.deferredFor).toBeUndefined();
+    expect(events.map((event) => event.detail).join("\n")).not.toContain("deferred");
+  });
+
+  it("scans at once when SonarQube is already at the tip", async () => {
+    const { deps, log } = waiting([BASE], new MemoryStore(), []);
+    await runScout(deps);
+    expect(log).toEqual(["poll", "search"]);
+  });
+
+  it("skips the scan and logs why when SonarQube is still behind at the timeout", async () => {
+    const [store, events] = [new MemoryStore(), [] as LedgerEvent[]];
+    const { deps, log } = waiting([STALE], store, events);
+    const result = await runScout(deps);
+    expect(log.filter((line) => line === "poll")).toHaveLength(6); // now, then every 20 s up to the 100 s timeout
+    expect(log.filter((line) => line.startsWith("sleep"))).toHaveLength(5);
+    expect(log).not.toContain("search");
+    expect(result).toMatchObject({ queued: [], superseded: [], deferredFor: BASE });
+    expect(await store.list()).toEqual([]);
+    expect(events).toEqual([
+      { ts: NOW.toISOString(), agent: "scout", kind: "scan", detail: `scan deferred: SonarQube has not analysed ${BASE} yet` },
+    ]);
+  });
+
+  it("treats a project with no analysis at all as behind", async () => {
+    const { deps } = waiting([undefined], new MemoryStore(), []);
+    expect((await runScout(deps)).deferredFor).toBe(BASE);
+  });
+});
+
 describe("assertOneLivePerIssue", () => {
   it("names every issue with more than one unfinished record, and ignores finished ones", async () => {
     const store = new MemoryStore();

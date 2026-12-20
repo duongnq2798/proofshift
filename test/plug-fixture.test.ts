@@ -109,6 +109,11 @@ describe("FakeSonar", () => {
     expect(await sonar.getPullRequestAnalysis("p", 99)).toBeUndefined();
     expect(await sonar.searchIssues("p", { pullRequest: 1 })).toEqual([]);
   });
+
+  it("is never behind on the base branch: its latest analysis is the tip of main", async () => {
+    const sonar = new FakeSonar([], new FakeGitHub(paths.githubFile, paths.originDir), 0);
+    expect(await sonar.getLatestAnalysisRevision()).toBe((await git(paths.originDir, "rev-parse", "refs/heads/main")).trim());
+  });
 });
 
 describe("takeSnapshot", () => {

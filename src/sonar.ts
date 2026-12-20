@@ -133,6 +133,10 @@ const PullRequestListSchema = z.object({
   ),
 });
 
+const AnalysesSchema = z.object({
+  analyses: z.array(z.object({ revision: z.string().optional() })),
+});
+
 const RuleSchema = z.object({
   rule: z.object({
     key: z.string(),
@@ -236,6 +240,16 @@ export class SonarClient {
       commitSha: pr.commit.sha,
       analysisDate: pr.analysisDate,
     };
+  }
+
+  /**
+   * The commit SonarQube analysed last on the project's main branch (`revision` of the newest analysis), or
+   * undefined when it has no analysis or the analysis carries no revision. Scout compares it with the tip of
+   * the base branch, so it never reads issues from an analysis that predates the last merge.
+   */
+  async getLatestAnalysisRevision(project: string): Promise<string | undefined> {
+    const raw = await this.getJson("/api/project_analyses/search", { project, ps: "1" });
+    return AnalysesSchema.parse(raw).analyses[0]?.revision;
   }
 
   async showRule(ruleKey: string, organization: string): Promise<SonarRule> {

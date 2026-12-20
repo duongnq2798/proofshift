@@ -127,6 +127,11 @@ export class FakeGitHub {
     await rename(tmp, this.file);
   }
 
+  /** The tip of the base branch on the remote: what a real SonarQube would have analysed once it caught up. */
+  baseTip(branch = "main"): Promise<string> {
+    return this.remoteHead(branch);
+  }
+
   private async remoteHead(branch: string, fallback?: string): Promise<string> {
     try {
       const { stdout } = await execFileAsync("git", ["--git-dir", this.originDir, "rev-parse", "--verify", `refs/heads/${branch}`]);
@@ -204,13 +209,18 @@ export class FakeGitHub {
 export class FakeSonar implements CrewSonar {
   constructor(
     private readonly issues: readonly SonarIssue[],
-    private readonly github: Pick<FakeGitHub, "read">,
+    private readonly github: Pick<FakeGitHub, "read" | "baseTip">,
     private readonly analysisDelayMs: number,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
   searchIssues(_project: string, query: { pullRequest?: number }): Promise<SonarIssue[]> {
     return Promise.resolve(query.pullRequest === undefined ? [...this.issues] : []);
+  }
+
+  /** The fixture's SonarQube is never behind: it has analysed the tip of main. */
+  getLatestAnalysisRevision(): Promise<string | undefined> {
+    return this.github.baseTip();
   }
 
   /** The fixture's project measures: every open issue counts as one code smell. */

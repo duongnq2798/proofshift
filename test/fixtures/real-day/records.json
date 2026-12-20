@@ -1,0 +1,1286 @@
+[
+ {
+  "key": "06a2aebd99",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ5Pz3OZibHMZBx",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/report-format.ts",
+  "line": 41,
+  "baseSha": "c7e8a629e707df205ca6d47d7ab2758045352838",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-06a2aebd99",
+  "branch": "proofshift/06a2aebd99",
+  "history": [
+   {
+    "at": "2026-12-20T04:58:18.996Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:58:19.020Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:58:58.621Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:59:06.707Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #9 open for 79c492be"
+   },
+   {
+    "at": "2026-12-20T04:59:07.642Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:59:49.912Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 79c492be"
+   },
+   {
+    "at": "2026-12-20T04:59:56.369Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #9 merged"
+   }
+  ],
+  "prNumber": 9,
+  "headSha": "79c492bede49e7d6feb0f01dc046bd1598d5fc86"
+ },
+ {
+  "key": "0e4b726ae5",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ7Pz3OZibHMZBy",
+  "rule": "typescript:S4036",
+  "severity": "MINOR",
+  "filePath": "src/verify.ts",
+  "line": 100,
+  "baseSha": "57b4b392f7b10f796a8abb74e1bc6c3ccb392cff",
+  "state": "REFUSED",
+  "attempt": 0,
+  "tirionSessionId": "ps-0e4b726ae5",
+  "branch": "proofshift/0e4b726ae5",
+  "history": [
+   {
+    "at": "2026-12-20T05:25:42.000Z",
+    "from": "QUEUED",
+    "to": "REFUSED",
+    "note": "needs_human: rules: S4036 (PATH) outside test/ and scripts/"
+   }
+  ],
+  "refusedReason": "needs_human: rules: S4036 (PATH) outside test/ and scripts/"
+ },
+ {
+  "key": "0f8794470d",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjaBPz3OZibHMZB3",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/tirion.ts",
+  "line": 166,
+  "baseSha": "c7e8a629e707df205ca6d47d7ab2758045352838",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-0f8794470d",
+  "branch": "proofshift/0f8794470d",
+  "history": [
+   {
+    "at": "2026-12-20T05:03:39.584Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:03:39.611Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:04:23.234Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:04:30.869Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #12 open for 281775e4"
+   },
+   {
+    "at": "2026-12-20T05:04:31.540Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:05:13.441Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 281775e4"
+   },
+   {
+    "at": "2026-12-20T05:05:19.609Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #12 merged"
+   }
+  ],
+  "prNumber": 12,
+  "headSha": "281775e45615645302f980b7f6e6652b5498da8a"
+ },
+ {
+  "key": "161465c913",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ_Pz3OZibHMZB2",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/plug-probe.ts",
+  "line": 47,
+  "baseSha": "c7e8a629e707df205ca6d47d7ab2758045352838",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-161465c913",
+  "branch": "proofshift/161465c913",
+  "history": [
+   {
+    "at": "2026-12-20T04:44:08.360Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:44:08.386Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:44:48.417Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:44:56.294Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #3 open for 6af08684"
+   },
+   {
+    "at": "2026-12-20T04:44:56.939Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:45:39.089Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 6af08684"
+   },
+   {
+    "at": "2026-12-20T04:45:44.973Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #3 merged"
+   }
+  ],
+  "prNumber": 3,
+  "headSha": "6af086840fc20c055b4d5406095fcbb06ecb5e6f"
+ },
+ {
+  "key": "1a03b9d338",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjaBPz3OZibHMZB4",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/tirion.ts",
+  "line": 208,
+  "baseSha": "c7e8a629e707df205ca6d47d7ab2758045352838",
+  "state": "REFUSED",
+  "attempt": 1,
+  "tirionSessionId": "ps-1a03b9d338",
+  "branch": "proofshift/1a03b9d338",
+  "prNumber": 14,
+  "headSha": "19760940285b73a7f0ffd6640361d3285329f354",
+  "history": [
+   {
+    "at": "2026-12-20T05:08:36.882Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:08:36.915Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:09:32.465Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:09:39.795Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #14 open for 7c85643f"
+   },
+   {
+    "at": "2026-12-20T05:09:40.481Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:10:23.160Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_FAILED",
+    "note": "quality gate failed on PR #14"
+   },
+   {
+    "at": "2026-12-20T05:10:23.166Z",
+    "from": "GATE_FAILED",
+    "to": "TIRION_RUNNING",
+    "note": "retry, attempt 2"
+   },
+   {
+    "at": "2026-12-20T05:11:09.413Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:11:13.109Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #14 open for 19760940"
+   },
+   {
+    "at": "2026-12-20T05:11:13.125Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:11:56.379Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 19760940"
+   },
+   {
+    "at": "2026-12-20T05:25:28.629Z",
+    "from": "GATE_PASSED",
+    "to": "REFUSED",
+    "note": "superseded by 90788e32d9 (file changed since it was queued)"
+   }
+  ],
+  "refusedReason": "superseded by 90788e32d9 (file changed since it was queued)"
+ },
+ {
+  "key": "274c460de7",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ_Pz3OZibHMZB2",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/plug-probe.ts",
+  "line": 47,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 1,
+  "tirionSessionId": "ps-274c460de7",
+  "branch": "proofshift/274c460de7",
+  "history": [
+   {
+    "at": "2026-12-20T04:45:48.898Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:45:48.919Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:46:25.283Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:46:33.344Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #4 open for cee0771f"
+   },
+   {
+    "at": "2026-12-20T04:46:33.940Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:47:16.796Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_FAILED",
+    "note": "quality gate failed on PR #4"
+   },
+   {
+    "at": "2026-12-20T04:47:16.810Z",
+    "from": "GATE_FAILED",
+    "to": "TIRION_RUNNING",
+    "note": "retry, attempt 2"
+   },
+   {
+    "at": "2026-12-20T04:47:45.853Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:47:48.986Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #4 open for fc3a2f0f"
+   },
+   {
+    "at": "2026-12-20T04:47:48.998Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:48:32.477Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for fc3a2f0f"
+   },
+   {
+    "at": "2026-12-20T04:48:39.325Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #4 merged"
+   }
+  ],
+  "prNumber": 4,
+  "headSha": "fc3a2f0f2860730c4172b2ba30fb17fa23fbb726"
+ },
+ {
+  "key": "295d5354b3",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ_Pz3OZibHMZB1",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/plug-probe.ts",
+  "line": 37,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 1,
+  "tirionSessionId": "ps-295d5354b3",
+  "branch": "proofshift/295d5354b3",
+  "history": [
+   {
+    "at": "2026-12-20T04:29:28.048Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:29:28.069Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:30:05.423Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFY_FAILED",
+    "note": "Tirion ended with attempt_failed (exit 1) and left no change."
+   },
+   {
+    "at": "2026-12-20T04:30:05.434Z",
+    "from": "LOCAL_VERIFY_FAILED",
+    "to": "TIRION_RUNNING",
+    "note": "retry, attempt 2"
+   },
+   {
+    "at": "2026-12-20T04:30:33.833Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:30:41.380Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #1 open for a99fe3dd"
+   },
+   {
+    "at": "2026-12-20T04:30:42.118Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:31:24.601Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for a99fe3dd"
+   },
+   {
+    "at": "2026-12-20T04:31:30.893Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #1 merged"
+   }
+  ],
+  "prNumber": 1,
+  "headSha": "a99fe3ddb6cd0de73add1d010d27b482d3ed5c62"
+ },
+ {
+  "key": "3168fb737d",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ3Pz3OZibHMZBv",
+  "rule": "typescript:S2310",
+  "severity": "MAJOR",
+  "filePath": "src/git.ts",
+  "line": 274,
+  "baseSha": "787f81a132f69cfa62df97309a23d5c916669a24",
+  "state": "REFUSED",
+  "attempt": 0,
+  "tirionSessionId": "ps-3168fb737d",
+  "branch": "proofshift/3168fb737d",
+  "history": [
+   {
+    "at": "2026-12-20T05:30:32.871Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:30:32.894Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:31:18.907Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:31:26.645Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #17 open for a2a66656"
+   },
+   {
+    "at": "2026-12-20T05:31:27.246Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:32:10.661Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for a2a66656"
+   },
+   {
+    "at": "2026-12-20T05:32:12.982Z",
+    "from": "GATE_PASSED",
+    "to": "REFUSED",
+    "note": "resolved upstream: no longer open in SonarQube"
+   }
+  ],
+  "prNumber": 17,
+  "headSha": "a2a66656d92edf8289eb5b22f8536eec41680dc2",
+  "refusedReason": "resolved upstream: no longer open in SonarQube"
+ },
+ {
+  "key": "3177d75fae",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjYlPz3OZibHMZBt",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/sonar.ts",
+  "line": 170,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-3177d75fae",
+  "branch": "proofshift/3177d75fae",
+  "history": [
+   {
+    "at": "2026-12-20T05:00:00.339Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:00:00.362Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:00:32.039Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:00:40.098Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #10 open for a45d0999"
+   },
+   {
+    "at": "2026-12-20T05:00:40.677Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:01:23.251Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for a45d0999"
+   },
+   {
+    "at": "2026-12-20T05:01:29.323Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #10 merged"
+   }
+  ],
+  "prNumber": 10,
+  "headSha": "a45d09997463fa85b9adbba945bd782f0c5d54a9"
+ },
+ {
+  "key": "319721aa1d",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ7Pz3OZibHMZBz",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/verify.ts",
+  "line": 170,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-319721aa1d",
+  "branch": "proofshift/319721aa1d",
+  "history": [
+   {
+    "at": "2026-12-20T04:50:25.873Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:50:25.906Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:51:42.473Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:51:49.783Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #6 open for 0da05913"
+   },
+   {
+    "at": "2026-12-20T04:51:50.472Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:52:32.746Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 0da05913"
+   },
+   {
+    "at": "2026-12-20T04:52:39.859Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #6 merged"
+   }
+  ],
+  "prNumber": 6,
+  "headSha": "0da05913e9b5561e474470327acf5c2017398590"
+ },
+ {
+  "key": "3b6923f5d3",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ7Pz3OZibHMZBy",
+  "rule": "typescript:S4036",
+  "severity": "MINOR",
+  "filePath": "src/verify.ts",
+  "line": 100,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "REFUSED",
+  "attempt": 0,
+  "tirionSessionId": "ps-3b6923f5d3",
+  "branch": "proofshift/3b6923f5d3",
+  "history": [
+   {
+    "at": "2026-12-20T04:28:13.762Z",
+    "from": "QUEUED",
+    "to": "REFUSED",
+    "note": "needs_human: rules: S4036 (PATH) outside test/ and scripts/"
+   }
+  ],
+  "refusedReason": "needs_human: rules: S4036 (PATH) outside test/ and scripts/"
+ },
+ {
+  "key": "58c22dfedd",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKRtRexKEsU7_AKYcBw",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/git.ts",
+  "line": 255,
+  "baseSha": "c7e8a629e707df205ca6d47d7ab2758045352838",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-58c22dfedd",
+  "branch": "proofshift/58c22dfedd",
+  "history": [
+   {
+    "at": "2026-12-20T04:42:28.019Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:42:28.038Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:43:07.801Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:43:15.057Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #2 open for c775c2aa"
+   },
+   {
+    "at": "2026-12-20T04:43:15.707Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:43:58.168Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for c775c2aa"
+   },
+   {
+    "at": "2026-12-20T04:44:04.055Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #2 merged"
+   }
+  ],
+  "prNumber": 2,
+  "headSha": "c775c2aa8a2bb0794ea55a052395230764c8f07d"
+ },
+ {
+  "key": "71c92f021a",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ3Pz3OZibHMZBu",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/git.ts",
+  "line": 242,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "REFUSED",
+  "attempt": 2,
+  "tirionSessionId": "ps-71c92f021a",
+  "branch": "proofshift/71c92f021a",
+  "history": [
+   {
+    "at": "2026-12-20T04:28:18.042Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:28:18.063Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:29:00.206Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFY_FAILED",
+    "note": "Tirion ended with attempt_failed (exit 1) and left no change."
+   },
+   {
+    "at": "2026-12-20T04:29:00.214Z",
+    "from": "LOCAL_VERIFY_FAILED",
+    "to": "TIRION_RUNNING",
+    "note": "retry, attempt 2"
+   },
+   {
+    "at": "2026-12-20T04:29:23.583Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFY_FAILED",
+    "note": "Tirion ended with attempt_failed (exit 1) and left no change."
+   },
+   {
+    "at": "2026-12-20T04:29:23.594Z",
+    "from": "LOCAL_VERIFY_FAILED",
+    "to": "REFUSED",
+    "note": "retries exhausted"
+   }
+  ],
+  "refusedReason": "retries exhausted"
+ },
+ {
+  "key": "83598897e4",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjaBPz3OZibHMZB3",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/tirion.ts",
+  "line": 154,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "REFUSED",
+  "attempt": 0,
+  "tirionSessionId": "ps-83598897e4",
+  "branch": "proofshift/83598897e4",
+  "prNumber": 11,
+  "headSha": "73d2dea105e1640e2b80689f695ab3b0b4e72ca5",
+  "history": [
+   {
+    "at": "2026-12-20T05:01:33.245Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:01:33.265Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:02:38.589Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:02:46.296Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #11 open for 73d2dea1"
+   },
+   {
+    "at": "2026-12-20T05:02:46.857Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:03:30.264Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 73d2dea1"
+   },
+   {
+    "at": "2026-12-20T05:25:37.819Z",
+    "from": "GATE_PASSED",
+    "to": "REFUSED",
+    "note": "resolved upstream: no longer open in SonarQube"
+   }
+  ],
+  "refusedReason": "resolved upstream: no longer open in SonarQube"
+ },
+ {
+  "key": "90788e32d9",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjaBPz3OZibHMZB4",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/tirion.ts",
+  "line": 221,
+  "baseSha": "57b4b392f7b10f796a8abb74e1bc6c3ccb392cff",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-90788e32d9",
+  "branch": "proofshift/90788e32d9",
+  "history": [
+   {
+    "at": "2026-12-20T05:25:46.437Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:25:46.459Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:26:24.805Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:26:33.292Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #15 open for ad57bd4a"
+   },
+   {
+    "at": "2026-12-20T05:26:33.910Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:27:18.323Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for ad57bd4a"
+   },
+   {
+    "at": "2026-12-20T05:27:25.815Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #15 merged"
+   }
+  ],
+  "prNumber": 15,
+  "headSha": "ad57bd4a058606fe98925cc2cc7db32cbb721653"
+ },
+ {
+  "key": "9d306e4476",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ5Pz3OZibHMZBx",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/report-format.ts",
+  "line": 35,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-9d306e4476",
+  "branch": "proofshift/9d306e4476",
+  "history": [
+   {
+    "at": "2026-12-20T04:56:21.622Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:56:21.643Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:57:13.524Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:57:20.968Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #8 open for 039e6f27"
+   },
+   {
+    "at": "2026-12-20T04:57:21.944Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:58:05.844Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 039e6f27"
+   },
+   {
+    "at": "2026-12-20T04:58:12.849Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #8 merged"
+   }
+  ],
+  "prNumber": 8,
+  "headSha": "039e6f277cc8cf9057dd0844c53e0ad97843e3af"
+ },
+ {
+  "key": "a7db76d453",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ3Pz3OZibHMZBv",
+  "rule": "typescript:S2310",
+  "severity": "MAJOR",
+  "filePath": "src/git.ts",
+  "line": 274,
+  "baseSha": "63a341fcfb24bb815152c0d20b09653d32097aa9",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-a7db76d453",
+  "branch": "proofshift/a7db76d453",
+  "history": [
+   {
+    "at": "2026-12-20T05:27:30.713Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:27:30.740Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:28:09.321Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:28:17.373Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #16 open for 6e71d4f4"
+   },
+   {
+    "at": "2026-12-20T05:28:18.004Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:29:00.184Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 6e71d4f4"
+   },
+   {
+    "at": "2026-12-20T05:29:03.570Z",
+    "from": "GATE_PASSED",
+    "to": "LOCAL_VERIFIED",
+    "note": "main moved to 63a341fc: rebased, verifying again"
+   },
+   {
+    "at": "2026-12-20T05:29:35.899Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #16 open for 7f5cf0bf"
+   },
+   {
+    "at": "2026-12-20T05:29:35.912Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:30:19.364Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 7f5cf0bf"
+   },
+   {
+    "at": "2026-12-20T05:30:26.256Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #16 merged"
+   }
+  ],
+  "prNumber": 16,
+  "headSha": "7f5cf0bf0f15ac8318155fa5205baf6e40dd96f9"
+ },
+ {
+  "key": "acb99ecd37",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ4Pz3OZibHMZBw",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/ledger-format.ts",
+  "line": 12,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 1,
+  "tirionSessionId": "ps-acb99ecd37",
+  "branch": "proofshift/acb99ecd37",
+  "history": [
+   {
+    "at": "2026-12-20T04:52:43.856Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:52:43.874Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:54:16.209Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFY_FAILED",
+    "note": "behavior gate failed: npm test"
+   },
+   {
+    "at": "2026-12-20T04:54:16.216Z",
+    "from": "LOCAL_VERIFY_FAILED",
+    "to": "TIRION_RUNNING",
+    "note": "retry, attempt 2"
+   },
+   {
+    "at": "2026-12-20T04:55:20.277Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:55:28.791Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #7 open for 0898c875"
+   },
+   {
+    "at": "2026-12-20T04:55:29.398Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:56:11.750Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 0898c875"
+   },
+   {
+    "at": "2026-12-20T04:56:17.410Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #7 merged"
+   }
+  ],
+  "prNumber": 7,
+  "headSha": "0898c87512d6af068657472aa4c0b1652ee2bd71"
+ },
+ {
+  "key": "d54bedba6f",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjaBPz3OZibHMZB4",
+  "rule": "typescript:S8786",
+  "severity": "MAJOR",
+  "filePath": "src/tirion.ts",
+  "line": 195,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "REFUSED",
+  "attempt": 1,
+  "tirionSessionId": "ps-d54bedba6f",
+  "branch": "proofshift/d54bedba6f",
+  "prNumber": 13,
+  "headSha": "efd624272c5890585eb3053d6763767337da3c6d",
+  "history": [
+   {
+    "at": "2026-12-20T05:05:23.594Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T05:05:23.618Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T05:06:00.569Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:06:08.348Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #13 open for f3923042"
+   },
+   {
+    "at": "2026-12-20T05:06:08.957Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:06:51.835Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_FAILED",
+    "note": "quality gate failed on PR #13"
+   },
+   {
+    "at": "2026-12-20T05:06:51.842Z",
+    "from": "GATE_FAILED",
+    "to": "TIRION_RUNNING",
+    "note": "retry, attempt 2"
+   },
+   {
+    "at": "2026-12-20T05:07:39.526Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T05:07:42.882Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #13 open for efd62427"
+   },
+   {
+    "at": "2026-12-20T05:07:42.893Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T05:08:25.224Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for efd62427"
+   },
+   {
+    "at": "2026-12-20T05:25:31.731Z",
+    "from": "GATE_PASSED",
+    "to": "REFUSED",
+    "note": "superseded by 90788e32d9 (file changed since it was queued)"
+   }
+  ],
+  "refusedReason": "superseded by 90788e32d9 (file changed since it was queued)"
+ },
+ {
+  "key": "df64e07a75",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ3Pz3OZibHMZBv",
+  "rule": "typescript:S2310",
+  "severity": "MAJOR",
+  "filePath": "src/git.ts",
+  "line": 261,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "REFUSED",
+  "attempt": 0,
+  "tirionSessionId": "ps-df64e07a75",
+  "branch": "proofshift/df64e07a75",
+  "history": [
+   {
+    "at": "2026-12-20T05:25:28.607Z",
+    "from": "QUEUED",
+    "to": "REFUSED",
+    "note": "superseded by a7db76d453 (file changed since it was queued)"
+   }
+  ],
+  "refusedReason": "superseded by a7db76d453 (file changed since it was queued)"
+ },
+ {
+  "key": "ea97b88c9d",
+  "target": "proofshift",
+  "sonarIssueKey": "AaKNsjZ9Pz3OZibHMZB0",
+  "rule": "typescript:S2871",
+  "severity": "CRITICAL",
+  "filePath": "src/store.ts",
+  "line": 103,
+  "baseSha": "5829950cfeda0cd71c747fc57ba5f02d1ae628cb",
+  "state": "MERGED",
+  "attempt": 0,
+  "tirionSessionId": "ps-ea97b88c9d",
+  "branch": "proofshift/ea97b88c9d",
+  "history": [
+   {
+    "at": "2026-12-20T04:48:43.309Z",
+    "from": "QUEUED",
+    "to": "WORKTREE_READY",
+    "note": "worktree ready"
+   },
+   {
+    "at": "2026-12-20T04:48:43.328Z",
+    "from": "WORKTREE_READY",
+    "to": "TIRION_RUNNING",
+    "note": "attempt 1"
+   },
+   {
+    "at": "2026-12-20T04:49:25.815Z",
+    "from": "TIRION_RUNNING",
+    "to": "LOCAL_VERIFIED",
+    "note": "behavior gate passed"
+   },
+   {
+    "at": "2026-12-20T04:49:33.193Z",
+    "from": "LOCAL_VERIFIED",
+    "to": "PR_OPEN",
+    "note": "PR #5 open for 13b9e09e"
+   },
+   {
+    "at": "2026-12-20T04:49:33.779Z",
+    "from": "PR_OPEN",
+    "to": "SONAR_PENDING",
+    "note": "waiting for the quality gate"
+   },
+   {
+    "at": "2026-12-20T04:50:15.846Z",
+    "from": "SONAR_PENDING",
+    "to": "GATE_PASSED",
+    "note": "gate OK for 13b9e09e"
+   },
+   {
+    "at": "2026-12-20T04:50:21.567Z",
+    "from": "GATE_PASSED",
+    "to": "MERGED",
+    "note": "PR #5 merged"
+   }
+  ],
+  "prNumber": 5,
+  "headSha": "13b9e09e60f7ce9797ed2bdd3c3372530f5f3538"
+ }
+]
