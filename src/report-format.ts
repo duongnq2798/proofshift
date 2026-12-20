@@ -25,6 +25,12 @@ export function oneLine(text: string, max = 200): string {
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
+function stripTrailingSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === "/") end--;
+  return text.slice(0, end);
+}
+
 /** Links to the pull requests and the SonarQube pages of the targets. A link is undefined for an unknown target. */
 export class ReportLinks {
   private readonly byName = new Map<string, ReportTarget>();
@@ -32,7 +38,7 @@ export class ReportLinks {
 
   constructor(targets: readonly ReportTarget[], sonarUrl: string = DEFAULT_SONAR_URL) {
     for (const target of targets) this.byName.set(target.name, target);
-    this.sonarUrl = sonarUrl.replace(/\/+$/, "");
+    this.sonarUrl = stripTrailingSlashes(sonarUrl);
   }
 
   pr(target: string, prNumber: number): string | undefined {
