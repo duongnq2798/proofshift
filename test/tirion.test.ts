@@ -135,6 +135,14 @@ describe("buildFixPrompt", () => {
     expect(long.endsWith("…")).toBe(true);
   });
 
+  it("keeps unclosed angle brackets and handles many of them quickly", () => {
+    expect(trimRuleDescription("a <b>c</b> d < e")).toBe("a c d < e");
+    expect(trimRuleDescription("x <<a>y")).toBe("x y");
+    const start = Date.now();
+    trimRuleDescription("<".repeat(100000));
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it("uses the target's fixer_test instead of the default command, and says what a sandbox limit is", () => {
     const fixerTest = "npm test -- --exclude test/git.test.ts";
     const text = buildFixPrompt(issue, rule, { ...target, fixerTest });
