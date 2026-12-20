@@ -167,7 +167,7 @@ export function extractDefects(output: string): DefectSet {
     lines.add(normalized);
     count += silhouette ?? 1;
   }
-  return { count, lines: [...lines].sort() };
+  return { count, lines: [...lines].sort((a, b) => a.localeCompare(b)) };
 }
 
 export interface Judgement {
