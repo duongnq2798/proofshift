@@ -1,6 +1,6 @@
 # Night-shift handover · 2026-12-20
 
-**13 crew runs, 1h33m of work · 25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges · 20 refused · 33 still open · 1 resolved upstream · 3 crashes at 16:37, 16:47 and 16:58, resumed cleanly · $2.29 + unknown**
+**13 crew runs, 1h33m of work · 25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges · 17 refused · 39 still open · 1 resolved upstream · 3 crashes at 16:37, 16:47 and 16:58, resumed cleanly · $2.29 + unknown**
 
 ## Needs you
 
@@ -8,7 +8,7 @@
 - [S2871 in model-builder/src/check.ts: needs a human decision: rules: next to a refused path (model-builder/src/check.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-ciJ7EgO8WESueG&open=AaKNU-ciJ7EgO8WESueG)
 - [S2871 in model-builder/src/hypergraph.ts: needs a human decision: rules: next to a refused path (model-builder/src/hypergraph.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-bGJ7EgO8WESueD&open=AaKNU-bGJ7EgO8WESueD)
 
-8 more items below; we kept this list to 3.
+5 more items below; we kept this list to 3.
 
 ## What shipped
 
@@ -32,7 +32,7 @@ We merged 25 PRs: 22 closed a Sonar issue, 1 did not close the Sonar issue, 2 re
 | [#2](https://github.com/duongnq2798/timber-nightshift-target/pull/2) | S2871 | orchestrator/src/escalation.ts | 26 → 28 (+2) | passed | pass, no-regression 9 → 9 defects | 1 | $0.06 | fixed |
 | [#3](https://github.com/duongnq2798/timber-nightshift-target/pull/3) | S2871 | orchestrator/src/vlm-views.ts | 65 → 70 (+5) | passed | pass, no-regression 9 → 9 defects | 1 | $0.03 | fixed |
 | [#4](https://github.com/duongnq2798/timber-nightshift-target/pull/4) | S2871 | orchestrator/src/vlm-views.ts | 70 → 75 (+5) | passed (after 1 failed) | pass, no-regression 9 → 9 defects | 2 | $0.10 | fixed |
-| [#5](https://github.com/duongnq2798/timber-nightshift-target/pull/5) | S8786 | src/lib/facts.ts | 6 → 6 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | did not close the Sonar issue (closed later by #17) |
+| [#5](https://github.com/duongnq2798/timber-nightshift-target/pull/5) | S8786 | src/lib/facts.ts | 6 → 6 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | did not close the Sonar issue (closed later by another analysis) |
 | [#6](https://github.com/duongnq2798/timber-nightshift-target/pull/6) | S8786 | src/lib/i18n/build.ts | 6 → 12 (+6) | passed | pass, no-regression 9 → 9 defects | 1 | $0.05 | fixed |
 | [#7](https://github.com/duongnq2798/timber-nightshift-target/pull/7) | S8786 | orchestrator/src/detail/audit.ts | 94 → 94 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
 | [#8](https://github.com/duongnq2798/timber-nightshift-target/pull/8) | S2871 | source-scraper/src/report.ts | 51 → 56 (+5) | passed | pass, no-regression 9 → 9 defects | 3 | $0.25 | fixed |
@@ -173,7 +173,7 @@ After is Sonar's latest analysis of the base branch when the shift ended. Merges
 
 ## What we refused to touch
 
-We left 20 issues alone.
+We left 17 issues alone.
 
 - [3b6923f5d3, 0e4b726ae5 · S4036 in src/verify.ts — needs a human: rules: S4036 (PATH) outside test/ and scripts/](https://sonarcloud.io/project/issues?id=duongnq2798_proofshift&issues=AaKNsjZ7Pz3OZibHMZBy&open=AaKNsjZ7Pz3OZibHMZBy)
 - [626257bd08 · S8707 in scripts/gpu/neural-depth-relief.py — the file matches refuse_paths in the config](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fQJ7EgO8WESue5&open=AaKNU-fQJ7EgO8WESue5)
@@ -192,9 +192,6 @@ We left 20 issues alone.
 - [df7718b9e2 · S8786 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-ckJ7EgO8WESueH&open=AaKNU-ckJ7EgO8WESueH)
 - [7af6e86f1a · S5443 in scripts/build-og-card.mjs — needs a human: rules: CRITICAL vulnerability needs a human](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-fUJ7EgO8WESue7&open=AaKNU-fUJ7EgO8WESue7)
 - [922677f47f · S5145 in model-builder/src/vlm-diff.ts — needs a human: rules: next to a refused path (model-builder/src/vlm-diff.ts)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-ckJ7EgO8WESueI&open=AaKNU-ckJ7EgO8WESueI)
-- [b38cc46019 · S8786 in orchestrator/src/research/pipeline.ts — superseded by 0484579cb4 (file changed since it was queued)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-dCJ7EgO8WESueM&open=AaKNU-dCJ7EgO8WESueM)
-- [079306f9a3 · S8786 in orchestrator/src/research/pipeline.ts — superseded by 800d4ae7ac (file changed since it was queued)](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-dCJ7EgO8WESueN&open=AaKNU-dCJ7EgO8WESueN)
-- [305e896ca4, 46fa62741b · S4036 in orchestrator/src/executors.ts — needs a human: S4036 flags the bare "make" lookup in spawn(), which depends on PATH. A real fix means choosing an absolute make path or a trusted-PATH policy, which changes how the executor finds its…](https://sonarcloud.io/project/issues?id=duongnq2798_timber-nightshift-target&issues=AaKNU-dsJ7EgO8WESuel&open=AaKNU-dsJ7EgO8WESuel)
 
 ## Receipt
 
