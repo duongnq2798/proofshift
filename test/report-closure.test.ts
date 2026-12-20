@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Runner } from "../src/git.js";
 import { buildReport } from "../src/report.js";
 import { parseSonarDate } from "../src/report-closure.js";
+import { mergeSide } from "../src/report-issues.js";
 import { collectSonarFacts } from "../src/report-sonar.js";
 import { prFactKey, type ReportInput, type SonarFacts } from "../src/report-types.js";
 import type { IssueRecord } from "../src/state.js";
@@ -35,7 +36,7 @@ function record(merge: Merge): IssueRecord {
     tirionSessionId: `ps-${merge.key}`,
     branch: `proofshift/${merge.key}`,
     prNumber: merge.pr,
-    history: [],
+    history: [{ at: merge.at, from: "GATE_PASSED", to: "MERGED", note: `PR #${merge.pr} merged` }],
   };
 }
 
@@ -210,6 +211,51 @@ describe("a report counts only that day's merges (P12n)", () => {
   it("prints no earlier-days line when every merge is from the day", () => {
     const all = buildReport(input(merges.slice(2), facts));
     expect(section(all.markdown, "What shipped")).not.toContain("earlier day");
+  });
+});
+
+describe("merges on earlier and on later days are counted apart (P12o)", () => {
+  const at = (pr: number, when: string): Merge => ({ key: `${pr}${pr}${pr}${pr}${pr}`, issue: `K${pr}`, pr, at: when });
+  const early = (pr: number): Merge => at(pr, "2026-12-20T05:00:00.000Z");
+  const later = (pr: number): Merge => at(pr, "2026-12-22T05:00:00.000Z");
+  const today = (pr: number): Merge => at(pr, `${DAY}T01:00:00.000Z`);
+  const shippedOf = (merges: readonly Merge[]): string =>
+    section(buildReport(input(merges, undefined, (merge) => merge.at.startsWith(DAY))).markdown, "What shipped");
+
+  it("a day with only later merges", () => {
+    const shipped = shippedOf([today(1), later(14), later(15), later(16), later(17)]);
+    expect(shipped).toContain("4 PRs merged on later days are in those days' reports.");
+    expect(shipped).not.toContain("earlier day");
+    expect(shippedOf([today(1), later(14)])).toContain("1 PR merged on a later day is in that day's report.");
+  });
+
+  it("a day with only earlier merges", () => {
+    const shipped = shippedOf([today(1), early(2), early(3)]);
+    expect(shipped).toContain("2 PRs merged on earlier days are in those days' reports.");
+    expect(shipped).not.toContain("later day");
+    expect(shippedOf([today(1), early(2)])).toContain("1 PR merged on an earlier day is in that day's report.");
+  });
+
+  it("a day with both", () => {
+    expect(shippedOf([today(1), early(2), early(3), later(4)])).toContain(
+      "2 PRs merged on earlier days and 1 on a later day are in those days' reports.",
+    );
+    expect(shippedOf([today(1), early(2), later(4), later(5)])).toContain(
+      "1 PR merged on an earlier day and 2 on later days are in those days' reports.",
+    );
+  });
+
+  it("a day with neither prints no line", () => {
+    const shipped = shippedOf([today(1), today(2)]);
+    expect(shipped).not.toContain("earlier day");
+    expect(shipped).not.toContain("later day");
+  });
+
+  it("reads the merge's day at the report's offset", () => {
+    const merge = at(2, `${DAY}T18:00:00.000Z`);
+    const view = { key: merge.key, record: record(merge), state: "MERGED", prNumber: 2, events: [] };
+    expect(mergeSide(view, DAY, 0)).toBe("earlier");
+    expect(mergeSide(view, DAY, 360)).toBe("later");
   });
 });
 

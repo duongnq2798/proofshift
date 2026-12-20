@@ -2,7 +2,7 @@ import { parseKeyValues } from "./ledger-format.js";
 import { formatSpend, oneLine, ReportLinks } from "./report-format.js";
 import { lastStates, timeOf, type Spend } from "./report-ledger.js";
 import { UNKNOWN, type Cell } from "./report-types.js";
-import { shortRule } from "./crew-log.js";
+import { formatLocalIso, shortRule } from "./crew-log.js";
 import type { IssueRecord } from "./state.js";
 import type { LedgerEvent } from "./store.js";
 
@@ -41,6 +41,17 @@ function prFromEvents(events: readonly LedgerEvent[]): number | undefined {
 /** The ledger of the report's date holds this record's `→ MERGED` transition: the PR shipped that day. */
 export function mergedInLedger(view: IssueView): boolean {
   return view.state === "MERGED" && view.events.some((event) => event.kind === "transition" && event.to === "MERGED");
+}
+
+/**
+ * Which side of the report's date a merge outside its ledger falls on: the day of the record's `→ MERGED` history entry,
+ * read at the report's offset like the ledger folder's name. A merge with no dated entry counts as earlier.
+ */
+export function mergeSide(view: IssueView, date: string, offsetMinutes: number): "earlier" | "later" {
+  const at = view.record?.history.findLast((entry) => entry.to === "MERGED")?.at;
+  if (at === undefined || Number.isNaN(Date.parse(at))) return "earlier";
+  const day = formatLocalIso(new Date(at), offsetMinutes).slice(0, date.length);
+  return day > date ? "later" : "earlier";
 }
 
 export function ruleOf(view: IssueView): string {

@@ -7,6 +7,7 @@ import {
   describeIssue,
   failedConditions,
   mergedInLedger,
+  mergeSide,
   refusals,
   retirements,
   setbacks,
@@ -66,8 +67,8 @@ interface Night {
   workMs: number | undefined;
   /** The PRs whose `→ MERGED` transition is in this date's ledger. Earlier merges are in earlier reports. */
   merged: ShippedRow[];
-  /** How many PRs merged on earlier days (their records are still in the checkpoints). */
-  earlierMerges: number;
+  /** How many PRs merged on earlier and on later days than the report's (their records are still in the checkpoints). */
+  otherMerges: { earlier: number; later: number };
   /** What each merge did for its Sonar issue, for every merged record, earlier days included. */
   verdicts: Map<IssueView, MergeVerdict>;
   /** One entry per Sonar issue, whatever keys it was queued under. */
@@ -86,6 +87,14 @@ const NOTE_KIND = "operator_note";
 function standingRefusals(views: readonly IssueView[], outcomes: readonly SonarIssueOutcome[]): Refusal[] {
   const standing = new Set(outcomes.flatMap((item) => (item.refusal === undefined ? [] : [item.refusal.view])));
   return refusals(views).filter((refusal) => standing.has(refusal.view));
+}
+
+function countOtherMerges(views: readonly IssueView[], input: ReportInput): { earlier: number; later: number } {
+  const counts = { earlier: 0, later: 0 };
+  for (const view of views) {
+    if (view.state === "MERGED" && !mergedInLedger(view)) counts[mergeSide(view, input.date, input.offsetMinutes ?? 0)] += 1;
+  }
+  return counts;
 }
 
 function buildNight(input: ReportInput): Night {
@@ -112,7 +121,7 @@ function buildNight(input: ReportInput): Night {
     runtimeMs: times.length === 0 ? undefined : Math.max(...times) - Math.min(...times),
     workMs: workingMs(sessions),
     merged: shippedRows(views.filter(mergedInLedger), spend, links, (view) => verdicts.get(view)?.text ?? UNKNOWN),
-    earlierMerges: views.filter((view) => view.state === "MERGED" && !mergedInLedger(view)).length,
+    otherMerges: countOtherMerges(views, input),
     verdicts,
     outcomes,
     refused: standingRefusals(views, outcomes),
@@ -298,11 +307,21 @@ function mergedSummary(night: Night): string {
   return `We merged ${plural(night.merged.length, "PR")}${tail}.`;
 }
 
+/** `N PRs merged on earlier days and M on later days are in those days' reports.`, with only the parts that are not zero. */
+function otherDaysText({ earlier, later }: { earlier: number; later: number }): string | undefined {
+  const early = (n: number): string => (n === 1 ? "an earlier day" : "earlier days");
+  const late = (n: number): string => (n === 1 ? "a later day" : "later days");
+  if (earlier > 0 && later > 0) {
+    return `${plural(earlier, "PR")} merged on ${early(earlier)} and ${later} on ${late(later)} are in those days' reports.`;
+  }
+  const [n, when] = earlier > 0 ? [earlier, early(earlier)] : [later, late(later)];
+  if (n === 0) return undefined;
+  return n === 1 ? `1 PR merged on ${when} is in that day's report.` : `${n} PRs merged on ${when} are in those days' reports.`;
+}
+
 function earlierLine(night: Night): Block[] {
-  const n = night.earlierMerges;
-  if (n === 0) return [];
-  const text = n === 1 ? "1 PR merged on an earlier day is in that day's report." : `${n} PRs merged on earlier days are in those days' reports.`;
-  return [{ kind: "p", cell: { text } }];
+  const text = otherDaysText(night.otherMerges);
+  return text === undefined ? [] : [{ kind: "p", cell: { text } }];
 }
 
 function shipped(night: Night): Section {
