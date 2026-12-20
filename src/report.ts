@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./config.js";
@@ -10,7 +10,7 @@ import { renderMarkdown } from "./report-markdown.js";
 import { collectSonarFacts, type ReportSonar } from "./report-sonar.js";
 import type { ReportDocument, ReportInput, ReportTarget } from "./report-types.js";
 import { SonarClient } from "./sonar.js";
-import { CheckpointStore, Ledger } from "./store.js";
+import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
 import { DEFAULT_STATE_DIR } from "./tirion.js";
 
 export const REPORT_USAGE = "usage: report [--date YYYY-MM-DD] [--discord-webhook-env NAME] [--config proofshift.yml]";
@@ -75,6 +75,19 @@ async function readTargets(configFile: string, warnings: string[]): Promise<Repo
   }
 }
 
+/** The events of every day's ledger under `runs/`, to know when each record was queued. */
+async function readAllLedgers(root: string): Promise<LedgerEvent[]> {
+  let names: string[];
+  try {
+    names = await readdir(path.join(root, "runs"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const days = names.filter((name) => DATE_PATTERN.test(name)).sort();
+  return (await Promise.all(days.map((day) => new Ledger(root, day).read()))).flat();
+}
+
 export interface LoadedInput {
   input: ReportInput;
   warnings: string[];
@@ -91,11 +104,13 @@ export async function loadReportInput(options: {
   const ledger = new Ledger(options.root, options.date);
   const events = await ledger.read();
   if (events.length === 0) warnings.push(`no ledger events in ${ledger.file}: every value will say unknown`);
+  const allEvents = await readAllLedgers(options.root);
   const keys = new Set(events.flatMap((event) => (event.key === undefined ? [] : [event.key])));
   const saved = await new CheckpointStore(path.join(options.root, DEFAULT_STATE_DIR, "checkpoints")).list();
   const input: ReportInput = {
     date: options.date,
     events,
+    allEvents,
     records: saved.filter((record) => keys.has(record.key)),
     targets: await readTargets(path.resolve(options.root, options.configFile), warnings),
     offsetMinutes: options.offsetMinutes,

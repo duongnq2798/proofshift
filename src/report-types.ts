@@ -49,6 +49,8 @@ export interface ReportInput {
   /** The night's folder name, `YYYY-MM-DD`. */
   date: string;
   events: readonly LedgerEvent[];
+  /** The events of every day's `ledger.jsonl` under `runs/`: when each record was queued. Defaults to `events`. */
+  allEvents?: readonly LedgerEvent[];
   records: readonly IssueRecord[];
   targets: readonly ReportTarget[];
   /** Minutes east of UTC for the clock times in the report; defaults to UTC. */

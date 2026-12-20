@@ -1,7 +1,7 @@
 import { UNKNOWN_RUN_MICROS } from "./budget.js";
 import { formatDuration, formatLocalIso } from "./crew-log.js";
 import { formatClock, formatSpend, formatUsd, oneLine, plural, ReportLinks } from "./report-format.js";
-import { endOfDay, recordsAsOf } from "./report-as-of.js";
+import { creationTimes, endOfDay, recordsAsOf } from "./report-as-of.js";
 import { classifyMerges, countVerdicts, type MergeVerdict } from "./report-closure.js";
 import {
   buildIssueViews,
@@ -113,7 +113,7 @@ function buildNight(input: ReportInput): Night {
   // A note is written after the night, so it must not stretch the night's runtime or end a run.
   const events = usable.filter((event) => event.kind !== NOTE_KIND);
   const notes = usable.filter((event) => event.kind === NOTE_KIND);
-  const views = buildIssueViews(recordsAsOf(input.records, backlogCutoff(input, events)), events);
+  const views = buildIssueViews(recordsAsOf(input.records, backlogCutoff(input, events), creationTimes(input.allEvents ?? input.events)), events);
   const outcomes = outcomesByIssue(views);
   const verdicts = classifyMerges(outcomes, input.facts, input.targets);
   const sessions = splitSessions(events);

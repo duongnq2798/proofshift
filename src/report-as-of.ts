@@ -1,4 +1,5 @@
 import type { HistoryEntry, IssueRecord } from "./state.js";
+import type { LedgerEvent } from "./store.js";
 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
@@ -24,19 +25,55 @@ function hadPr(history: readonly HistoryEntry[]): boolean {
 }
 
 /**
- * The record as it stood at `cutoff` (ms since the epoch): its `history` replayed up to then, starting from its
- * first state. Undefined when its first history entry is later, so the record was not in that day's backlog.
- * A record with no history, or none after the cutoff, is returned as it is. Only the fields the report reads are
- * rewound: `state`, `history`, `prNumber`, `headSha` and `refusedReason`.
+ * When each key's record came to exist (ms since the epoch): its earliest `queued` event, or its earliest event of
+ * any kind when it has none. A record is created `QUEUED` with an empty history, so its first transition can be
+ * days later. Keys with no event are absent; events whose time cannot be read are ignored.
  */
-export function recordAsOf(record: IssueRecord, cutoff: number): IssueRecord | undefined {
+export function creationTimes(events: readonly LedgerEvent[]): Map<string, number> {
+  const queued = new Map<string, number>();
+  const any = new Map<string, number>();
+  const earliest = (map: Map<string, number>, key: string, at: number): void => {
+    const seen = map.get(key);
+    if (seen === undefined || at < seen) map.set(key, at);
+  };
+  for (const event of events) {
+    const at = Date.parse(event.ts);
+    if (event.key === undefined || Number.isNaN(at)) continue;
+    earliest(any, event.key, at);
+    if (event.kind === "queued") earliest(queued, event.key, at);
+  }
+  return new Map([...any, ...queued]);
+}
+
+/** When the record was created: from the ledger, else its first history entry (undefined when neither can be read). */
+function createdAt(record: IssueRecord, created: ReadonlyMap<string, number> | undefined): number | undefined {
+  const fromLedger = created?.get(record.key);
+  if (fromLedger !== undefined) return fromLedger;
+  const first = record.history[0];
+  const at = first === undefined ? Number.NaN : Date.parse(first.at);
+  return Number.isNaN(at) ? undefined : at;
+}
+
+/**
+ * The record as it stood at `cutoff` (ms since the epoch): its `history` replayed up to then, starting from
+ * `QUEUED`. Undefined when the record was created after the cutoff (`created`, from `creationTimes`; without an
+ * entry for its key, its first history entry), so it was not in that day's backlog. A record with nothing after the
+ * cutoff is returned as it is. Only the fields the report reads are rewound: `state`, `history`, `prNumber`,
+ * `headSha` and `refusedReason`.
+ */
+export function recordAsOf(
+  record: IssueRecord,
+  cutoff: number,
+  created?: ReadonlyMap<string, number>,
+): IssueRecord | undefined {
+  const born = createdAt(record, created);
+  if (born !== undefined && born > cutoff) return undefined;
   const kept = record.history.filter((entry) => happenedBy(entry, cutoff));
   if (kept.length === record.history.length) return record;
   const last = kept.at(-1);
-  if (last === undefined) return undefined;
-  const then: IssueRecord = { ...record, state: last.to, history: kept };
+  const then: IssueRecord = { ...record, state: last?.to ?? "QUEUED", history: kept };
   const refused = kept.findLast((entry) => entry.to === "REFUSED");
-  if (last.to === "REFUSED" && refused !== undefined) then.refusedReason = refused.note;
+  if (last?.to === "REFUSED" && refused !== undefined) then.refusedReason = refused.note;
   else delete then.refusedReason;
   if (!hadPr(kept)) {
     delete then.prNumber;
@@ -46,9 +83,13 @@ export function recordAsOf(record: IssueRecord, cutoff: number): IssueRecord | u
 }
 
 /** The records that were in the backlog at `cutoff`, each as it stood then. */
-export function recordsAsOf(records: readonly IssueRecord[], cutoff: number): IssueRecord[] {
+export function recordsAsOf(
+  records: readonly IssueRecord[],
+  cutoff: number,
+  created?: ReadonlyMap<string, number>,
+): IssueRecord[] {
   return records.flatMap((record) => {
-    const then = recordAsOf(record, cutoff);
+    const then = recordAsOf(record, cutoff, created);
     return then === undefined ? [] : [then];
   });
 }

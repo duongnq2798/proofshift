@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildReport } from "../src/report.js";
-import { endOfDay, recordAsOf, recordsAsOf } from "../src/report-as-of.js";
+import { creationTimes, endOfDay, recordAsOf, recordsAsOf } from "../src/report-as-of.js";
 import type { HistoryEntry, IssueRecord, IssueState } from "../src/state.js";
 import type { LedgerEvent } from "../src/store.js";
 
@@ -121,6 +121,48 @@ describe("a past day's backlog is the backlog at the end of that day (P12p)", ()
     const night = record("7777777777", "REFUSED", [ready, running, late], { refusedReason: needsHuman });
     const { document } = buildReport({ date: DAY1, events, records: [night], targets: [], offsetMinutes: 0 });
     expect(document.headline).toContain("1 refused · 0 still open");
+  });
+});
+
+describe("a record exists from its queued event, not its first transition (P12q)", () => {
+  const queuedEvent = (key: string, ts: string): LedgerEvent => ({ ts, agent: "scout", key, kind: "queued", detail: "an issue" });
+  const firstOnDay2 = (key: string): IssueRecord =>
+    record(key, "WORKTREE_READY", [step(`${DAY2}T02:00:00.000Z`, "QUEUED", "WORKTREE_READY", "worktree ready")]);
+  const reportWith = (date: string, records: IssueRecord[], allEvents: LedgerEvent[]) =>
+    buildReport({ date, events: ledger(date), allEvents, records, targets: [], offsetMinutes: 0 });
+
+  it("a record queued on day 1 whose first transition is on day 2 is QUEUED in day 1's backlog", () => {
+    const early = firstOnDay2("cccccccccc");
+    const events = [queuedEvent(early.key, `${DAY1}T09:56:33.789Z`)];
+    expect(reportWith(DAY1, [early], events).document.headline).toContain("0 refused · 1 still open");
+    expect(recordAsOf(early, endOfDay(DAY1, 0), creationTimes(events))).toMatchObject({ state: "QUEUED", history: [] });
+  });
+
+  it("a record queued on day 2 is not in day 1's backlog", () => {
+    const late = firstOnDay2("dddddddddd");
+    const events = [queuedEvent(late.key, `${DAY2}T01:00:00.000Z`)];
+    expect(reportWith(DAY1, [late], events).document.headline).toContain("0 refused · 0 still open");
+    expect(reportWith(DAY2, [late], events).document.headline).toContain("0 refused · 1 still open");
+  });
+
+  it("with no ledger event, the first history entry still dates the record", () => {
+    const bare = firstOnDay2("eeeeeeeeee");
+    expect(reportWith(DAY1, [bare], []).document.headline).toContain("0 refused · 0 still open");
+    expect(recordAsOf(bare, endOfDay(DAY1, 0), creationTimes([queuedEvent("other", `${DAY1}T01:00:00.000Z`)]))).toBeUndefined();
+  });
+
+  it("dates a record by its earliest queued event, else by its earliest event of any kind", () => {
+    const events: LedgerEvent[] = [
+      { ts: `${DAY1}T01:00:00.000Z`, agent: "verifier", key: "k1", kind: "transition", detail: "x" },
+      queuedEvent("k1", `${DAY1}T05:00:00.000Z`),
+      queuedEvent("k1", `${DAY2}T05:00:00.000Z`),
+      { ts: `${DAY1}T03:00:00.000Z`, agent: "verifier", key: "k2", kind: "transition", detail: "x" },
+      { ts: `${DAY1}T02:00:00.000Z`, agent: "crew", kind: "sweep", detail: "no key" },
+    ];
+    const times = creationTimes(events);
+    expect(times.get("k1")).toBe(Date.parse(`${DAY1}T05:00:00.000Z`));
+    expect(times.get("k2")).toBe(Date.parse(`${DAY1}T03:00:00.000Z`));
+    expect(times.size).toBe(2);
   });
 });
 
