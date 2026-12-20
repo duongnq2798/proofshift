@@ -84,7 +84,7 @@ async function readAllLedgers(root: string): Promise<LedgerEvent[]> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
   }
-  const days = names.filter((name) => DATE_PATTERN.test(name)).sort();
+  const days = names.filter((name) => DATE_PATTERN.test(name)).sort((a, b) => a.localeCompare(b));
   return (await Promise.all(days.map((day) => new Ledger(root, day).read()))).flat();
 }
 
