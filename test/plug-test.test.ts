@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePlugArgs, planKill, seededRandom } from "../src/plug-args.js";
+import { crewFlags, parsePlugArgs, planKill, seededRandom, triageUsed } from "../src/plug-args.js";
 import { renderReport } from "../src/plug-report.js";
 import { emptySnapshot, judge, parseLedgerText, type Snapshot, type VerdictInput } from "../src/plug-verdict.js";
 import type { LedgerEvent } from "../src/store.js";
@@ -240,6 +240,40 @@ describe("arguments", () => {
     });
   });
 
+  it("parses --triage and --hours", () => {
+    expect(parsePlugArgs(["--triage", "rules", "--hours", "1.5"])).toEqual({
+      config: "proofshift.yml",
+      issues: 3,
+      triage: "rules",
+      hours: 1.5,
+      fixture: false,
+      keep: false,
+    });
+    expect(parsePlugArgs(["--triage", "model"]).triage).toBe("model");
+  });
+
+  it("rejects bad --triage and --hours values", () => {
+    expect(() => parsePlugArgs(["--triage", "magic"])).toThrow('--triage must be "model" or "rules"');
+    expect(() => parsePlugArgs(["--triage", ""])).toThrow(/--triage/);
+    for (const bad of ["0", "abc", ""]) expect(() => parsePlugArgs(["--hours", bad])).toThrow(/--hours must be a positive number/);
+    expect(() => parsePlugArgs(["--hours=-1"])).toThrow(/--hours must be a positive number/);
+    expect(() => parsePlugArgs(["--hours"])).toThrow();
+  });
+
+  it("builds the crew arguments for every launch, with the flags only when given", () => {
+    expect(crewFlags("c.yml", "t", 2)).toEqual(["--config", "c.yml", "--target", "t", "--max-issues", "2"]);
+    const args = parsePlugArgs(["--triage", "rules", "--hours", "2"]);
+    const first = crewFlags("c.yml", "t", 2, args);
+    expect(first).toEqual(["--config", "c.yml", "--target", "t", "--max-issues", "2", "--triage", "rules", "--hours", "2"]);
+    expect(crewFlags("c.yml", "t", 2, args)).toEqual(first);
+    expect(crewFlags("c.yml", "t", 2, { triage: "model" })).toEqual(["--config", "c.yml", "--target", "t", "--max-issues", "2", "--triage", "model"]);
+  });
+
+  it("reports the triage mode the crew defaults to when none is given", () => {
+    expect(triageUsed({})).toBe("model");
+    expect(triageUsed({ triage: "rules" })).toBe("rules");
+  });
+
   it("rejects bad values", () => {
     expect(() => parsePlugArgs(["--at", "MERGED"])).toThrow(/--at must be one of/);
     expect(() => parsePlugArgs(["--issues", "0"])).toThrow(/--issues/);
@@ -262,6 +296,7 @@ describe("renderReport", () => {
     fixture: true,
     target: "fixture",
     issues: 2,
+    triage: "rules",
     at: "TIRION_RUNNING" as const,
     seed: 3,
     seedGiven: false,
@@ -280,6 +315,7 @@ describe("renderReport", () => {
     const report = renderReport({ ...base, verdict: judge(input()) });
     expect(report).toContain("# ProofShift pull-the-plug test: PASS");
     expect(report).toContain("Fixture mode uses fakes");
+    expect(report).toContain("- triage: rules");
     expect(report).toContain("| Ledger intact | PASS |");
     expect(report).toContain("pass --seed 3 to repeat");
   });

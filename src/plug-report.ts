@@ -9,6 +9,8 @@ export interface ReportInfo {
   fixture: boolean;
   target: string;
   issues: number;
+  /** The triage mode both crew launches used (`model` or `rules`). */
+  triage: string;
   at: KillState;
   seed: number;
   seedGiven: boolean;
@@ -73,6 +75,7 @@ export function renderReport(info: ReportInfo): string {
     ...(info.fixture ? [FIXTURE_NOTICE, ""] : []),
     `- target: ${info.target}`,
     `- issues to finish: ${info.issues}`,
+    `- triage: ${info.triage}`,
     `- kill when an issue enters: ${info.at} (seed ${seed})`,
     `- issue in flight: ${info.flightKey}`,
     "",

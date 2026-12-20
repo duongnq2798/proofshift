@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadConfig, type TargetConfig } from "../src/config.js";
 import { formatLocalIso, localDate } from "../src/crew-log.js";
 import { defaultRunner, type Runner } from "../src/git.js";
-import { parsePlugArgs, planKill, PLUG_USAGE, type PlugArgs } from "../src/plug-args.js";
+import { crewFlags, parsePlugArgs, planKill, PLUG_USAGE, triageUsed, type PlugArgs } from "../src/plug-args.js";
 import { createFixture, FakeGitHub, FIXTURE_REPO_SLUG, FIXTURE_TARGET } from "../src/plug-fixture.js";
 import { takeSnapshot, type ProbeOptions } from "../src/plug-probe.js";
 import { renderReport } from "../src/plug-report.js";
@@ -44,10 +44,6 @@ const say = (line: string): void => console.log(`[plug-test ${formatLocalIso(new
 
 // ---------------------------------------------------------------- harness
 
-function crewFlags(config: string, target: string, issues: number): string[] {
-  return ["--config", config, "--target", target, "--max-issues", String(issues)];
-}
-
 function chooseTarget(targets: readonly TargetConfig[], name: string | undefined): TargetConfig {
   const found = name === undefined && targets.length === 1 ? targets[0] : targets.find((target) => target.name === name);
   if (found === undefined) {
@@ -58,7 +54,7 @@ function chooseTarget(targets: readonly TargetConfig[], name: string | undefined
 
 async function realHarness(args: PlugArgs): Promise<Harness> {
   const target = chooseTarget((await loadConfig(args.config)).targets, args.target);
-  const flags = crewFlags(args.config, target.name, args.issues);
+  const flags = crewFlags(args.config, target.name, args.issues, args);
   return {
     target: target.name,
     fixture: false,
@@ -82,7 +78,7 @@ async function fixtureHarness(args: PlugArgs): Promise<Harness> {
   const github = new FakeGitHub(paths.githubFile, paths.originDir);
   const run: Runner = (file, runArgs, options) => (file === "gh" ? github.run(file, runArgs, options) : defaultRunner(file, runArgs, options));
   const script = path.join(REPO_ROOT, "scripts", "fixture-crew.ts");
-  const flags = crewFlags("proofshift.yml", FIXTURE_TARGET, args.issues);
+  const flags = crewFlags("proofshift.yml", FIXTURE_TARGET, args.issues, args);
   return {
     target: FIXTURE_TARGET,
     fixture: true,
@@ -280,6 +276,7 @@ async function runPlugTest(args: PlugArgs): Promise<boolean> {
     fixture: harness.fixture,
     target: harness.target,
     issues: args.issues,
+    triage: triageUsed(args),
     at: plan.at,
     seed: plan.seed,
     seedGiven: !plan.seedGenerated,

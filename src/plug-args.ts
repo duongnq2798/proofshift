@@ -1,9 +1,11 @@
 import { parseArgs } from "node:util";
+import { parseTriageMode, positiveNumber } from "./cli.js";
 import { KILL_STATES, type KillState } from "./plug-verdict.js";
+import type { TriageMode } from "./triage.js";
 
 export const DEFAULT_ISSUES = 3;
 export const PLUG_USAGE =
-  "usage: plug-test [--config proofshift.yml] [--target <name>] [--issues 3] [--at TIRION_RUNNING|LOCAL_VERIFIED|PR_OPEN|SONAR_PENDING] [--seed N] [--fixture] [--keep]";
+  "usage: plug-test [--config proofshift.yml] [--target <name>] [--issues 3] [--at TIRION_RUNNING|LOCAL_VERIFIED|PR_OPEN|SONAR_PENDING] [--seed N] [--triage model|rules] [--hours <n>] [--fixture] [--keep]";
 
 export interface PlugArgs {
   config: string;
@@ -11,8 +13,31 @@ export interface PlugArgs {
   issues: number;
   at?: KillState;
   seed?: number;
+  /** Passed to both crew launches when given; the crew's own default (model) applies otherwise. */
+  triage?: TriageMode;
+  /** Passed to both crew launches when given. */
+  hours?: number;
   fixture: boolean;
   keep: boolean;
+}
+
+/** The triage mode the crew will use: the flag, or the crew's default. */
+export function triageUsed(args: Pick<PlugArgs, "triage">): TriageMode {
+  return args.triage ?? "model";
+}
+
+/** The crew's command-line flags; `--triage` and `--hours` appear only when given. Both launches use this list. */
+export function crewFlags(config: string, target: string, issues: number, extra: Pick<PlugArgs, "triage" | "hours"> = {}): string[] {
+  return [
+    "--config",
+    config,
+    "--target",
+    target,
+    "--max-issues",
+    String(issues),
+    ...(extra.triage === undefined ? [] : ["--triage", extra.triage]),
+    ...(extra.hours === undefined ? [] : ["--hours", String(extra.hours)]),
+  ];
 }
 
 function integer(name: string, value: string, min: number): number {
@@ -37,6 +62,8 @@ export function parsePlugArgs(argv: readonly string[]): PlugArgs {
       issues: { type: "string" },
       at: { type: "string" },
       seed: { type: "string" },
+      triage: { type: "string" },
+      hours: { type: "string" },
       fixture: { type: "boolean", default: false },
       keep: { type: "boolean", default: false },
     },
@@ -48,6 +75,8 @@ export function parsePlugArgs(argv: readonly string[]): PlugArgs {
     issues: values.issues === undefined ? DEFAULT_ISSUES : integer("issues", values.issues, 1),
     ...(values.at === undefined ? {} : { at: killState(values.at) }),
     ...(values.seed === undefined ? {} : { seed: integer("seed", values.seed, 0) }),
+    ...(values.triage === undefined ? {} : { triage: parseTriageMode(values.triage) }),
+    ...(values.hours === undefined ? {} : { hours: positiveNumber("hours", values.hours, false) }),
     fixture: values.fixture,
     keep: values.keep,
   };

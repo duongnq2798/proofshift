@@ -27,7 +27,7 @@ export const USAGE =
   '       crew requeue <key> [<key>...] --reason "<text>"\n' +
   '       crew note --about <ISO time> "<text>"';
 
-function positiveNumber(name: string, value: string, integer: boolean): number {
+export function positiveNumber(name: string, value: string, integer: boolean): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0 || (integer && !Number.isInteger(parsed))) {
     throw new Error(`--${name} must be a positive ${integer ? "integer" : "number"}, got "${value}"`);
@@ -35,7 +35,7 @@ function positiveNumber(name: string, value: string, integer: boolean): number {
   return parsed;
 }
 
-function parseTriageMode(value: string | undefined): TriageMode {
+export function parseTriageMode(value: string | undefined): TriageMode {
   if (value === undefined || value === "model" || value === "rules") return value ?? "model";
   throw new Error(`--triage must be "model" or "rules", got "${value}"`);
 }
