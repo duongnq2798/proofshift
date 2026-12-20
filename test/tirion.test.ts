@@ -135,6 +135,12 @@ describe("buildFixPrompt", () => {
     expect(long.endsWith("…")).toBe(true);
   });
 
+  it("strips tags linearly and keeps an unclosed angle bracket", () => {
+    expect(trimRuleDescription("a<b>c<<i>d")).toBe("a c d");
+    expect(trimRuleDescription("x < y")).toBe("x < y");
+    expect(trimRuleDescription("<".repeat(50000)).length).toBe(1201);
+  });
+
   it("omits the line when the issue has none", () => {
     const text = buildFixPrompt({ ...issue, line: undefined }, rule, target);
     expect(text).toContain("Location: source-scraper/src/report.ts\n");
