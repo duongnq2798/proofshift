@@ -5,7 +5,8 @@ import { runCrew, type CrewDeps, type CrewOptions, type TargetRuntime } from "..
 import { MemoryStore } from "../src/memory-store.js";
 import { planAll, planIssues } from "../src/planner.js";
 import type { ReconcileDeps } from "../src/reconcile.js";
-import { runScout, type ScoutDeps } from "../src/scout.js";
+import { issueKey } from "../src/git.js";
+import { assertOneLivePerIssue, runScout, type ScoutDeps } from "../src/scout.js";
 import type { SonarIssue } from "../src/sonar.js";
 import { transition, type IssueRecord, type IssueState } from "../src/state.js";
 import type { LedgerEvent } from "../src/store.js";
@@ -15,7 +16,7 @@ import {
   MemoryTriageStore,
   type TriageDecision,
 } from "../src/triage.js";
-import type { IssueRunResult, WorkflowDeps } from "../src/workflow.js";
+import { IssueRun, type IssueRunResult, type WorkflowDeps } from "../src/workflow.js";
 
 const BASE = "b".repeat(40);
 const NOW = new Date("2026-12-22T20:00:00Z");
@@ -77,13 +78,20 @@ function forbidden<T extends object>(label: string): T {
   });
 }
 
-function scoutDeps(issues: SonarIssue[], store: MemoryStore, events: LedgerEvent[]): ScoutDeps {
+/** A PR the crew closed: its branch and the comment it left. */
+interface ClosedPr {
+  branch: string;
+  comment: string;
+}
+
+function scoutDeps(issues: SonarIssue[], store: MemoryStore, events: LedgerEvent[], closed: ClosedPr[] = []): ScoutDeps {
   return {
     target: TARGET,
     sonar: { searchIssues: () => Promise.resolve(issues) },
     git: { baseSha: () => Promise.resolve(BASE), blobSha: (_sha, file) => Promise.resolve(`blob-${file}`) },
     store,
     ledger: { append: (event) => Promise.resolve(void events.push(event)) },
+    closePr: (branch, comment) => Promise.resolve(void closed.push({ branch, comment })),
     now: () => NOW,
   };
 }
@@ -139,6 +147,110 @@ describe("Scout", () => {
     const result = await runScout(deps);
     expect(result.unresolved).toBe(1);
     expect(await store.list()).toHaveLength(0);
+  });
+});
+
+describe("Scout: one live record per Sonar issue", () => {
+  const FILE = "pkg-a/src/a.ts";
+  const [issue] = [sonarIssue("A", FILE)];
+
+  async function firstScan(store: MemoryStore): Promise<IssueRecord> {
+    const [queued] = (await runScout(scoutDeps([issue!], store, []))).queued;
+    return queued!;
+  }
+
+  /** The file changed since the first scan, so the same issue maps to a new key. */
+  function changedFile(store: MemoryStore, events: LedgerEvent[], closed: ClosedPr[]): ScoutDeps {
+    const deps = scoutDeps([issue!], store, events, closed);
+    deps.git.blobSha = () => Promise.resolve("blob-after-the-first-merge");
+    return deps;
+  }
+
+  it("retires the older record when the file changed, closes its PR with a comment and keeps the branch", async () => {
+    const store = new MemoryStore();
+    const old = await firstScan(store);
+    await store.save({ ...old, state: "PR_OPEN", prNumber: 4, headSha: "h".repeat(40) });
+    const [events, closed]: [LedgerEvent[], ClosedPr[]] = [[], []];
+
+    const result = await runScout(changedFile(store, events, closed));
+
+    const fresh = result.queued[0]!;
+    expect(fresh.key).not.toBe(old.key);
+    const reason = `superseded by ${fresh.key} (file changed since it was queued)`;
+    expect(await store.load(old.key)).toMatchObject({ state: "REFUSED", refusedReason: reason, prNumber: 4 });
+    expect(await store.load(fresh.key)).toMatchObject({ state: "QUEUED" });
+    expect(closed).toEqual([{ branch: old.branch, comment: `${reason} — ProofShift` }]);
+    expect(events.filter((event) => event.kind === "superseded")).toEqual([
+      expect.objectContaining({ agent: "scout", key: old.key, detail: reason }),
+    ]);
+    expect(events.some((event) => event.key === old.key && event.kind === "transition" && event.to === "REFUSED")).toBe(true);
+    expect(result.superseded.map((item) => item.key)).toEqual([old.key]);
+    expect(result.violations).toEqual([]);
+    expect(await assertOneLivePerIssue(store)).toEqual([]);
+    expect(events.find((event) => event.kind === "scan")?.detail).toContain("1 superseded");
+  });
+
+  it("does not call GitHub for an older record that never left the queue", async () => {
+    const store = new MemoryStore();
+    const old = await firstScan(store);
+    const closed: ClosedPr[] = [];
+    await runScout(changedFile(store, [], closed));
+    expect((await store.load(old.key))?.state).toBe("REFUSED");
+    expect(closed).toEqual([]);
+  });
+
+  it("retires an older unfinished record when the issue's current key is already MERGED", async () => {
+    const store = new MemoryStore();
+    const current = issueKey("A", FILE, `blob-${FILE}`);
+    await store.save(record(current, { sonarIssueKey: "A", filePath: FILE, state: "MERGED", prNumber: 12 }));
+    await store.save(record("stale00001", { sonarIssueKey: "A", filePath: FILE, state: "GATE_PASSED", prNumber: 11 }));
+    const closed: ClosedPr[] = [];
+    const result = await runScout(scoutDeps([issue!], store, [], closed));
+    expect(result.known).toBe(1);
+    expect((await store.load("stale00001"))?.refusedReason).toBe(`superseded by ${current} (file changed since it was queued)`);
+    expect(closed.map((item) => item.branch)).toEqual(["proofshift/stale00001"]);
+  });
+
+  it("leaves a known, unchanged record and other issues' records alone", async () => {
+    const store = new MemoryStore();
+    const only = await firstScan(store);
+    await store.save(record("other00001", { sonarIssueKey: "B", state: "PR_OPEN", prNumber: 5 }));
+    const closed: ClosedPr[] = [];
+    const result = await runScout(scoutDeps([issue!], store, [], closed));
+    expect(result.known).toBe(1);
+    expect(result.superseded).toEqual([]);
+    expect((await store.load(only.key))?.state).toBe("QUEUED");
+    expect((await store.load("other00001"))?.state).toBe("PR_OPEN");
+    expect(closed).toEqual([]);
+  });
+
+  it("keeps the record whose work started last when Sonar no longer lists the issue", async () => {
+    const store = new MemoryStore();
+    const started = (at: string) => [{ at, from: "QUEUED" as const, to: "WORKTREE_READY" as const, note: "worktree ready" }];
+    await store.save(record("older00001", { sonarIssueKey: "Z", state: "GATE_PASSED", prNumber: 13, history: started("2026-12-20T05:05:23.594Z") }));
+    await store.save(record("newer00001", { sonarIssueKey: "Z", state: "GATE_PASSED", prNumber: 14, history: started("2026-12-20T05:08:36.882Z") }));
+    const closed: ClosedPr[] = [];
+    const result = await runScout(scoutDeps([], store, [], closed));
+    expect(result.superseded.map((item) => item.key)).toEqual(["older00001"]);
+    expect((await store.load("older00001"))?.refusedReason).toBe("superseded by newer00001 (file changed since it was queued)");
+    expect((await store.load("newer00001"))?.state).toBe("GATE_PASSED");
+    expect(closed.map((item) => item.branch)).toEqual(["proofshift/older00001"]);
+  });
+});
+
+describe("assertOneLivePerIssue", () => {
+  it("names every issue with more than one unfinished record, and ignores finished ones", async () => {
+    const store = new MemoryStore();
+    await store.save(record("k1", { sonarIssueKey: "A" }));
+    await store.save(record("k2", { sonarIssueKey: "A", state: "PR_OPEN" }));
+    await store.save(record("k3", { sonarIssueKey: "A", state: "MERGED" }));
+    await store.save(record("k4", { sonarIssueKey: "B", state: "REFUSED" }));
+    await store.save(record("k5", { sonarIssueKey: "B" }));
+    expect(await assertOneLivePerIssue(store)).toEqual(["A: 2 unfinished records (k1, k2)"]);
+  });
+
+  it("holds for an empty store", async () => {
+    expect(await assertOneLivePerIssue(new MemoryStore())).toEqual([]);
   });
 });
 
@@ -225,6 +337,7 @@ interface Harness {
   runIssue: ReturnType<typeof vi.fn>;
   sweep: ReturnType<typeof vi.fn>;
   printed: string[];
+  closed: ClosedPr[];
 }
 
 interface HarnessOptions {
@@ -262,11 +375,12 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
   const events: LedgerEvent[] = [];
   const order: string[] = [];
   const printed: string[] = [];
+  const closed: ClosedPr[] = [];
   const triageStore = new MemoryTriageStore();
   const issues = options.issues ?? [];
   const runtime: TargetRuntime = {
     target: TARGET,
-    scout: scoutDeps(issues, store, events),
+    scout: scoutDeps(issues, store, events, closed),
     triageContext: (item) => Promise.resolve({ message: `m ${item.key}`, excerpt: "   1  code" }),
     reconcile: options.reconcile ?? reconcileDepsFor(),
     workflow: { ops: options.workflowOps ?? forbidden("ops") } as unknown as WorkflowDeps,
@@ -305,7 +419,7 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
     sweep,
     runIssue,
   };
-  return Object.assign(built, { deps, store, triageStore, events, order, runIssue, sweep, printed });
+  return Object.assign(built, { deps, store, triageStore, events, order, runIssue, sweep, printed, closed });
 }
 
 const NIGHT: CrewOptions = { hours: 1 };
@@ -517,5 +631,66 @@ describe("the night loop", () => {
     expect(h.printed[0]).toBe("dry run: 2 issue(s) planned, 1 refused");
     expect(h.printed.some((line) => line.includes("1. ") && line.includes("S2871"))).toBe(true);
     expect(h.printed.some((line) => line.includes("needs_human: changes a public signature"))).toBe(true);
+  });
+});
+
+// ----------------------------------------------- the clean-up of the second run
+
+describe("the next start after the second real run (P12b)", () => {
+  const FILE = "pkg-a/src/tirion.ts";
+  const started = (at: string) => [{ at, from: "QUEUED" as const, to: "WORKTREE_READY" as const, note: "worktree ready" }];
+  /** Only the issue AaKNsjaBPz3OZibHMZB4 is still open in SonarQube; ...B3 was fixed by the merged PR #12. */
+  const OPEN_ISSUE = "AaKNsjaBPz3OZibHMZB4";
+  const CURRENT = issueKey(OPEN_ISSUE, FILE, `blob-${FILE}`);
+
+  function openPr(): ReconcileDeps {
+    return {
+      ...reconcileDepsFor(),
+      gh: { findPrByHead: () => Promise.resolve({ number: 1, headRefOid: "h".repeat(40), state: "OPEN", url: "u" }) },
+    };
+  }
+
+  it("retires #11 (resolved upstream) and the older of #13 / #14 (superseded), keeps the newest, and keeps every branch", async () => {
+    const store = new MemoryStore();
+    const gated = { state: "GATE_PASSED" as const, filePath: FILE, headSha: "h".repeat(40) };
+    await store.save(record("83598897e4", { ...gated, sonarIssueKey: "AaKNsjaBPz3OZibHMZB3", prNumber: 11, history: started("2026-12-20T05:01:33.245Z") }));
+    await store.save(record("d54bedba6f", { ...gated, sonarIssueKey: OPEN_ISSUE, prNumber: 13, history: started("2026-12-20T05:05:23.594Z") }));
+    await store.save(record(CURRENT, { ...gated, sonarIssueKey: OPEN_ISSUE, prNumber: 14, history: started("2026-12-20T05:08:36.882Z") }));
+    await store.save(record("0cafe00012", { state: "MERGED", sonarIssueKey: "AaKNsjaBPz3OZibHMZB5", prNumber: 12 }));
+    const reconcile = openPr();
+    const closed: ClosedPr[] = [];
+
+    const h = harness(store, {
+      issues: [sonarIssue(OPEN_ISSUE, FILE)],
+      reconcile,
+      finish: async (item, built) => {
+        // The workflow's first step, for real: it asks SonarQube whether the issue is still open.
+        const ops = {
+          isSonarIssueOpen: (candidate: IssueRecord) => Promise.resolve(candidate.sonarIssueKey === OPEN_ISSUE),
+          closePr: (branch: string, comment: string) => Promise.resolve(void closed.push({ branch, comment })),
+        };
+        const deps = { target: TARGET, ops, store, ledger: built.deps.ledger, reconcile, now: () => NOW };
+        const run = new IssueRun(item, deps as unknown as WorkflowDeps);
+        await run.prepare();
+        return { record: run.record, status: "succeeded", resumed: false };
+      },
+    });
+    await runCrew(h.deps, NIGHT);
+
+    const states = Object.fromEntries((await store.list()).map((item) => [item.key, item.state]));
+    expect(states).toEqual({ "83598897e4": "REFUSED", d54bedba6f: "REFUSED", [CURRENT]: "GATE_PASSED", "0cafe00012": "MERGED" });
+    expect((await store.load("83598897e4"))?.refusedReason).toBe("resolved upstream: no longer open in SonarQube");
+    expect((await store.load("d54bedba6f"))?.refusedReason).toBe(`superseded by ${CURRENT} (file changed since it was queued)`);
+    expect(await assertOneLivePerIssue(store)).toEqual([]);
+
+    const comments = [...h.closed, ...closed].map((item) => [item.branch, item.comment]);
+    expect(comments).toEqual(
+      expect.arrayContaining([
+        ["proofshift/d54bedba6f", `superseded by ${CURRENT} (file changed since it was queued) — ProofShift`],
+        ["proofshift/83598897e4", "resolved upstream: no longer open in SonarQube — ProofShift"],
+      ]),
+    );
+    expect(comments).toHaveLength(2); // #14's PR stays open
+    expect(h.events.filter((event) => event.kind === "superseded").map((event) => event.key).sort()).toEqual(["83598897e4", "d54bedba6f"]);
   });
 });

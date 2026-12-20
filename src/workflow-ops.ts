@@ -1,7 +1,9 @@
 import { access } from "node:fs/promises";
 import type { TargetConfig } from "./config.js";
 import {
+  baseStatus,
   changedFiles,
+  closeOpenPr,
   commitWithTrailers,
   createPr,
   defaultRunner,
@@ -11,6 +13,7 @@ import {
   findRemoteBranch,
   mergePr,
   pushBranch,
+  rebaseOnto,
   resetWorktree,
   type Runner,
 } from "./git.js";
@@ -94,6 +97,17 @@ async function fileComplexity(
   return { base, head };
 }
 
+/** Asks SonarQube again (never a cached list): is the issue still open on the target's project? */
+async function isSonarIssueOpen(
+  options: Pick<WorkflowOpsOptions, "target" | "sonar">,
+  sonarIssueKey: string,
+): Promise<boolean> {
+  const { target, sonar } = options;
+  const { types, max_severity: maxSeverity } = target.issue_filter;
+  const open = await sonar.searchIssues(target.sonar_project, { types, maxSeverity });
+  return open.some((issue) => issue.key === sonarIssueKey);
+}
+
 /** Binds the workflow's side effects to one target: its repo slug, Sonar project and verify settings. */
 export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
   const { target, repoDir, worktreeRoot, sonar, run } = options;
@@ -113,6 +127,12 @@ export function createWorkflowOps(options: WorkflowOpsOptions): WorkflowOps {
     pushBranch,
     createPr: (input) => createPr(target.repo, input, run),
     mergePr: (prNumber, expectedHeadSha) => mergePr(target.repo, prNumber, expectedHeadSha, run),
+    closePr: async (branch, comment) => {
+      await closeOpenPr(target.repo, branch, comment, run);
+    },
+    isSonarIssueOpen: (record) => isSonarIssueOpen(options, record.sonarIssueKey),
+    baseStatus: (worktree) => baseStatus(worktree, target.base_branch),
+    rebaseOnto,
     getPullRequestGate: (prNumber) => sonar.getPullRequestGate(target.sonar_project, prNumber),
     getPullRequestAnalysis: (prNumber) => sonar.getPullRequestAnalysis(target.sonar_project, prNumber),
     getFileComplexity: (prNumber, filePath) => fileComplexity(options, prNumber, filePath),

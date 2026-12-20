@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BRANCH_PREFIX, REMOTE, TRAILER_ATTEMPT, TRAILER_KEY, type Runner } from "./git.js";
+import { BRANCH_PREFIX, REMOTE, TRAILER_ATTEMPT, TRAILER_KEY, TRAILER_SONAR_ISSUE, type Runner } from "./git.js";
 import { emptySnapshot, type CommitSnapshot, type PrSnapshot, type Snapshot } from "./plug-verdict.js";
 
 export interface ProbeOptions {
@@ -61,7 +61,13 @@ function parseCommit(record: string): CommitSnapshot | undefined {
   const key = new RegExp(`^${TRAILER_KEY}: (\\S+)\\s*$`, "m").exec(message)?.[1];
   if (sha === undefined || key === undefined) return undefined;
   const attempt = new RegExp(`^${TRAILER_ATTEMPT}: (\\d+)\\s*$`, "m").exec(message)?.[1];
-  return { sha: sha.trim(), key, attempt: attempt === undefined ? undefined : Number(attempt) };
+  const sonarIssue = new RegExp(`^${TRAILER_SONAR_ISSUE}: (\\S+)\\s*$`, "m").exec(message)?.[1];
+  return {
+    sha: sha.trim(),
+    key,
+    attempt: attempt === undefined ? undefined : Number(attempt),
+    ...(sonarIssue === undefined ? {} : { sonarIssue }),
+  };
 }
 
 /** Commits on `proofshift/*` branches (local or pushed) that carry a `ProofShift-Key` trailer. */

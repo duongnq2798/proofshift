@@ -21,6 +21,8 @@ export interface CommitSnapshot {
   sha: string;
   key: string;
   attempt: number | undefined;
+  /** The `Sonar-Issue` trailer: which Sonar issue the commit fixes. */
+  sonarIssue?: string;
 }
 
 /** What exists in git and on GitHub at one moment. */
@@ -156,6 +158,24 @@ function duplicatePrs(snapshot: Snapshot): string[] {
     .map(([key, prs]) => `${key}: ${prs.length} PRs (${prs.map((pr) => `#${pr.number}`).join(", ")})`);
 }
 
+/** The keys of the records the crew retired: a `superseded` event names the record. */
+function supersededKeys(events: readonly LedgerEvent[]): Set<string> {
+  const keys = events.filter((event) => event.kind === "superseded").flatMap((event) => (event.key === undefined ? [] : [event.key]));
+  return new Set(keys);
+}
+
+/** One Sonar issue, more than one PR that is not closed as superseded: two live attempts at the same issue. */
+function duplicateIssuePrs(snapshot: Snapshot, superseded: ReadonlySet<string>): string[] {
+  const issueOfKey = new Map(snapshot.commits.flatMap((commit) => (commit.sonarIssue === undefined ? [] : [[commit.key, commit.sonarIssue] as const])));
+  const live = snapshot.prs.filter((pr) => {
+    const key = keyOfBranch(pr.branch);
+    return !(pr.state === "CLOSED" && key !== undefined && superseded.has(key));
+  });
+  return [...group(live, (pr) => issueOfKey.get(keyOfBranch(pr.branch) ?? ""))]
+    .filter(([, prs]) => prs.length > 1)
+    .map(([issue, prs]) => `Sonar issue ${issue}: ${prs.length} PRs not closed as superseded (${prs.map((pr) => `#${pr.number}`).join(", ")})`);
+}
+
 function duplicateCommits(snapshot: Snapshot): string[] {
   const byAttempt = group(snapshot.commits, (commit) => `${commit.key}/attempt ${commit.attempt ?? "?"}`);
   return [...byAttempt]
@@ -189,6 +209,7 @@ function noDuplicateWork(input: VerdictInput, pre: ParsedLedger, post: ParsedLed
   const problems = [
     ...duplicateBranches(input.finalSnapshot),
     ...duplicatePrs(input.finalSnapshot),
+    ...duplicateIssuePrs(input.finalSnapshot, supersededKeys([...pre.events, ...post.events])),
     ...duplicateCommits(input.finalSnapshot),
     ...repeatedFixWork(pre.events, post.events),
   ];
@@ -198,7 +219,7 @@ function noDuplicateWork(input: VerdictInput, pre: ParsedLedger, post: ParsedLed
     details:
       problems.length > 0
         ? problems
-        : ["one branch, at most one PR and one commit per attempt for every ProofShift-Key; no repeated Tirion call for a fixed issue"],
+        : ["one branch, at most one PR and one commit per attempt for every ProofShift-Key; at most one live PR per Sonar issue; no repeated Tirion call for a fixed issue"],
   };
 }
 

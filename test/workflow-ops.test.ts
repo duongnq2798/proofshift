@@ -128,6 +128,33 @@ describe("createWorkflowOps", () => {
     expect(calls.some((args) => args.includes("--match-head-commit") && args.includes("deadbeef"))).toBe(true);
   });
 
+  it("closes the open PR of a branch with a comment, in the target's repo", async () => {
+    const calls: (readonly string[])[] = [];
+    const run: Runner = async (_file, args) => {
+      calls.push(args);
+      const pr = { number: 7, headRefOid: "deadbeef", state: "OPEN", url: "u" };
+      return { stdout: args.includes("list") ? JSON.stringify([pr]) : "", stderr: "" };
+    };
+    await createWorkflowOps(options({ run })).closePr("proofshift/k1", "superseded — ProofShift");
+    const close = calls.find((args) => args.includes("close"));
+    expect(close).toEqual(["pr", "close", "7", "--repo", "owner/timber", "--comment", "superseded — ProofShift"]);
+    expect(close).not.toContain("--delete-branch");
+  });
+
+  it("asks SonarQube each time whether the record's issue is still open", async () => {
+    const opts = options();
+    const ops = createWorkflowOps(opts);
+    const record = { sonarIssueKey: "AX1" } as Parameters<typeof ops.isSonarIssueOpen>[0];
+    opts.sonar.searchIssues.mockResolvedValueOnce([{ key: "AX1" } as never]).mockResolvedValueOnce([{ key: "AX2" } as never]);
+    expect(await ops.isSonarIssueOpen(record)).toBe(true);
+    expect(await ops.isSonarIssueOpen(record)).toBe(false);
+    expect(opts.sonar.searchIssues).toHaveBeenCalledTimes(2);
+    expect(opts.sonar.searchIssues).toHaveBeenCalledWith("owner_timber", {
+      types: TARGET.issue_filter.types,
+      maxSeverity: TARGET.issue_filter.max_severity,
+    });
+  });
+
   it("reads the gate, the analysis and the PR's issues from the target's Sonar project", async () => {
     const opts = options();
     const ops = createWorkflowOps(opts);

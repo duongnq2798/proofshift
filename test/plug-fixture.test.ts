@@ -23,7 +23,7 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 async function pushFixBranch(): Promise<void> {
   await git(paths.repoDir, "checkout", "-b", BRANCH);
   await writeFile(path.join(paths.repoDir, "src", "sort-1.ts"), "export const fixed = true;\n");
-  await git(paths.repoDir, "commit", "-am", "fix\n\nProofShift-Key: abc123\nProofShift-Attempt: 1");
+  await git(paths.repoDir, "commit", "-am", "fix\n\nProofShift-Key: abc123\nProofShift-Attempt: 1\nSonar-Issue: FIXTURE-1");
   await git(paths.repoDir, "push", "origin", BRANCH);
 }
 
@@ -67,6 +67,16 @@ describe("FakeGitHub", () => {
     expect(JSON.parse(view.stdout)).toEqual({ state: "MERGED" });
   });
 
+  it("closes an open PR and keeps its branch on the remote", async () => {
+    await pushFixBranch();
+    const github = new FakeGitHub(paths.githubFile, paths.originDir);
+    await github.run("gh", ["pr", "create", "--head", BRANCH]);
+    await github.run("gh", ["pr", "close", "1", "--repo", "o/r", "--comment", "superseded"]);
+    expect((await github.read())[0]?.state).toBe("CLOSED");
+    expect((await git(paths.originDir, "rev-parse", `refs/heads/${BRANCH}`)).trim()).toHaveLength(40);
+    await expect(github.run("gh", ["pr", "close", "1"])).rejects.toThrow(/already CLOSED/);
+  });
+
   it("keeps its PRs in a file, so a new instance (a restarted crew) sees them", async () => {
     await pushFixBranch();
     await new FakeGitHub(paths.githubFile, paths.originDir).run("gh", ["pr", "create", "--head", BRANCH]);
@@ -77,7 +87,7 @@ describe("FakeGitHub", () => {
     const github = new FakeGitHub(paths.githubFile, paths.originDir);
     await expect(github.run("git", [])).rejects.toThrow(/only answers gh/);
     await expect(github.run("gh", ["issue", "list"])).rejects.toThrow(/unsupported/);
-    await expect(github.run("gh", ["pr", "close"])).rejects.toThrow(/unsupported/);
+    await expect(github.run("gh", ["pr", "reopen"])).rejects.toThrow(/unsupported/);
     await expect(github.run("gh", ["pr", "create", "--head", "proofshift/none"])).rejects.toThrow(/not on the remote/);
     await expect(github.run("gh", ["pr", "view", "9"])).rejects.toThrow(/no pull request/);
   });
@@ -113,7 +123,7 @@ describe("takeSnapshot", () => {
     expect(snapshot.localBranches).toEqual([BRANCH]);
     expect(snapshot.remoteBranches).toEqual([BRANCH]);
     expect(snapshot.prs).toEqual([{ number: 1, branch: BRANCH, state: "OPEN" }]);
-    expect(snapshot.commits).toEqual([{ sha: expect.stringMatching(/^[0-9a-f]{40}$/) as string, key: "abc123", attempt: 1 }]);
+    expect(snapshot.commits).toEqual([{ sha: expect.stringMatching(/^[0-9a-f]{40}$/) as string, key: "abc123", attempt: 1, sonarIssue: "FIXTURE-1" }]);
   });
 
   it("returns an empty snapshot when there is no clone", async () => {

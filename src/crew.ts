@@ -19,7 +19,7 @@ const MS_PER_HOUR = 3_600_000;
 /** Everything the crew needs to work on one target. */
 export interface TargetRuntime {
   target: TargetConfig;
-  scout: Pick<ScoutDeps, "sonar" | "git">;
+  scout: Pick<ScoutDeps, "sonar" | "git" | "closePr">;
   /** What Triage reads besides the record: Sonar's message and a code excerpt. */
   triageContext(record: IssueRecord): Promise<{ message: string; excerpt: string; type?: string }>;
   reconcile: ReconcileDeps;
@@ -165,10 +165,14 @@ class Crew {
     }
   }
 
-  /** Scout every target, then triage whatever is still QUEUED without a decision. */
-  private async refreshBacklog(): Promise<void> {
+  private async scoutAll(): Promise<void> {
     for (const runtime of this.deps.targets) await this.scoutTarget(runtime);
     this.lastScout = this.deps.now().getTime();
+  }
+
+  /** Scout every target, then triage whatever is still QUEUED without a decision. */
+  private async refreshBacklog(): Promise<void> {
+    await this.scoutAll();
     await this.triageQueued();
   }
 
@@ -311,6 +315,9 @@ class Crew {
   async run(): Promise<CrewSummary> {
     await this.startup();
     await this.logMeasures("measures_start");
+    // Scout before the unfinished records run: it retires the older record of an issue that has a newer key,
+    // so a record that went stale during the night off is never resumed, gated and merged.
+    await this.scoutAll();
     await this.unfinishedFirst();
     const stopReason = await this.loop();
     if (stopReason === "budget") await this.reportBudget();

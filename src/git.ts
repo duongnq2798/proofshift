@@ -313,6 +313,43 @@ export async function pushBranch(worktree: string, branch: string): Promise<void
   await git(worktree, ["push", `--force-with-lease=refs/heads/${branch}:${remoteSha}`, REMOTE, refspec]);
 }
 
+// ---------------------------------------------------------- moved base
+
+/** Where the base branch is now, and where the branch in `worktree` forked from it. */
+export interface BaseStatus {
+  /** The tip of `origin/<baseBranch>` after a fetch. */
+  tip: string;
+  /** The merge-base of the worktree's HEAD and that tip. */
+  mergeBase: string;
+}
+
+/** Fetches `origin/<baseBranch>`, then compares its tip with the merge-base of the worktree's HEAD. */
+export async function baseStatus(worktree: string, baseBranch: string): Promise<BaseStatus> {
+  await git(worktree, ["fetch", REMOTE, baseBranch]);
+  const ref = `${REMOTE}/${baseBranch}`;
+  const tip = (await git(worktree, ["rev-parse", "--verify", ref])).trim();
+  const mergeBase = (await git(worktree, ["merge-base", "HEAD", ref])).trim();
+  return { tip, mergeBase };
+}
+
+export type RebaseOutcome = "clean" | "conflict";
+
+/**
+ * Rebases the worktree's branch onto `onto`. A conflict aborts the rebase (the branch is left as it was)
+ * and answers "conflict"; any other failure aborts too, and is thrown.
+ */
+export async function rebaseOnto(worktree: string, onto: string): Promise<RebaseOutcome> {
+  try {
+    await git(worktree, ["rebase", onto]);
+    return "clean";
+  } catch (error) {
+    const conflicted = (await git(worktree, ["diff", "--name-only", "--diff-filter=U"]).catch(() => "")).trim() !== "";
+    await gitSucceeds(worktree, ["rebase", "--abort"]);
+    if (conflicted) return "conflict";
+    throw error;
+  }
+}
+
 // ------------------------------------------------------------------- gh
 
 const PrListSchema = z.array(
@@ -379,6 +416,22 @@ export async function createPr(
   const created = await findPrByHead(repoSlug, input.branch, run);
   if (!created) throw new Error(`gh pr create succeeded but no PR found for ${input.branch}`);
   return created;
+}
+
+/**
+ * Closes the open PR whose head is `branch`, with a comment. The branch is kept (no `--delete-branch`).
+ * Returns the number it closed, or undefined when no PR for the branch is open.
+ */
+export async function closeOpenPr(
+  repoSlug: string,
+  branch: string,
+  comment: string,
+  run: Runner = defaultRunner,
+): Promise<number | undefined> {
+  const open = (await listPrs(repoSlug, branch, "open", run)).find((pr) => pr.state === "OPEN");
+  if (open === undefined) return undefined;
+  await run("gh", ["pr", "close", String(open.number), "--repo", repoSlug, "--comment", comment]);
+  return open.number;
 }
 
 async function prState(repoSlug: string, number: number, run: Runner): Promise<string> {

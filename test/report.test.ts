@@ -203,6 +203,53 @@ describe("unknown values", () => {
     });
   });
 
+  describe("superseded records", () => {
+    const at = (minute: string): string => `2026-12-22T22:${minute}:00.000Z`;
+    const retired = (key: string, minute: string, reason: string): LedgerEvent[] => [
+      { ts: at(minute), agent: "scout", key, kind: "transition", from: "PR_OPEN", to: "REFUSED", detail: reason },
+      { ts: at(minute), agent: "scout", key, kind: "superseded", detail: reason },
+    ];
+    const record = (key: string, prNumber: number | undefined, reason: string) => ({
+      ...reportFixture().records[0]!,
+      key,
+      state: "REFUSED" as const,
+      refusedReason: reason,
+      ...(prNumber === undefined ? {} : { prNumber }),
+    });
+    const dup = "superseded by 1a03b9d338 (file changed since it was queued)";
+    const events: LedgerEvent[] = [
+      { ts: at("00"), agent: "crew", kind: "sweep", detail: "" },
+      ...retired("d54bedba6f", "05", dup),
+      ...retired("83598897e4", "06", "superseded by 1a03b9d338 (file changed since it was queued)"),
+      ...retired("0123456789", "07", "resolved upstream: no longer open in SonarQube"),
+      { ts: at("59"), agent: "crew", kind: "finished", detail: "backlog-empty after 59m00s, 0 issue(s) run" },
+    ];
+    const records = [
+      record("d54bedba6f", 13, dup),
+      record("83598897e4", 11, dup),
+      record("0123456789", undefined, "resolved upstream: no longer open in SonarQube"),
+    ];
+
+    it("lists them, and the closed duplicate PRs, under what broke — and not as refusals", () => {
+      const { markdown, document } = buildReport({ ...EMPTY, events, records });
+      const broke = section(markdown, "What broke, and what we did about it");
+      expect(broke).toContain(`retired, not run again (${dup}). PR #13 closed (superseded), branch kept.`);
+      expect(broke).toContain("PR #11 closed (superseded), branch kept.");
+      expect(broke).toContain("retired, not run again (resolved upstream: no longer open in SonarQube).");
+      expect(broke).toContain("2 duplicate PRs closed (superseded). Cause: key included the file blob; fixed in P12b.");
+      expect(broke).not.toContain("Nothing broke");
+      expect(section(markdown, "What we refused to touch")).toContain("We refused nothing.");
+      expect(document.headline).toContain("0 refused");
+    });
+
+    it("counts a single duplicate in the singular, and only those that had a PR", () => {
+      const { markdown } = buildReport({ ...EMPTY, events: events.slice(0, 3), records: records.slice(0, 1) });
+      expect(section(markdown, "What broke, and what we did about it")).toContain("1 duplicate PR closed (superseded).");
+      const none = buildReport({ ...EMPTY, events: [events[0]!, ...retired("0123456789", "07", "resolved upstream: no longer open in SonarQube")], records: records.slice(2) });
+      expect(section(none.markdown, "What broke, and what we did about it")).not.toContain("duplicate PR");
+    });
+  });
+
   it("lists an operator requeue under what broke, with the reason", () => {
     const input = reportFixture();
     const requeued: LedgerEvent = {

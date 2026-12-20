@@ -202,8 +202,42 @@ function explain(reason: string, view: IssueView): string {
   return note.startsWith("behavior gate failed") ? `behavior regression, retries exhausted (${note})` : `retries exhausted (${note})`;
 }
 
+// ------------------------------------------------------------ retirements
+
+/** A record the crew retired instead of finishing: a newer record or a merged PR made it redundant. */
+export interface Retirement {
+  at: number;
+  view: IssueView;
+  reason: string;
+  /** It had a PR, and the crew closed it. */
+  closedPr: boolean;
+  /** The reason is "superseded by <key>": the same Sonar issue was queued again under a new key. */
+  duplicate: boolean;
+}
+
+function retiredEvent(view: IssueView): LedgerEvent | undefined {
+  return view.events.findLast((event) => event.kind === "superseded");
+}
+
+export function isRetired(view: IssueView): boolean {
+  return retiredEvent(view) !== undefined;
+}
+
+/** Every record with a `superseded` event, in the order it was retired. */
+export function retirements(views: readonly IssueView[]): Retirement[] {
+  return views
+    .flatMap((view): Retirement[] => {
+      const event = retiredEvent(view);
+      if (event === undefined) return [];
+      const reason = oneLine(event.detail);
+      const duplicate = reason.startsWith("superseded by ");
+      return [{ at: timeOf(event), view, reason, closedPr: view.prNumber !== undefined, duplicate }];
+    })
+    .sort((a, b) => a.at - b.at);
+}
+
 export function refusals(views: readonly IssueView[]): Refusal[] {
-  return byFinish(views.filter((view) => view.state === "REFUSED")).map((view) => {
+  return byFinish(views.filter((view) => view.state === "REFUSED" && !isRetired(view))).map((view) => {
     const raw = refusedReason(view) ?? UNKNOWN;
     const policy = raw === "refuse_paths" || raw.startsWith("skip:");
     return { view, reason: oneLine(explain(raw, view)), needsDecision: !policy };

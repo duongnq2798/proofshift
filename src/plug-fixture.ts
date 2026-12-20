@@ -65,7 +65,7 @@ function isNotFound(error: unknown): boolean {
 }
 
 /**
- * A stand-in for `gh pr list|create|view|merge`. The PRs are kept in a JSON file, not in the memory of the
+ * A stand-in for `gh pr list|create|view|merge|close`. The PRs are kept in a JSON file, not in the memory of the
  * crew process, so they outlive a SIGKILL the way real PRs outlive it. The head of an open PR follows its
  * branch in the "remote" (a bare repo), like GitHub does.
  */
@@ -90,6 +90,8 @@ export class FakeGitHub {
         return this.out(await this.view(parsed));
       case "merge":
         return this.out(await this.merge(parsed));
+      case "close":
+        return this.out(await this.close(parsed));
       default:
         throw new Error(`fake GitHub: unsupported command gh pr ${action ?? ""}`);
     }
@@ -174,6 +176,15 @@ export class FakeGitHub {
 
   private async view(parsed: ParsedArgs): Promise<{ state: string }> {
     return { state: (await this.find(parsed)).state };
+  }
+
+  /** `gh pr close <n> --comment ...`: the PR becomes CLOSED; its branch stays on the remote. */
+  private async close(parsed: ParsedArgs): Promise<string> {
+    const pr = await this.find(parsed);
+    if (pr.state !== "OPEN") throw new Error(`Pull request #${pr.number} is already ${pr.state}`);
+    const store = await this.load();
+    await this.save({ ...store, prs: store.prs.map((item) => (item.number === pr.number ? { ...pr, state: "CLOSED" } : item)) });
+    return `closed #${pr.number}`;
   }
 
   private async merge(parsed: ParsedArgs): Promise<string> {

@@ -78,6 +78,68 @@ describe("judge", () => {
     expect(verdict.pass).toBe(false);
   });
 
+  describe("one Sonar issue, more than one PR", () => {
+    // The second real run: the same S2871 issue (src/plug-probe.ts:47) got two records because the file's blob
+    // changed, and both PRs were merged (#3 and #4). Likewise #13 and #14 for one issue in src/tirion.ts.
+    const FIRST = "161465c913";
+    const SECOND = "274c460de7";
+    const ISSUE = "AaKNsjZ_Pz3OZibHMZB2";
+    const snapshot = (prs: Snapshot["prs"]): Snapshot => ({
+      localBranches: [`proofshift/${FIRST}`, `proofshift/${SECOND}`],
+      remoteBranches: [`proofshift/${FIRST}`, `proofshift/${SECOND}`],
+      prs,
+      commits: [
+        { sha: "1".repeat(40), key: FIRST, attempt: 1, sonarIssue: ISSUE },
+        { sha: "2".repeat(40), key: SECOND, attempt: 1, sonarIssue: ISSUE },
+      ],
+    });
+    const merged = snapshot([
+      { number: 3, branch: `proofshift/${FIRST}`, state: "MERGED" },
+      { number: 4, branch: `proofshift/${SECOND}`, state: "MERGED" },
+    ]);
+    const finish = (extra: LedgerEvent[] = []) => {
+      const preKillLedger = text(BEFORE);
+      return { preKillLedger, finalLedger: preKillLedger + text([...CLEAN_AFTER, ...extra]) };
+    };
+
+    it("fails for the duplicate pattern of the second real run", () => {
+      const verdict = judge(input({ finalSnapshot: merged, ...finish() }));
+      expect(check(verdict, "No duplicate work").ok).toBe(false);
+      expect(check(verdict, "No duplicate work").details.join()).toContain(`Sonar issue ${ISSUE}: 2 PRs not closed as superseded (#3, #4)`);
+      expect(verdict.pass).toBe(false);
+    });
+
+    it("fails for two open PRs of one issue (#13 and #14)", () => {
+      const open = snapshot([
+        { number: 13, branch: `proofshift/${FIRST}`, state: "OPEN" },
+        { number: 14, branch: `proofshift/${SECOND}`, state: "OPEN" },
+      ]);
+      expect(check(judge(input({ finalSnapshot: open, ...finish() })), "No duplicate work").details.join()).toContain("(#13, #14)");
+    });
+
+    it("passes when the older PR was closed as superseded", () => {
+      const closed = snapshot([
+        { number: 3, branch: `proofshift/${FIRST}`, state: "CLOSED" },
+        { number: 4, branch: `proofshift/${SECOND}`, state: "MERGED" },
+      ]);
+      const superseded = event({ kind: "superseded", agent: "scout", key: FIRST, detail: `superseded by ${SECOND} (file changed since it was queued)` });
+      expect(check(judge(input({ finalSnapshot: closed, ...finish([superseded]) })), "No duplicate work").ok).toBe(true);
+    });
+
+    it("still fails when a PR was closed by someone else and no record says it was superseded", () => {
+      const closed = snapshot([
+        { number: 3, branch: `proofshift/${FIRST}`, state: "CLOSED" },
+        { number: 4, branch: `proofshift/${SECOND}`, state: "MERGED" },
+      ]);
+      expect(check(judge(input({ finalSnapshot: closed, ...finish() })), "No duplicate work").ok).toBe(false);
+    });
+
+    it("does not mix up two different issues", () => {
+      const other = { ...merged, commits: merged.commits.map((commit, index) => ({ ...commit, sonarIssue: `ISSUE-${index}` })) };
+      expect(check(judge(input({ finalSnapshot: other, ...finish() })), "No duplicate work").ok).toBe(true);
+    });
+  });
+
   it("fails when a key has two branches or two commits for one attempt", () => {
     const branches = judge(input({ finalSnapshot: { ...GOOD, remoteBranches: [...GOOD.remoteBranches, `proofshift/${KEY}-2`] } }));
     expect(check(branches, "No duplicate work").details.join()).toContain("2 branches");

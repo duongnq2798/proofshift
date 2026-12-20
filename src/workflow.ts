@@ -16,13 +16,16 @@ import { UNKNOWN_RUN_MICROS } from "./budget.js";
 import type { TargetConfig } from "./config.js";
 import {
   assertDiffScope,
+  type BaseStatus,
   type CommitInfo,
   type CreatePrInput,
   type MergeOutcome,
   type PrInfo,
+  type RebaseOutcome,
 } from "./git.js";
 import { formatComplexityDetail, formatGateDetail } from "./ledger-format.js";
 import { reconcile, type ReconcileDeps } from "./reconcile.js";
+import { conflictsWithMain, RESOLVED_UPSTREAM, retireRecord } from "./retire.js";
 import type { SetupResult } from "./setup.js";
 import type { PullRequestAnalysis, PullRequestGate, SonarIssue, SonarRule } from "./sonar.js";
 import {
@@ -55,7 +58,8 @@ export type WorkflowStepName = (typeof WORKFLOW_STEPS)[number];
 
 /** Re-runs of Tirion that do not count as an attempt (exit 75, unknown session) before the run counts as failed. */
 export const MAX_FREE_RERUNS = 3;
-export const MAX_MERGE_PASSES = 2;
+/** A pass ends in a merge, or in a rebase onto a moved `main` that the next pass gates again. */
+export const MAX_MERGE_PASSES = 3;
 
 const FIX_STATES: readonly IssueState[] = [
   "WORKTREE_READY",
@@ -107,6 +111,14 @@ export interface WorkflowOps {
   /** Idempotent: returns the existing PR for the branch if there is one. */
   createPr(input: CreatePrInput): Promise<PrInfo>;
   mergePr(prNumber: number, expectedHeadSha: string): Promise<MergeOutcome>;
+  /** Closes the open PR of `branch` with a comment; the branch stays. Nothing happens when no PR is open. */
+  closePr(branch: string, comment: string): Promise<void>;
+  /** Is the record's Sonar issue still open? Asks SonarQube each time. */
+  isSonarIssueOpen(record: IssueRecord): Promise<boolean>;
+  /** Fetches `origin/<base_branch>`: its tip, and the merge-base of the worktree's HEAD with it. */
+  baseStatus(worktree: string): Promise<BaseStatus>;
+  /** Rebases the worktree's branch onto `onto`; on a conflict it aborts the rebase and says so. */
+  rebaseOnto(worktree: string, onto: string): Promise<RebaseOutcome>;
   getPullRequestGate(prNumber: number): Promise<PullRequestGate>;
   getPullRequestAnalysis(prNumber: number): Promise<PullRequestAnalysis | undefined>;
   /** The open issues of one pull request's analysis. */
@@ -147,6 +159,8 @@ export interface WorkflowDeps {
 export interface Artifacts {
   tirion?: TirionNotes & { changedFiles: string[]; usdMicros: number | null };
   verify?: VerifyOutcome;
+  /** True from the rebase onto a moved base until `verify_cpu` has passed again on the rebased branch. */
+  reverify?: boolean;
   /** Why the last attempt failed; appended to the next Tirion prompt. */
   feedback?: string;
 }
@@ -295,11 +309,27 @@ export class IssueRun {
     await this.log({ kind: "worktree", agent: "fixer", detail: "worktree recreated" });
   }
 
+  // -------- retire
+
+  /** Ends the record as REFUSED, closing its open PR with the reason. The branch stays. */
+  async retire(reason: string): Promise<void> {
+    const { ops, store, ledger, now } = this.deps;
+    const closePr = (branch: string, comment: string): Promise<void> => ops.closePr(branch, comment);
+    this.record = await retireRecord(this.record, reason, { store, ledger, now, closePr }, agentFor("REFUSED"));
+  }
+
+  /** False, after retiring the record, when its Sonar issue is no longer open. */
+  private async stillOpen(): Promise<boolean> {
+    if (await this.deps.ops.isSonarIssueOpen(this.record)) return true;
+    await this.retire(RESOLVED_UPSTREAM);
+    return false;
+  }
+
   // -------- prepare
 
   async prepare(): Promise<void> {
     await this.syncWithReality();
-    if (this.done) return;
+    if (this.done || !(await this.stillOpen())) return;
     if (this.record.state === "QUEUED") {
       await this.deps.ops.ensureWorktree(this.record.key, this.record.baseSha);
       if (!(await this.ensureSetup())) return;
@@ -456,13 +486,31 @@ export class IssueRun {
   async ensureVerified(): Promise<void> {
     for (;;) {
       await this.ensureFixed();
-      if (this.done || this.record.state !== "TIRION_RUNNING") return;
+      if (this.done) return;
+      if (this.record.state === "LOCAL_VERIFIED") {
+        await this.reverifyIfPending();
+        return;
+      }
+      if (this.record.state !== "TIRION_RUNNING") return;
       const outcome = await this.runBehaviorGate();
       if (outcome.ok) return this.move("LOCAL_VERIFIED", "behavior gate passed");
       await this.patchArtifacts({ feedback: formatVerifyFeedback(outcome) });
       await this.move("LOCAL_VERIFY_FAILED", failureNote(outcome));
       if (!(await this.retryOrRefuse())) return;
     }
+  }
+
+  /**
+   * After a rebase onto a moved base the branch is not the one that was verified: run `verify_cpu` again.
+   * No Tirion call and no counted attempt. A failure ends the issue (its PR closed); false then.
+   */
+  private async reverifyIfPending(): Promise<boolean> {
+    if (!(await this.artifacts()).reverify) return true;
+    const outcome = await this.runBehaviorGate();
+    await this.patchArtifacts({ reverify: false });
+    if (outcome.ok) return true;
+    await this.retire(`behavior gate failed after rebasing onto ${shortSha(this.record.baseSha)}: ${failureNote(outcome)}`);
+    return false;
   }
 
   private async runBehaviorGate(): Promise<VerifyOutcome> {
@@ -588,13 +636,41 @@ export class IssueRun {
       await this.ensureGate();
       if (this.record.state !== "GATE_PASSED") return;
       const decision = await reconcile(this.record, this.deps.reconcile);
-      if (decision.action === "merge") return this.merge(decision.prNumber, decision.headSha);
+      if (decision.action === "merge") {
+        const verdict = await this.checkBeforeMerge();
+        if (verdict === "current") return this.merge(decision.prNumber, decision.headSha);
+        if (verdict === "retired") return;
+        continue; // rebased and verified: push, and gate the new head
+      }
       if (decision.action === "markMerged") return this.fastForwardMerged(decision.note, decision.prNumber);
       if (decision.action === "refuse") return this.move("REFUSED", decision.reason);
       // The head moved, or the gate belongs to another commit: push and gate again.
       await this.move("LOCAL_VERIFIED", decision.note);
     }
     throw new Error(`${this.record.key}: the quality gate keeps moving off the head`);
+  }
+
+  /**
+   * Right before the merge: the Sonar issue is still open, and the branch was verified on the current base.
+   * A moved base means a rebase; the branch then goes back through verify, push and gate.
+   */
+  private async checkBeforeMerge(): Promise<"current" | "rebased" | "retired"> {
+    if (!(await this.stillOpen())) return "retired";
+    await this.ensureWorktreeExists();
+    const [status, head] = [await this.deps.ops.baseStatus(this.worktree), await this.deps.ops.headSha(this.worktree)];
+    // A head other than the gated one is a rebase that a crash cut short: it has not been verified.
+    if (status.mergeBase === status.tip && head === this.record.headSha) return "current";
+    return this.rebaseAndReverify(status.tip);
+  }
+
+  private async rebaseAndReverify(tip: string): Promise<"rebased" | "retired"> {
+    if ((await this.deps.ops.rebaseOnto(this.worktree, tip)) === "conflict") {
+      await this.retire(conflictsWithMain(tip));
+      return "retired";
+    }
+    await this.patchArtifacts({ reverify: true });
+    await this.move("LOCAL_VERIFIED", `main moved to ${shortSha(tip)}: rebased, verifying again`, { baseSha: tip });
+    return (await this.reverifyIfPending()) ? "rebased" : "retired";
   }
 
   private async merge(prNumber: number, headSha: string): Promise<void> {

@@ -1,8 +1,9 @@
 import { isRefusedPath, type TargetConfig } from "./config.js";
 import { branchFor, issueKey } from "./git.js";
 import type { RecordStore } from "./memory-store.js";
+import { retireRecord, supersededBy } from "./retire.js";
 import type { IssueQuery, SonarIssue } from "./sonar.js";
-import { transition, type IssueRecord } from "./state.js";
+import { isTerminal, transition, type IssueRecord } from "./state.js";
 import type { LedgerEvent } from "./store.js";
 
 export const REFUSE_PATHS_REASON = "refuse_paths";
@@ -22,8 +23,10 @@ export interface ScoutDeps {
   target: TargetConfig;
   sonar: ScoutSonar;
   git: ScoutGit;
-  store: Pick<RecordStore, "load" | "save">;
+  store: RecordStore;
   ledger: { append(event: LedgerEvent): Promise<void> };
+  /** Closes the open PR of a branch (a retired record's), never deleting the branch. */
+  closePr(branch: string, comment: string): Promise<unknown>;
   now: () => Date;
 }
 
@@ -32,6 +35,10 @@ export interface ScoutResult {
   queued: IssueRecord[];
   /** Records created as REFUSED because the path is in `refuse_paths`. */
   refused: IssueRecord[];
+  /** Older unfinished records of an issue that has a newer key: retired as REFUSED, their PRs closed. */
+  superseded: IssueRecord[];
+  /** What `assertOneLivePerIssue` found broken at the end of the scan; empty when the invariant holds. */
+  violations: string[];
   /** Issues whose key already has a record: left exactly as they are. */
   known: number;
   /** Issues whose file could not be read at the base commit, so no key exists. */
@@ -94,31 +101,122 @@ async function admit(deps: ScoutDeps, issue: SonarIssue, key: string, baseSha: s
   return refused;
 }
 
-/** Looks for new work: one QUEUED record per new key, REFUSED for `refuse_paths`, nothing for known keys. */
+// ------------------------------------------------- one live record per issue
+
+function unfinishedOf(records: readonly IssueRecord[], target: string): IssueRecord[] {
+  return records.filter((record) => record.target === target && !isTerminal(record.state));
+}
+
+function groupByIssue(records: readonly IssueRecord[]): Map<string, IssueRecord[]> {
+  const groups = new Map<string, IssueRecord[]>();
+  for (const record of records) {
+    groups.set(record.sonarIssueKey, [...(groups.get(record.sonarIssueKey) ?? []), record]);
+  }
+  return groups;
+}
+
+/**
+ * The invariant: at most one unfinished record per `sonarIssueKey`. Returns one line per issue that breaks it
+ * (empty when it holds). The key hashes the file's blob, so a changed file gives a new key for the same issue;
+ * only this check stops both from running.
+ */
+export async function assertOneLivePerIssue(store: Pick<RecordStore, "listUnfinished">): Promise<string[]> {
+  const groups = groupByIssue(await store.listUnfinished());
+  return [...groups]
+    .filter(([, records]) => records.length > 1)
+    .map(([issueKey, records]) => `${issueKey}: ${records.length} unfinished records (${records.map((r) => r.key).join(", ")})`);
+}
+
+async function retireOlder(deps: ScoutDeps, record: IssueRecord, newKey: string): Promise<IssueRecord> {
+  return retireRecord(record, supersededBy(newKey), deps, "scout");
+}
+
+/** The issue's current key names the live record: every other unfinished record of the issue is older. */
+async function supersedeBy(deps: ScoutDeps, issueKey: string, currentKey: string): Promise<IssueRecord[]> {
+  const older = unfinishedOf(await deps.store.listUnfinished(), deps.target.name).filter(
+    (record) => record.sonarIssueKey === issueKey && record.key !== currentKey,
+  );
+  const retired: IssueRecord[] = [];
+  for (const record of older) retired.push(await retireOlder(deps, record, currentKey));
+  return retired;
+}
+
+/** When did work on the record start? A record that has not started yet counts as the newest. */
+function startedAt(record: IssueRecord): number {
+  const first = record.history[0];
+  return first === undefined ? Number.MAX_SAFE_INTEGER : Date.parse(first.at);
+}
+
+function newestFirst(a: IssueRecord, b: IssueRecord): number {
+  return startedAt(b) - startedAt(a) || b.key.localeCompare(a.key);
+}
+
+/**
+ * Issues that Sonar no longer lists, so no scan names a current key for them: when more than one record
+ * is still unfinished, keep the one whose work started last.
+ */
+async function settleStragglers(deps: ScoutDeps): Promise<IssueRecord[]> {
+  const groups = groupByIssue(unfinishedOf(await deps.store.listUnfinished(), deps.target.name));
+  const retired: IssueRecord[] = [];
+  for (const records of groups.values()) {
+    const [keep, ...older] = [...records].sort(newestFirst);
+    if (keep === undefined) continue;
+    for (const record of older) retired.push(await retireOlder(deps, record, keep.key));
+  }
+  return retired;
+}
+
+async function checkInvariant(deps: ScoutDeps): Promise<string[]> {
+  const violations = await assertOneLivePerIssue(deps.store);
+  for (const violation of violations) {
+    await deps.ledger.append({
+      ts: deps.now().toISOString(),
+      agent: "scout",
+      kind: "error",
+      detail: `invariant broken (one unfinished record per Sonar issue): ${violation}`,
+    });
+  }
+  return violations;
+}
+
+async function admitIssue(deps: ScoutDeps, issue: SonarIssue, key: string, baseSha: string, result: ScoutResult): Promise<void> {
+  if ((await deps.store.load(key)) !== undefined) {
+    result.known++;
+    return;
+  }
+  const record = await admit(deps, issue, key, baseSha);
+  (record.state === "REFUSED" ? result.refused : result.queued).push(record);
+}
+
+/**
+ * Looks for new work: one QUEUED record per new key, REFUSED for `refuse_paths`, nothing for known keys.
+ * An issue with a new key retires its older unfinished records, so one Sonar issue has one live record.
+ */
 export async function runScout(deps: ScoutDeps): Promise<ScoutResult> {
   const { target } = deps;
   const { types, max_severity: maxSeverity } = target.issue_filter;
   const issues = await deps.sonar.searchIssues(target.sonar_project, { types, maxSeverity });
-  const result: ScoutResult = { queued: [], refused: [], known: 0, unresolved: 0, issues };
+  const result: ScoutResult = { queued: [], refused: [], superseded: [], violations: [], known: 0, unresolved: 0, issues };
   const baseSha = issues.length === 0 ? "" : await deps.git.baseSha();
   for (const issue of issues) {
     const key = await keyFor(deps, issue, baseSha);
     if (key === undefined) {
       result.unresolved++;
-    } else if ((await deps.store.load(key)) !== undefined) {
-      result.known++;
-    } else {
-      const record = await admit(deps, issue, key, baseSha);
-      (record.state === "REFUSED" ? result.refused : result.queued).push(record);
+      continue;
     }
+    await admitIssue(deps, issue, key, baseSha, result);
+    result.superseded.push(...(await supersedeBy(deps, issue.key, key)));
   }
+  result.superseded.push(...(await settleStragglers(deps)));
+  result.violations = await checkInvariant(deps);
   await deps.ledger.append({
     ts: deps.now().toISOString(),
     agent: "scout",
     kind: "scan",
     detail:
       `${target.name}: ${issues.length} issues, ${result.queued.length} queued, ${result.refused.length} refused ` +
-      `(${REFUSE_PATHS_REASON}), ${result.known} known, ${result.unresolved} without a file at base`,
+      `(${REFUSE_PATHS_REASON}), ${result.known} known, ${result.unresolved} without a file at base` +
+      (result.superseded.length > 0 ? `, ${result.superseded.length} superseded` : ""),
   });
   return result;
 }

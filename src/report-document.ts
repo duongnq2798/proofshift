@@ -7,11 +7,13 @@ import {
   failedConditions,
   outcomeOf,
   refusals,
+  retirements,
   setbacks,
   shippedRows,
   targetOf,
   type IssueView,
   type Refusal,
+  type Retirement,
   type Setback,
   type ShippedRow,
 } from "./report-issues.js";
@@ -280,6 +282,26 @@ function requeueEntries(night: Night): Entry[] {
     });
 }
 
+const DUPLICATE_CAUSE = "Cause: key included the file blob; fixed in P12b.";
+
+function retirementEntry(night: Night, item: Retirement): Entry {
+  const pr = item.view.prNumber === undefined ? "" : ` PR #${item.view.prNumber} closed (superseded), branch kept.`;
+  const text = `${describeIssue(item.view)}: retired, not run again (${item.reason}).${item.closedPr ? pr : ""}`;
+  return { at: item.at, time: clock(night, item.at), text, ...link(issueHref(night, item.view)) };
+}
+
+/** Superseded records, and a line that counts the duplicate PRs the crew closed. */
+function retirementEntries(night: Night): Entry[] {
+  const items = retirements(night.views);
+  const duplicates = items.filter((item) => item.duplicate && item.closedPr);
+  const last = duplicates.at(-1);
+  const summary =
+    last === undefined
+      ? []
+      : [{ at: last.at, time: clock(night, last.at), text: `${plural(duplicates.length, "duplicate PR")} closed (superseded). ${DUPLICATE_CAUSE}` }];
+  return [...items.map((item) => retirementEntry(night, item)), ...summary];
+}
+
 function errorEntries(night: Night): Entry[] {
   return night.events
     .filter((event) => event.kind === "error")
@@ -303,6 +325,7 @@ function broke(night: Night): Section {
     ...setbacks(night.views).map((item) => setbackEntry(night, item)),
     ...permissionEntries(night),
     ...requeueEntries(night),
+    ...retirementEntries(night),
     ...errorEntries(night),
     ...unfinishedEntry(night),
   ].sort((a, b) => a.at - b.at);

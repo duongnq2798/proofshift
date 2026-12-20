@@ -111,6 +111,15 @@ interface World {
   ledger: LedgerEvent[];
   clock: number;
   sleeps: number[];
+  /** Is the record's Sonar issue still open? */
+  sonarOpen: boolean;
+  /** Where `origin/main` is, and where the branch forked from it. */
+  mainTip: string;
+  mergeBase: string;
+  /** The next rebase stops on a conflict. */
+  rebaseConflict: boolean;
+  rebases: string[];
+  closedPrs: { branch: string; comment: string }[];
 }
 
 function makeWorld(): World {
@@ -131,6 +140,12 @@ function makeWorld(): World {
     ledger: [],
     clock: Date.parse("2026-12-22T20:00:00Z"),
     sleeps: [],
+    sonarOpen: true,
+    mainTip: BASE,
+    mergeBase: BASE,
+    rebaseConflict: false,
+    rebases: [],
+    closedPrs: [],
   };
 }
 
@@ -206,6 +221,19 @@ function makeFakes(world: World, overrides: Partial<WorkflowDeps> = {}): Fakes {
     mergePr: vi.fn<WorkflowOps["mergePr"]>(async () => {
       if (world.pr) world.pr = { ...world.pr, state: "MERGED" };
       return "merged";
+    }),
+    closePr: vi.fn<WorkflowOps["closePr"]>(async (branch, comment) => {
+      world.closedPrs.push({ branch, comment });
+      if (world.pr?.state === "OPEN") world.pr = { ...world.pr, state: "CLOSED" };
+    }),
+    isSonarIssueOpen: vi.fn<WorkflowOps["isSonarIssueOpen"]>(async () => world.sonarOpen),
+    baseStatus: vi.fn<WorkflowOps["baseStatus"]>(async () => ({ tip: world.mainTip, mergeBase: world.mergeBase })),
+    rebaseOnto: vi.fn<WorkflowOps["rebaseOnto"]>(async (_wt, onto) => {
+      if (world.rebaseConflict) return "conflict";
+      world.rebases.push(onto);
+      world.mergeBase = onto;
+      world.head = sha(50 + world.rebases.length);
+      return "clean";
     }),
     getPullRequestGate: vi.fn<WorkflowOps["getPullRequestGate"]>(async () => ({
       status: world.gateFor(world.pr?.headRefOid ?? ""),
@@ -791,6 +819,145 @@ describe("Tirion outcomes", () => {
     expect(result.record.attempt).toBe(0);
     const resumed = await runIssue(lastSaved(world), f.deps);
     expect(resumed.record.state).toBe("MERGED");
+  });
+});
+
+describe("a Sonar issue that is no longer open", () => {
+  it("retires the record before prepare does any work", async () => {
+    const world = makeWorld();
+    world.sonarOpen = false;
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "resolved upstream: no longer open in SonarQube" });
+    expect(f.ops.ensureWorktree).not.toHaveBeenCalled();
+    expect(f.ops.runTirion).not.toHaveBeenCalled();
+    expect(f.ops.closePr).not.toHaveBeenCalled(); // never pushed: no PR to close
+    expect(world.ledger.filter((e) => e.kind === "superseded")).toEqual([
+      expect.objectContaining({ key: KEY, detail: "resolved upstream: no longer open in SonarQube" }),
+    ]);
+    expect(transitions(world)).toEqual(["QUEUED>REFUSED"]);
+  });
+
+  it("retires a record whose PR is open, and closes the PR with the reason, keeping the branch", async () => {
+    const world = makeWorld();
+    const f = makeFakes(world);
+    f.ops.isSonarIssueOpen.mockResolvedValueOnce(true).mockResolvedValue(false); // closed while the gate ran
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", prNumber: 7 });
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+    expect(world.closedPrs).toEqual([
+      { branch: `proofshift/${KEY}`, comment: "resolved upstream: no longer open in SonarQube — ProofShift" },
+    ]);
+    expect(world.pr?.state).toBe("CLOSED");
+    expect(f.ops.resetWorktree).not.toHaveBeenCalled(); // nothing deletes the branch or its worktree
+  });
+});
+
+describe("merging only what was verified on the current main", () => {
+  const NEW_MAIN = sha(9);
+
+  it("merges at once when main has not moved", async () => {
+    const f = makeFakes(makeWorld());
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("MERGED");
+    expect(f.ops.baseStatus).toHaveBeenCalledTimes(1);
+    expect(f.ops.rebaseOnto).not.toHaveBeenCalled();
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(1);
+  });
+
+  it("rebases onto the moved main, verifies and gates again on the new head, then merges that head", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 0, baseSha: NEW_MAIN, headSha: sha(51) });
+    expect(f.ops.rebaseOnto).toHaveBeenCalledWith(path.resolve(ROOT, KEY), NEW_MAIN);
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(2);
+    expect(f.ops.runVerify.mock.calls[1]![2]).toMatchObject({ baseSha: NEW_MAIN });
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(2);
+    expect(f.ops.mergePr).toHaveBeenCalledTimes(1);
+    expect(f.ops.mergePr).toHaveBeenCalledWith(7, sha(51));
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(transitions(world).slice(5)).toEqual([
+      "SONAR_PENDING>GATE_PASSED",
+      "GATE_PASSED>LOCAL_VERIFIED", // main moved: back through the existing edge
+      "LOCAL_VERIFIED>PR_OPEN",
+      "PR_OPEN>SONAR_PENDING",
+      "SONAR_PENDING>GATE_PASSED",
+      "GATE_PASSED>MERGED",
+    ]);
+  });
+
+  it("does not merge the old head: the gate has to pass on the rebased one", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    world.gateFor = (head) => (head === sha(51) ? "NONE" : "OK");
+    const f = makeFakes(world, { sonarTimeoutMs: 60_000 });
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: "SonarQube gate timed out" });
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+  });
+
+  it("retires the record and closes its PR when the rebase conflicts", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    world.rebaseConflict = true;
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    const reason = `superseded: conflicts with main after ${NEW_MAIN.slice(0, 8)}`;
+    expect(result.record).toMatchObject({ state: "REFUSED", refusedReason: reason, attempt: 0 });
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+    expect(f.ops.pushBranch).toHaveBeenCalledTimes(1);
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(world.closedPrs).toEqual([{ branch: `proofshift/${KEY}`, comment: `${reason} — ProofShift` }]);
+    expect(world.ledger.filter((e) => e.kind === "superseded").map((e) => e.detail)).toEqual([reason]);
+  });
+
+  it("retires the record when verify_cpu fails on the rebased branch, without calling Tirion again", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    world.verifyOutcomes = [verifyOutcome(true), verifyOutcome(false)];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record.state).toBe("REFUSED");
+    expect(result.record.refusedReason).toContain("behavior gate failed after rebasing onto");
+    expect(result.record.attempt).toBe(0);
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+    expect(world.closedPrs).toHaveLength(1);
+  });
+
+  it("runs verify_cpu again after a crash between the rebase and the verify", async () => {
+    const world = makeWorld();
+    world.mainTip = NEW_MAIN;
+    const f = makeFakes(world);
+    f.ops.runVerify.mockResolvedValueOnce(verifyOutcome(true)).mockRejectedValueOnce(new Error("power cut"));
+    const crashed = await runIssue(queued(), f.deps);
+    expect(crashed.status).toBe("failed");
+    expect(crashed.record.state).toBe("LOCAL_VERIFIED");
+    expect(f.ops.mergePr).not.toHaveBeenCalled();
+
+    const resumed = await runIssue(lastSaved(world), f.deps);
+    expect(resumed.record.state).toBe("MERGED");
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(3);
+    expect(f.ops.rebaseOnto).toHaveBeenCalledTimes(1);
+    expect(f.ops.mergePr).toHaveBeenCalledWith(7, sha(51));
+    expect(f.ops.runTirion).toHaveBeenCalledTimes(1);
+  });
+
+  it("re-verifies a head that is not the one the gate passed, even when main has not moved", async () => {
+    const world = makeWorld();
+    const f = makeFakes(world);
+    f.ops.mergePr.mockImplementationOnce(async () => {
+      throw new Error("network");
+    });
+    await runIssue(queued(), f.deps);
+    world.head = sha(77); // a rebase that a crash cut short left a new head in the worktree
+    const resumed = await runIssue(lastSaved(world), f.deps);
+    expect(resumed.record.state).toBe("MERGED");
+    expect(f.ops.runVerify).toHaveBeenCalledTimes(2);
+    expect(f.ops.rebaseOnto).toHaveBeenCalledTimes(1);
+    expect(f.ops.mergePr).toHaveBeenLastCalledWith(7, sha(51));
   });
 });
 

@@ -6,9 +6,11 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   assertDiffScope,
+  baseStatus,
   blobSha,
   branchFor,
   changedFiles,
+  closeOpenPr,
   commitWithTrailers,
   createPr,
   ensureWorktree,
@@ -19,6 +21,7 @@ import {
   issueKey,
   mergePr,
   pushBranch,
+  rebaseOnto,
   removeWorktree,
   resetWorktree,
   type CommitInfo,
@@ -279,6 +282,52 @@ describe("remote", () => {
   });
 });
 
+/** Moves `origin/main` on: commits `file` on the clone's main and pushes it. */
+function moveMain(file: string, content: string): string {
+  writeFileSync(path.join(env.repo, file), content);
+  sh(env.repo, "add", "-A");
+  sh(env.repo, "commit", "-m", `main moves: ${file}`);
+  sh(env.repo, "push", "-q", "origin", "main");
+  return sh(env.repo, "rev-parse", "HEAD");
+}
+
+describe("a base branch that moved", () => {
+  it("compares the tip of origin/main with where the branch forked", async () => {
+    const wt = await ensureWorktree(env.repo, "m1", env.baseSha, env.root);
+    expect(await baseStatus(wt, "main")).toEqual({ tip: env.baseSha, mergeBase: env.baseSha });
+    const tip = moveMain("README.md", "hello again\n");
+    expect(await baseStatus(wt, "main")).toEqual({ tip, mergeBase: env.baseSha });
+  });
+
+  it("rebases onto the new tip when nothing conflicts", async () => {
+    const wt = await ensureWorktree(env.repo, "m2", env.baseSha, env.root);
+    editFile(wt, "export const a = 20;\n");
+    await commitWithTrailers(wt, info("m2"));
+    const tip = moveMain("README.md", "hello again\n");
+    expect(await rebaseOnto(wt, tip)).toBe("clean");
+    expect(sh(wt, "rev-parse", "HEAD~1")).toBe(tip);
+    expect((await baseStatus(wt, "main")).mergeBase).toBe(tip);
+  });
+
+  it("aborts the rebase on a conflict and leaves the branch as it was", async () => {
+    const wt = await ensureWorktree(env.repo, "m3", env.baseSha, env.root);
+    editFile(wt, "export const a = 21;\n");
+    const mine = await commitWithTrailers(wt, info("m3"));
+    const tip = moveMain("src/a.ts", "export const a = 22;\n");
+    expect(await rebaseOnto(wt, tip)).toBe("conflict");
+    expect(sh(wt, "rev-parse", "HEAD")).toBe(mine);
+    expect(sh(wt, "status", "--porcelain")).toBe("");
+    expect(sh(wt, "rev-parse", "--abbrev-ref", "HEAD")).toBe("proofshift/m3");
+    expect(existsSync(sh(wt, "rev-parse", "--absolute-git-dir") + "/rebase-merge")).toBe(false);
+  });
+
+  it("throws, after aborting, for a failure that is not a conflict", async () => {
+    const wt = await ensureWorktree(env.repo, "m4", env.baseSha, env.root);
+    await expect(rebaseOnto(wt, "f".repeat(40))).rejects.toThrow();
+    expect(existsSync(sh(wt, "rev-parse", "--absolute-git-dir") + "/rebase-merge")).toBe(false);
+  });
+});
+
 type Call = { file: string; args: readonly string[] };
 
 function fakeGh(handler: (args: readonly string[]) => string): { run: Runner; calls: Call[] } {
@@ -343,6 +392,19 @@ describe("gh helpers (fake runner)", () => {
     // Second call (e.g. after a crash) finds the PR instead of creating another.
     await createPr("o/r", prInput, run);
     expect(calls.filter((c) => c.args.includes("create"))).toHaveLength(1);
+  });
+
+  it("closeOpenPr closes the open PR of a branch with the comment, and never deletes the branch", async () => {
+    const { run, calls } = fakeGh((args) => (args.includes("list") ? JSON.stringify([pr()]) : ""));
+    expect(await closeOpenPr("o/r", "proofshift/k", "why — ProofShift", run)).toBe(7);
+    const close = calls.find((c) => c.args.includes("close"));
+    expect(close?.args).toEqual(["pr", "close", "7", "--repo", "o/r", "--comment", "why — ProofShift"]);
+  });
+
+  it("closeOpenPr does nothing when no PR of the branch is open", async () => {
+    const { run, calls } = fakeGh(() => "[]");
+    expect(await closeOpenPr("o/r", "proofshift/k", "why", run)).toBeUndefined();
+    expect(calls.some((c) => c.args.includes("close"))).toBe(false);
   });
 
   it("mergePr passes --squash and --match-head-commit", async () => {

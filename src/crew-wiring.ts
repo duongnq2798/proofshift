@@ -160,7 +160,11 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
   };
   return {
     target,
-    scout: { sonar: remembering, git: options.dryRun ? dryRunGit : repoGit(target, repoDir) },
+    scout: {
+      sonar: remembering,
+      git: options.dryRun ? dryRunGit : repoGit(target, repoDir),
+      closePr: (branch, comment) => (options.dryRun ? Promise.resolve() : workflow.ops.closePr(branch, comment)),
+    },
     triageContext: async (record) => {
       const issue = await directory.find(record);
       if (options.dryRun) return { message: issue.message, type: issue.type, excerpt: DRY_RUN_EXCERPT };
