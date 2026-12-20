@@ -27,6 +27,7 @@ import {
   summarizeSpend,
   timeOf,
   usableEvents,
+  workingMs,
   type Crash,
   type Session,
   type Spend,
@@ -58,7 +59,10 @@ interface Night {
   spend: Spend;
   links: ReportLinks;
   offset: number;
+  /** First event to last event: includes the idle hours between runs. */
   runtimeMs: number | undefined;
+  /** The sum of the crew runs' durations. */
+  workMs: number | undefined;
   merged: ShippedRow[];
   /** One entry per Sonar issue, whatever keys it was queued under. */
   outcomes: SonarIssueOutcome[];
@@ -99,6 +103,7 @@ function buildNight(input: ReportInput): Night {
     links,
     offset: input.offsetMinutes ?? 0,
     runtimeMs: times.length === 0 ? undefined : Math.max(...times) - Math.min(...times),
+    workMs: workingMs(sessions),
     merged: shippedRows(views, spend, links, (view) => mergeResult(outcomes, view)),
     outcomes,
     refused: standingRefusals(views, outcomes),
@@ -150,12 +155,18 @@ function fixedPart(night: Night, fixed: number): string {
   return `${count(night, fixed)} Sonar ${fixed === 1 ? "issue" : "issues"} fixed${night.known ? prs : ""}`;
 }
 
+/** One run: `Night shift 6h41m`. Several: `4 crew runs, 56m42s of work`, never the span from first to last event. */
+function shiftPart(night: Night): string {
+  const duration = night.workMs === undefined ? UNKNOWN : formatDuration(night.workMs);
+  if (night.sessions.length < 2) return `Night shift ${duration}`;
+  return `${night.sessions.length} crew runs, ${duration} of work`;
+}
+
 /** The headline counts Sonar issues, not keys and not PRs. */
 function headline(night: Night): string {
-  const duration = night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs);
   const counts = countOutcomes(night.outcomes);
   const parts = [
-    `Night shift ${duration}`,
+    shiftPart(night),
     fixedPart(night, counts.fixed),
     `${count(night, counts.refused)} refused`,
     `${count(night, counts.open)} still open`,
@@ -451,9 +462,8 @@ function tokens(value: number | undefined): string {
 }
 
 function timeSplit(night: Night, waitMs: number): string {
-  if (night.runtimeMs === undefined) return UNKNOWN;
-  const active = night.runtimeMs - downtimeMs(night.crashes);
-  if (active <= 0) return UNKNOWN;
+  if (night.workMs === undefined || night.workMs <= 0) return UNKNOWN;
+  const active = night.workMs;
   const working = Math.round(((active - waitMs) / active) * 100);
   return `${working}% working, ${100 - working}% waiting`;
 }
@@ -483,16 +493,15 @@ function tirionSpend(spend: Spend): string {
   return `${known}${runs} · ${tail}`;
 }
 
-/** Every crew run, and their total: a night is rarely one run. */
+/** Every crew run: a night is rarely one run. */
 function runRows(night: Night): [string, string][] {
   const runs = night.sessions.map(describeRun);
   if (runs.length === 0) return [];
-  const total = runs.reduce((sum, run) => sum + (run.end - run.start), 0);
   const rows = runs.map((run, index): [string, string] => [
     `Run ${index + 1}`,
     `${clock(night, run.start)} → ${clock(night, run.end)} (${formatDuration(run.end - run.start)}), ${run.ending}`,
   ]);
-  return [["Crew runs", `${plural(runs.length, "run")}, ${formatDuration(total)} in total`], ...rows];
+  return [["Crew runs", plural(runs.length, "run")], ...rows];
 }
 
 function triageRows(night: Night, dash: (value: string) => string): [string, string][] {
@@ -514,11 +523,12 @@ function receipt(night: Night): Section {
   const down = downtimeMs(night.crashes);
   const dash = (value: string): string => (night.events.length === 0 ? UNKNOWN : value);
   const rows: [string, string][] = [
-    ["Total runtime", night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs)],
     ...runRows(night),
+    ["Working time (sum of the crew runs)", night.workMs === undefined ? UNKNOWN : formatDuration(night.workMs)],
+    ["First event to last event (includes idle time between runs)", night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs)],
     ["Down after a crash", dash(formatDuration(down))],
     ["Waiting on SonarQube", dash(formatDuration(wait))],
-    ["Working vs waiting (time we were up)", night.runtimeMs === undefined ? UNKNOWN : timeSplit(night, wait)],
+    ["Working vs waiting (time we were up)", timeSplit(night, wait)],
     ["Tirion runs", dash(String(spend.tirionRuns))],
     ...triageRows(night, dash),
     ["Tirion", dash(tirionSpend(spend))],

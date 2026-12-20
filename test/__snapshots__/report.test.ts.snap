@@ -3,7 +3,7 @@
 exports[`the morning report from the fixture ledger > matches the Markdown snapshot 1`] = `
 "# Night-shift handover · 2026-12-22
 
-**Night shift 7h00m · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71**
+**2 crew runs, 6h58m of work · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71**
 
 ## Needs you
 
@@ -70,10 +70,11 @@ We left 4 issues alone.
 
 | What | Value |
 | --- | --- |
-| Total runtime | 7h00m |
-| Crew runs | 2 runs, 6h58m in total |
+| Crew runs | 2 runs |
 | Run 1 | 22:00 → 03:12 (5h12m), killed (no finish entry) |
 | Run 2 | 03:14 → 05:00 (1h46m), ended by deadline |
+| Working time (sum of the crew runs) | 6h58m |
+| First event to last event (includes idle time between runs) | 7h00m |
 | Down after a crash | 2m30s |
 | Waiting on SonarQube | 1h16m |
 | Working vs waiting (time we were up) | 82% working, 18% waiting |

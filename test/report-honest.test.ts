@@ -20,7 +20,7 @@ describe("the first real day, reported honestly (P12c)", () => {
 
   it("counts Sonar issues in the headline: 11 fixed by 13 merged PRs, 1 refused, 0 open", () => {
     expect(built.document.headline).toBe(
-      "Night shift 1h04m · 11 Sonar issues fixed (13 PRs merged, 2 of them duplicate no-ops) · 1 refused · 0 still open · no crashes · $1.01 + unknown",
+      "3 crew runs, 40m06s of work · 11 Sonar issues fixed (13 PRs merged, 2 of them duplicate no-ops) · 1 refused · 0 still open · no crashes · $1.01 + unknown",
     );
   });
 
@@ -90,7 +90,9 @@ describe("the first real day, reported honestly (P12c)", () => {
 
   it("lists every crew run with how it ended, and the total", () => {
     const receipt = section(markdown, "Receipt");
-    expect(receipt).toContain("| Crew runs | 3 runs, 40m06s in total |");
+    expect(receipt).toContain("| Crew runs | 3 runs |");
+    expect(receipt).toContain("| Working time (sum of the crew runs) | 40m06s |");
+    expect(receipt).toContain("| First event to last event (includes idle time between runs) | 1h04m |");
     expect(receipt).toContain("| Run 1 | 11:28 → 11:31 (3m22s), ended by signal |");
     expect(receipt).toContain("| Run 2 | 11:42 → 12:12 (29m43s), ended by signal |");
     expect(receipt).toContain("| Run 3 | 12:25 → 12:32 (7m01s), ended by backlog-empty |");
@@ -147,7 +149,9 @@ describe("operator notes", () => {
 
   it("does not stretch the night's runtime, add a run or change a count", () => {
     expect(built.document.headline).toBe(buildReport(input).document.headline);
-    expect(section(built.markdown, "Receipt")).toContain("| Crew runs | 3 runs, 40m06s in total |");
+    expect(section(built.markdown, "Receipt")).toContain("| Crew runs | 3 runs |");
+    expect(section(built.markdown, "Receipt")).toContain("| Working time (sum of the crew runs) | 40m06s |");
+    expect(section(built.markdown, "Receipt")).toContain("| First event to last event (includes idle time between runs) | 1h04m |");
   });
 });
 

@@ -41,7 +41,8 @@ function toSession(events: LedgerEvent[]): Session {
   return {
     events,
     start: Math.min(...times),
-    last: Math.max(...times),
+    // A run ends at its own stop event; anything logged after it is outside the run.
+    last: end === undefined ? Math.max(...times) : timeOf(end),
     ended: end !== undefined,
     endedBy: end === undefined ? undefined : end.detail.split(" ")[0],
   };
@@ -53,14 +54,21 @@ export function describeRun(session: Session): { start: number; end: number; end
   return { start: session.start, end: session.last, ending };
 }
 
+/** Events logged after a run's stop event and before the next run starts (an operator's `requeue`, say) belong to no run. */
 export function splitSessions(events: readonly LedgerEvent[]): Session[] {
   const groups: LedgerEvent[][] = [];
   for (const event of events) {
     const current = groups.at(-1);
     if (current === undefined || event.kind === "sweep") groups.push([event]);
-    else current.push(event);
+    else if (!current.some((item) => END_KINDS.has(item.kind))) current.push(event);
   }
   return groups.map(toSession);
+}
+
+/** The crew's working time: the sum of the runs' durations, so the idle hours between runs are not in it. */
+export function workingMs(sessions: readonly Session[]): number | undefined {
+  if (sessions.length === 0) return undefined;
+  return sessions.reduce((sum, session) => sum + describeRun(session).end - describeRun(session).start, 0);
 }
 
 /** The state each issue was last seen entering. */

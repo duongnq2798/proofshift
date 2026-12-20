@@ -16,7 +16,7 @@ import type { ReportInput } from "../src/report-types.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "../src/store.js";
 import { FIXTURE_DATE, reportFixture } from "./fixtures/report-fixture.js";
 
-const HEADLINE = "Night shift 7h00m · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
+const HEADLINE = "2 crew runs, 6h58m of work · 3 Sonar issues fixed · 4 refused · 1 still open · 1 crash at 03:12, resumed cleanly · $0.71";
 
 const EMPTY: ReportInput = { date: FIXTURE_DATE, events: [], records: [], targets: [] };
 
@@ -96,7 +96,9 @@ describe("the morning report from the fixture ledger", () => {
 
   it("adds up the receipt from the ledger", () => {
     const receipt = section(built.markdown, "Receipt");
-    expect(receipt).toContain("| Total runtime | 7h00m |");
+    expect(receipt).toContain("| Crew runs | 2 runs |");
+    expect(receipt).toContain("| Working time (sum of the crew runs) | 6h58m |");
+    expect(receipt).toContain("| First event to last event (includes idle time between runs) | 7h00m |");
     expect(receipt).toContain("| Down after a crash | 2m30s |");
     expect(receipt).toContain("| Tirion runs | 9 |");
     expect(receipt).toContain("| Triage | model |");
@@ -143,7 +145,8 @@ describe("unknown values", () => {
     expect(markdown).toContain("**Night shift unknown · unknown Sonar issues fixed · unknown refused · unknown still open · unknown · unknown**");
     expect(section(markdown, "What shipped")).toContain("unknown");
     expect(section(markdown, "Before → after")).toContain("unknown");
-    expect(section(markdown, "Receipt")).toContain("| Total runtime | unknown |");
+    expect(section(markdown, "Receipt")).toContain("| Working time (sum of the crew runs) | unknown |");
+    expect(section(markdown, "Receipt")).toContain("| First event to last event (includes idle time between runs) | unknown |");
     expect(section(markdown, "Receipt")).toContain("| Tirion runs | unknown |");
   });
 
@@ -377,7 +380,7 @@ describe("the command", { timeout: 30_000 }, () => {
     await reportCommand(["--date", FIXTURE_DATE], { root, env: {}, print: (line) => lines.push(line) });
     const markdown = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.md"), "utf8");
     const html = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.html"), "utf8");
-    expect(markdown).toContain("Night shift 7h00m · 3 Sonar issues fixed");
+    expect(markdown).toContain("2 crew runs, 6h58m of work · 3 Sonar issues fixed");
     expect(html).toContain("<!doctype html>");
     expect(lines.some((line) => line.startsWith("wrote "))).toBe(true);
   });
