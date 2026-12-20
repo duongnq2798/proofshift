@@ -153,6 +153,8 @@ SonarQube Cloud project `duongnq2798_proofshift`, automatic analysis, the defaul
 
 The crew merged PRs #1–#10, #12, #15 and #16 (13 PRs). #4 (+2 −2) and #9 (+7 −1) were **redundant**: #3 and #8 had already closed the same Sonar issues (in the analyses at 04:45:50Z and 04:58:18Z), but neither PR has an empty diff. So **11 Sonar issues were closed**. It closed #11, #13, #14 and #17 with a comment (superseded or stale base) and kept their branches. 0 PRs were open at the end. Cognitive complexity went up. Some of it comes from the Sonar fixes themselves (the per-PR change in the report goes up to +5). The P12a–P12c fix commits also landed on `main` the same day, and `ncloc` grew from 10334 to 12554.
 
+**2026-12-21.** The quality gate on `main` went **ERROR** after the push of P13d: the analysis of `a2b580a` (`new_reliability_rating` 4) found one new bug, `typescript:S2871` (`.sort()` without a compare function) at `src/report.ts:87`, in `readAllLedgers`. That line was last changed by the P12q fix commit `ec64bcf`. Our own fix commits (P12a–P12q) are built by Tirion and pushed to `main` directly, without a crew PR and its Sonar PR gate, so only the main-branch gate caught it. Run 4 fixed it: PR #18 passed both gates and the crew merged it, and the analysis of `4a3936e` has gate **OK** again. In total the crew has merged 14 PRs on this repo (#1–#10, #12, #15, #16, #18) and closed 12 Sonar issues. Cognitive complexity went up from 1039 to 1354, mostly from the P12d–P12q code.
+
 Check it: [SonarQube project](https://sonarcloud.io/project/overview?id=duongnq2798_proofshift), [gate API](https://sonarcloud.io/api/qualitygates/project_status?projectKey=duongnq2798_proofshift), [GitHub PRs](https://github.com/duongnq2798/proofshift/pulls?q=is%3Apr).
 
 #### Project B: `duongnq2798/timber-nightshift-target` (the Timber target)
@@ -207,13 +209,15 @@ The first real day found seven pipeline bugs and one config bug, the real plug-t
 
 Runs 1 and 2 on our own repo were stopped by hand because of P12a and P12b. The operator notes in the report say so.
 
-**Triage mode.** All the runs on 2026-12-20 used `--triage rules`, because no `ANTHROPIC_API_KEY` was set. The Omega Triage agent, its handoffs and the `needs_human` approval policy ran, but a deterministic rule provider made the choices, not a model. The report shows "81 calls, rule-based, $0, no model tokens". Model triage (`claude-haiku-5-5`) has now run once on a real target, in run 3 on 2026-12-21: 7 decisions, $0.03 (see below). That is one short run, not a measure of model triage quality.
+**Triage mode.** All the runs on 2026-12-20 used `--triage rules`, because no `ANTHROPIC_API_KEY` was set. The Omega Triage agent, its handoffs and the `needs_human` approval policy ran, but a deterministic rule provider made the choices, not a model. The report shows "81 calls, rule-based, $0, no model tokens". Model triage (`claude-haiku-5-5`) has now run on 2026-12-21: 9 decisions, $0.04 across both targets (run 3 on Timber made 7 of them for $0.03; run 4 on our own repo made 2; see below). That is two short runs, not a measure of model triage quality.
 
 ### 2026-12-21: first model-triage run
 
-Report: [`morning-report.md`](runs/2026-12-21/morning-report.md). Ledger: [`ledger.jsonl`](runs/2026-12-21/ledger.jsonl). Target: Timber. Headline, copied from the report:
+Report: [`morning-report.md`](runs/2026-12-21/morning-report.md). Ledger: [`ledger.jsonl`](runs/2026-12-21/ledger.jsonl). Targets: Timber (runs 1–3) and our own repo (run 4). Headline, as regenerated:
 
-> **3 crew runs, 17m58s of work · 4 PRs merged · 4 Sonar issues closed · 18 refused · 35 still open · no crashes · $0.28 + unknown**
+> **4 crew runs, 21m00s of work · 5 PRs merged · 5 Sonar issues closed · 19 refused · 35 still open · no crashes · $0.34 + unknown**
+
+The report's receipt shows Triage `model`: 9 Omega triage calls, $0.04, 26,211 tokens; 9 Tirion runs. The ledger has 420 lines. When SonarQube or GitHub cannot be reached while the report is built, a merge's result says `unknown` and a warning is printed; the report does not guess. This happened twice on 2026-12-21 on a network error, and generating the report again fixed it.
 
 - **Run 1 (05:23).** Started from a shell without `~/.local/bin` on `PATH` (operator error). `tirion` was not found, so `b38cc46019` and `079306f9a3` were refused after "attempts" that never started, and the budget charged $0.25 for each of the 4 attempts. An operator note in the ledger says so. This led to P12l.
 - **Run 2 (05:31).** The P12l preflight was checked live first. With `tirion` not on `PATH`, the crew printed `preflight: tirion not runnable`, exited 1, and no checkpoint changed. The two keys were then requeued with `--retriage`. Run 2 merged #14 and #15, which had older `fixer` decisions, but Triage was never asked about the requeued keys. This led to P12m.
@@ -223,6 +227,11 @@ Report: [`morning-report.md`](runs/2026-12-21/morning-report.md). Ledger: [`ledg
   - 5 of the 7 issues had been queued on earlier runs and never triaged, because of the P12m bug.
   - Run 3 merged #16 (`S2871`, `orchestrator/src/vlm-views.ts`) and #17 (`S8786`, `src/lib/facts.ts`). The other 4 `fixer` issues are still queued.
   - Before run 3, Scout retired the two requeued keys as superseded, because #14 and #15 had changed the file. The same Sonar issues were queued under new keys and triaged by the model.
+- **Run 4 (06:31), on our own repo** (`--target proofshift --triage model --max-issues 1`).
+  - Scout queued 2 issues and model triage made 2 decisions: `fixer` for `typescript:S2871` and `needs_human` for `S4036` at `src/verify.ts:120`. The model's reason for the `S4036`: the bare `bash` lookup through `PATH` in a login shell; fixing it means an absolute shell path or a `PATH`-hardening policy, a portability and security decision. Rule-based triage gave the same outcome on 2026-12-20.
+  - Tirion's fix cost $0.05. PR #18 passed the Sonar PR gate and the behavior gate (3/3 commands), and the crew merged it.
+  - The change sorts ledger folder names that match `YYYY-MM-DD` with `localeCompare`. For such names the order is the same as before.
+  - The analysis of `4a3936e` (after #18): gate **OK**, bugs 0, reliability A, security B, 1 open issue (the `S4036`), cognitive complexity 1354, `ncloc` 15993.
 
 **Gates for #14–#17.** All 4 passed the Sonar PR gate, and the behavior gate passed in no-regression mode (9 → 9 defects). #17 took the cognitive complexity of `src/lib/facts.ts` from 6 to 12, because it replaced a regex with a hand-written parser.
 
@@ -308,7 +317,8 @@ Vortex fixes the issues that Tirion's own change creates, inside one run. ProofS
 
 ## Limits
 
-- **Model triage has run on one short real run (7 decisions), not a full night.** Its quality is not yet measured beyond the operator reading each decision.
+- **Model triage has run on two short real runs (9 decisions), not a full night.** Its quality is not yet measured beyond the operator reading each decision.
+- **ProofShift's own fix commits go to `main` without a PR gate.** One of them added a Sonar bug (`S2871` at `src/report.ts:87`), which the main-branch gate caught and the crew fixed in PR #18.
 - **Real kill-and-resume is recorded for three states only.** `TIRION_RUNNING`, `SONAR_PENDING` and `LOCAL_VERIFIED` (see the real plug-test above). Not yet tested for real: a kill at `GATE_PASSED` or `PR_OPEN`, a kill during the merge itself, and a kill on a target other than Timber. The three fixture-mode records all kill at `TIRION_RUNNING` too, so those states rest on unit tests of reconcile only. The first two real records also carry a FAIL verdict from a verdict bug, so only the third is a clean PASS.
 - **Tirion's sandbox cannot run tests that `git push` to a local bare repo** (`Invalid cross-device link`). That is why `fixer_test` exists. Our own config excludes two test files from the fixer's check; the behavior gate runs the full suite outside the sandbox.
 - **The cost of 4 early Tirion runs is unknown.** They ran before the P12a fix, and no result file was read.
