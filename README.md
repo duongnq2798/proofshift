@@ -125,15 +125,17 @@ These are three kill-and-resume records for three states. What is still untested
 
 ### 2026-12-20
 
-Reports: [`morning-report.md`](runs/2026-12-20/morning-report.md), [`morning-report.html`](runs/2026-12-20/morning-report.html). Ledger: [`ledger.jsonl`](runs/2026-12-20/ledger.jsonl) (1115 lines). Two targets that day: our own repo (project A) and the Timber target (project B).
+Reports: [`morning-report.md`](runs/2026-12-20/morning-report.md), [`morning-report.html`](runs/2026-12-20/morning-report.html). Ledger: [`ledger.jsonl`](runs/2026-12-20/ledger.jsonl) (1681 lines). Two targets that day: our own repo (project A) and the Timber target (project B).
 
 Headline, copied from the report:
 
-> **7 crew runs, 1h17m of work · 25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges · 19 refused · 43 still open · no crashes · $2.05 + unknown**
+> **13 crew runs, 1h33m of work · 25 PRs merged · 22 Sonar issues closed · 1 merge did not close its issue · 2 redundant merges · 17 refused · 39 still open · 1 resolved upstream · 3 crashes at 16:37, 16:47 and 16:58, resumed cleanly · $2.29 + unknown**
 
-This is the headline as the report reads after P12n. The first version said "19 Sonar issues fixed (21 PRs merged, 2 of them duplicate no-ops)", and the first version of this README copied it. The operator later checked every merged record against SonarQube, and that count was wrong (see the corrected counts below).
+This is the headline as the report reads now, after P12n, P12p and P12q. The version generated on 2026-12-20 (commit `3ee7d09`) read "23 Sonar issues fixed (25 PRs merged, 2 of them duplicate no-ops) · 17 refused · 39 still open · 1 resolved upstream", with the rest the same. The very first version said "19 Sonar issues fixed (21 PRs merged, 2 of them duplicate no-ops)", and the first version of this README copied it. The operator later checked every merged record against SonarQube, and those counts were wrong (see the corrected counts below).
 
-"No crashes" means no unplanned crash. Runs 1 and 2 were stopped by hand with SIGINT because of the bugs below. The 1h17m is the sum of the seven crew runs. The first event to the last event spans 4h55m, with idle time between runs. Triage was rule-based, so it cost $0. Tirion cost $2.05 for the runs whose cost we know, plus 4 runs whose cost is unknown (before the P12a fix). The report counts 40 Tirion runs.
+The 13 runs: runs 1–7 are the crew runs on both targets. Runs 8–13 are the three real plug-tests. Runs 8, 10 and 12 were killed on purpose with SIGKILL (the "3 crashes"), and runs 9, 11 and 13 are the restarts. Run 13 ended with a signal from the plug-test's own shutdown. Runs 1 and 2 were stopped by hand with SIGINT because of P12a and P12b. The 1h33m is the sum of the runs. The first event to the last event spans 5h41m, and the time down after the three crashes adds up to 13 s. Triage was rule-based (81 calls), so it cost $0. The report counts 45 Tirion runs. Tirion cost $2.29 for the runs whose cost we know, plus 4 runs whose cost is unknown (before the P12a fix).
+
+The refused, still-open and resolved-upstream numbers describe the backlog at the end of the report's day. Before P12p and P12q they were read from the current checkpoint store, so generating the report again on a later day gave other numbers (20 refused, 33 still open).
 
 #### Project A: `duongnq2798/proofshift` (our own repo)
 
@@ -180,7 +182,7 @@ Check it: [SonarQube project](https://sonarcloud.io/project/overview?id=duongnq2
 
 #### What went wrong
 
-The first real day found seven pipeline bugs and one config bug, the real plug-tests found four more (P12h–P12k), and the 2026-12-21 run found four more (P12l–P12o). Each has a task prompt in [`prompts/`](prompts/) and a fix commit in `git log`. We list them because a night run you cannot trust is not worth running.
+The first real day found seven pipeline bugs and one config bug, the real plug-tests found four more (P12h–P12k), the 2026-12-21 run found four more (P12l–P12o), and regenerating the 2026-12-20 report on a later day found two more (P12p, P12q). Each has a task prompt in [`prompts/`](prompts/) and a fix commit in `git log`. We list them because a night run you cannot trust is not worth running.
 
 | Prompt | What went wrong | Fix commit |
 | --- | --- | --- |
@@ -200,6 +202,8 @@ The first real day found seven pipeline bugs and one config bug, the real plug-t
 | [P12m](prompts/P12m-triage-at-start.md) | At start-up the crew scouted but did not triage, so newly queued and retriaged issues waited behind older decisions for 30 minutes, or for the whole of a short run. | `3086750` |
 | [P12n](prompts/P12n-report-scope-and-closer.md) | The daily report listed earlier days' merges and called the wrong PR a "duplicate no-op". Now each merge is classified by the Sonar analysis that closed its issue. | `1442597` |
 | [P12o](prompts/P12o-report-other-days.md) | "Merged on earlier days" also counted later days. | `e50bbe5` |
+| [P12p](prompts/P12p-report-backlog-as-of-day.md) | The refused, still-open and resolved-upstream numbers were read from the current checkpoint store, so they changed when the report was generated again on a later day (20 refused, 33 still open). Now they describe the backlog at the end of the report's day. | `007c28e` |
+| [P12q](prompts/P12q-report-created-at.md) | P12p dated a record by its first transition instead of its `queued` ledger event, which dropped records queued on 2026-12-20 that first moved on 2026-12-21. Now the day-20 backlog numbers (17, 39, 1) are the same as in the version generated on 2026-12-20. | `ec64bcf` |
 
 Runs 1 and 2 on our own repo were stopped by hand because of P12a and P12b. The operator notes in the report say so.
 
