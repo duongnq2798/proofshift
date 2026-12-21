@@ -25,7 +25,8 @@ Each repo was cloned fresh into `~/nightshift/verify21/`, and the exact `verify_
 - **Chains of PRs on the same code** were compared end to end, from the first old version to the last:
   - `parseExistingSourceBlocks`: #14, #19, #20, #26
   - router `slugify`: #21, #27
-- **Script:** [`regex-fuzz-2026-12-21.mjs`](regex-fuzz-2026-12-21.mjs). **Output:** [`regex-fuzz-2026-12-21-result.txt`](regex-fuzz-2026-12-21-result.txt).
+- **Output:** [`regex-fuzz-2026-12-21-result.txt`](regex-fuzz-2026-12-21-result.txt).
+- **Script.** The script is no longer on `main`, because it has to contain the old regexes in order to compare them with the new ones. Committed in `ad47106`, it added 28 SonarQube issues to ProofShift's `main` and turned its quality gate red: 26 `S8786`, plus two in the script's own comparison helpers. It can still be read and run from that commit: [`regex-fuzz-2026-12-21.mjs` at `ad47106`](https://github.com/duongnq2798/proofshift/blob/ad47106/docs/evidence/regex-fuzz-2026-12-21.mjs).
 
 **Result:** 28 checks and 18,400,000 cases in total. 26 checks had 0 mismatches. Two checks differ, and in both cases the difference is an edge case:
 
