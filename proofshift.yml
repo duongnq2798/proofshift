@@ -1,6 +1,6 @@
 # ProofShift's real config: the crew cleans its own repo (dogfood) and the timber target.
 # No secrets here: tokens and keys live in the git-ignored .env (names in the example env file).
-budget_usd: 12 # whole-night ceiling (three targets)
+budget_usd: 25 # whole-night ceiling (three targets); raised from 12 on 2026-12-21: about $10 of the day's ledger is the $0.25 estimate for runs that never reached a model (P12l, P12t)
 max_retries_per_issue: 2 # Tirion rounds per issue, then Refused
 pacing: { sonar_poll_seconds: 20, sonar_timeout_minutes: 20 }
 targets:
