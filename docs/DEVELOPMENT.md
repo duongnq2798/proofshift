@@ -146,7 +146,7 @@ Other behavior of the crew command:
 - **Signals.** The first SIGINT or SIGTERM stops new work and lets the issue in flight finish. A second one exits with code 130, and reconcile picks the issue up on the next start.
 - **`.env`.** The crew loads `.env` from the working directory when it exists. `PROOFSHIFT_CONNECT_ATTEMPT_MS` can live there too.
 - **`requeue`** moves `REFUSED` issues back to `QUEUED` with the attempt at 0. It reads `proofshift.yml` from the project root to find a target's `worktree_dir`. `--retriage` lets Triage decide again.
-- **`report`** (`npm run report -- [--date YYYY-MM-DD] [--discord-webhook-env NAME] [--config proofshift.yml]`) writes `runs/<date>/morning-report.md` and `.html`. `NAME` is the name of an environment variable that holds the webhook URL, never the URL itself.
+- **`report`** (`npm run report -- [--date YYYY-MM-DD] [--discord-webhook-env NAME] [--config proofshift.yml]`) writes `runs/<date>/morning-report.md` and `.html`. `NAME` is the name of an environment variable that holds the webhook URL, never the URL itself. Regenerating a report needs the machine that ran the crew: the report reads the checkpoints in `.proofshift/checkpoints/`, which is git-ignored, so a fresh clone does not have them and the headline numbers come out different (for 2026-12-21: "unknown Sonar issues closed", 74 refused instead of 69, 15 resolved upstream instead of 3). The committed report is the record.
 
 ## Every config key
 
