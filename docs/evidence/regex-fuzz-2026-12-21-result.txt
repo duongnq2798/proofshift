@@ -1,0 +1,35 @@
+# node regex-fuzz-2026-12-21.mjs <fresh clone of timber-nightshift-target at 97ff123>  (2026-12-21T22:36:30+07:00, node v24.24.0)
+OK   #14 sources: line regex (test only): 1,000,000 cases, 0 mismatches
+OK   #14+#19+#20+#26 parseExistingSourceBlocks, real-world YAML (spaces): 400,000 cases, 0 mismatches
+OK   #14+#19+#20+#26 parseExistingSourceBlocks, exotic whitespace: 400,000 cases, 0 mismatches
+OK   #15 discovery_provider regex on parsed blocks, spaces: 300,000 cases, 0 mismatches
+OK   #15 discovery_provider regex on parsed blocks, exotic whitespace: 300,000 cases, 0 mismatches
+OK   #17 FACT_LINE vs parseFactLine: 1,000,000 cases, 0 mismatches
+OK   #18 sanitizeId: 1,000,000 cases, 0 mismatches
+OK   #21+#27 router slugify (maxLength 50): 250,000 cases, 0 mismatches
+OK   #30 wikimedia slugify (maxLength 50): 250,000 cases, 0 mismatches
+OK   #21+#27 router slugify (maxLength 5): 250,000 cases, 0 mismatches
+OK   #30 wikimedia slugify (maxLength 5): 250,000 cases, 0 mismatches
+OK   #21+#27 router slugify (maxLength 1): 250,000 cases, 0 mismatches
+OK   #30 wikimedia slugify (maxLength 1): 250,000 cases, 0 mismatches
+OK   #21+#27 router slugify (maxLength 0): 250,000 cases, 0 mismatches
+OK   #30 wikimedia slugify (maxLength 0): 250,000 cases, 0 mismatches
+OK   #29 trailing slashes: 1,000,000 cases, 0 mismatches
+OK   #38 fallbackLabel underscore trim: 1,000,000 cases, 0 mismatches
+OK   #25 unquote comment strip: 1,000,000 cases, 0 mismatches
+DIFF #24 readMonumentNames: 500,000 cases, 59407 mismatches {"blank vi:/en: value as the last match candidate":59407}
+       e.g. [blank vi:/en: value as the last match candidate] input="    vi:\t\n    en: " old={"vi":"en:","en":""} new={"vi":"en:"}
+       e.g. [blank vi:/en: value as the last match candidate] input="\n    en: " old={"en":""} new={}
+OK   #28 parseCuratedSources: 500,000 cases, 0 mismatches
+OK   #33 extractJsonCandidate: 1,000,000 cases, 0 mismatches
+OK   #36/#37 fenced body (trimmed): 1,000,000 cases, 0 mismatches
+OK   #34/#42 parseLlmJson / parseJsonContent strip: 1,000,000 cases, 0 mismatches
+OK   #43 parseRubricResult brace slice: 1,000,000 cases, 0 mismatches
+OK   #35 removeTags: 1,000,000 cases, 0 mismatches
+OK   #39 cleanTitle first segment: 1,000,000 cases, 0 mismatches
+OK   #40 cleanQuote: 1,000,000 cases, 0 mismatches
+DIFF #41 loadEnvFile line: 1,000,000 cases, 134611 mismatches {"value contains a lone \\r, \\u2028 or \\u2029":134611}
+       e.g. [value contains a lone \r, \u2028 or \u2029] input="A\t=== \u2029= v" old=null new=["A","==  = v"]
+       e.g. [value contains a lone \r, \u2028 or \u2029] input="K9 ==#\r'" old=null new=["K9","=#\r'"]
+TOTAL: 28 checks, 18,400,000 cases, 194018 mismatches
+REAL DATA: 7 yaml files, 21 source blocks, 0 differences
