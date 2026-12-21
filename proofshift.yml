@@ -1,6 +1,6 @@
 # ProofShift's real config: the crew cleans its own repo (dogfood) and the timber target.
 # No secrets here: tokens and keys live in the git-ignored .env (names in the example env file).
-budget_usd: 6 # whole-night ceiling
+budget_usd: 12 # whole-night ceiling (three targets)
 max_retries_per_issue: 2 # Tirion rounds per issue, then Refused
 pacing: { sonar_poll_seconds: 20, sonar_timeout_minutes: 20 }
 targets:
@@ -15,6 +15,17 @@ targets:
     verify_cpu: ["npm run lint", "npm run typecheck", "npm test"]
     refuse_paths: [".github/workflows/**", "**/*.secret*", ".env*", "package-lock.json"]
     issue_filter: { types: [CODE_SMELL, BUG, VULNERABILITY], max_severity: CRITICAL, priority_rules: ["typescript:S2871", "typescript:S8786"] }
+  - name: express # third target: Express v5.3.0 copied (not forked) to our account, MIT; see NIGHTSHIFT.md there
+    repo: duongnq2798/express-nightshift-target
+    sonar_project: duongnq2798_express-nightshift-target
+    base_branch: main
+    setup: ["npm ci --ignore-scripts --no-audit --no-fund"]
+    verify_cpu: ["npm run lint", "npm test"] # mocha: 1261 tests incl. test/acceptance, which runs examples/
+    refuse_paths: [".github/workflows/**", "package-lock.json", "**/*.secret*"]
+    issue_filter:
+      types: [CODE_SMELL, BUG, VULNERABILITY]
+      max_severity: CRITICAL
+      priority_rules: ["javascript:S2871", "javascript:S8786", "javascript:S7773"]
   - name: timber
     repo: duongnq2798/timber-nightshift-target
     sonar_project: duongnq2798_timber-nightshift-target
