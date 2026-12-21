@@ -18,6 +18,7 @@ targets:
   - name: express # third target: Express v5.3.0 copied (not forked) to our account, MIT; see NIGHTSHIFT.md there
     repo: duongnq2798/express-nightshift-target
     sonar_project: duongnq2798_express-nightshift-target
+    worktree_dir: ../crew-worktrees/express # outside .proofshift: Express send() rejects dot-dir paths, and ESLint 8 would pick up our eslint.config.js
     base_branch: main
     setup: ["npm ci --ignore-scripts --no-audit --no-fund"]
     verify_cpu: ["npm run lint", "npm test"] # mocha: 1261 tests incl. test/acceptance, which runs examples/

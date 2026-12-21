@@ -620,3 +620,4 @@
 {"ts":"2026-12-21T01:03:43.761Z","key":"89002a6a99","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
 {"ts":"2026-12-21T01:03:45.250Z","agent":"crew","kind":"measures_end","detail":"target=express reliability_rating=4.0 bugs=10 code_smells=24 cognitive_complexity=847 security_rating=5.0 ncloc=16192 vulnerabilities=39 sqale_rating=1.0"}
 {"ts":"2026-12-21T01:03:45.254Z","agent":"crew","kind":"finished","detail":"max-issues after 13m20s, 1 issue(s) run"}
+{"ts":"2026-12-21T01:13:11.283Z","agent":"operator","key":"89002a6a99","kind":"requeued","detail":"operator: worktree under .proofshift broke Express lint (ESLint picked up proofshift's flat config) and sendFile tests (dot-dir path); worktree_dir added in P12r"}
