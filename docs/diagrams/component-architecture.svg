@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="544" viewBox="0 24 960 544" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="component-architecture-title component-architecture-desc" id="component-architecture-root">
+        <title id="component-architecture-title">ProofShift modules and where Omega is used</title>
+        <desc id="component-architecture-desc">Layer stack of ProofShift's TypeScript modules: commands, the crew loop, the roles, tools and services, records and the report, with the Omega piece each layer uses.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #component-architecture-root { font-family: 'Geist', system-ui, sans-serif; color: #2d3142; }
+      #component-architecture-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#component-architecture-root .diagram-container { overflow-x: visible; }
+}</style>
+  <marker id="component-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="component-architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="component-architecture-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  <marker id="component-architecture-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+</defs>
+        <rect x="0" y="24" width="960" height="544" fill="#f5f5f5"/>
+<text x="96" y="52" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LAYER</text>
+<text x="312" y="52" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">MODULES IN src/</text>
+<text x="664" y="52" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">OMEGA PIECE USED</text>
+<rect x="72" y="64" width="848" height="72" fill="#ffffff"/>
+<rect x="84" y="93" width="20" height="14" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="94" y="103" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">01</text>
+<text x="128" y="105" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Commands</text>
+<text x="312" y="95" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">cli.ts · config.ts</text>
+<text x="312" y="113" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">requeue.ts · note.ts</text>
+<text x="664" y="104" fill="#5a6580" font-size="10.5" font-family="'Geist Mono', monospace">—</text>
+<rect x="72" y="136" width="848" height="72" fill="#2d3142" fill-opacity="0.03"/>
+<rect x="84" y="165" width="20" height="14" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="94" y="175" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">02</text>
+<text x="128" y="177" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Crew loop</text>
+<text x="312" y="167" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">crew.ts · planner.ts · state.ts</text>
+<text x="312" y="185" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">reconcile.ts · retire.ts</text>
+<text x="664" y="176" fill="#5a6580" font-size="10.5" font-family="'Geist Mono', monospace">—</text>
+<rect x="72" y="208" width="848" height="72" fill="#bf4520" fill-opacity="0.08"/>
+<rect x="84" y="237" width="20" height="14" rx="2" fill="none" stroke="#bf4520" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="94" y="247" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">03</text>
+<text x="128" y="249" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Roles</text>
+<text x="312" y="239" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">scout.ts · triage.ts</text>
+<text x="312" y="257" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">workflow.ts · verify.ts</text>
+<text x="664" y="239" fill="#bf4520" font-size="10.5" font-family="'Geist Mono', monospace">agents + handoffs (Triage)</text>
+<text x="664" y="257" fill="#bf4520" font-size="10.5" font-family="'Geist Mono', monospace">workflow + checkpoints</text>
+<rect x="72" y="280" width="848" height="72" fill="#2d3142" fill-opacity="0.03"/>
+<rect x="84" y="309" width="20" height="14" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="94" y="319" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">04</text>
+<text x="128" y="321" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Tools and services</text>
+<text x="312" y="311" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">tirion.ts · sonar.ts</text>
+<text x="312" y="329" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">git.ts (git + gh) · retry.ts</text>
+<text x="664" y="311" fill="#2d3142" font-size="10.5" font-family="'Geist Mono', monospace">SubagentSupervisor</text>
+<text x="664" y="329" fill="#2d3142" font-size="10.5" font-family="'Geist Mono', monospace">LocalSandbox · sessions</text>
+<rect x="72" y="352" width="848" height="72" fill="#ffffff"/>
+<rect x="84" y="381" width="20" height="14" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="94" y="391" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">05</text>
+<text x="128" y="393" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Records</text>
+<text x="312" y="383" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">store.ts · crew-log.ts</text>
+<text x="312" y="401" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">budget.ts</text>
+<text x="664" y="392" fill="#2d3142" font-size="10.5" font-family="'Geist Mono', monospace">spend budget ledger</text>
+<rect x="72" y="424" width="848" height="72" fill="#2d3142" fill-opacity="0.03"/>
+<rect x="84" y="453" width="20" height="14" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="94" y="463" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">06</text>
+<text x="128" y="465" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Report</text>
+<text x="312" y="455" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">report.ts + 13 report-*.ts</text>
+<text x="312" y="473" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace">reads 05, re-checks Sonar + GitHub</text>
+<text x="664" y="464" fill="#5a6580" font-size="10.5" font-family="'Geist Mono', monospace">—</text>
+<line x1="72" y1="136" x2="920" y2="136" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<line x1="72" y1="208" x2="920" y2="208" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<line x1="72" y1="280" x2="920" y2="280" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<line x1="72" y1="352" x2="920" y2="352" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<line x1="72" y1="424" x2="920" y2="424" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<rect x="72" y="64" width="848" height="432" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="72" y="208" width="848" height="72" fill="none" stroke="#bf4520" stroke-width="1.2"/>
+<line x1="40" y1="88" x2="40" y2="400" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#component-architecture-arrow)"/>
+<rect x="24" y="66" width="34" height="14" rx="2" fill="#f5f5f5"/>
+<text x="41" y="76" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">CALLS</text>
+<text x="72" y="526" fill="#2d3142" font-size="16" font-style="italic" font-family="'Instrument Serif', serif">Only Triage is a set of Omega agents with handoffs. The other roles are steps</text>
+<text x="72" y="546" fill="#2d3142" font-size="16" font-style="italic" font-family="'Instrument Serif', serif">of one Omega workflow, and Tirion runs under Omega’s subagent supervisor.</text>
+      </svg>

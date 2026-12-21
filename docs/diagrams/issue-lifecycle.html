@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One issue's life, and what a crash does to it</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1240px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1184px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">State machine · ProofShift</p>
+    <h1>One issue's life: it can retry, be refused, or merge, and a crash only pauses it</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 72 1184 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="issue-lifecycle-title issue-lifecycle-desc">
+        <title id="issue-lifecycle-title">One issue's life, and what a crash does to it</title>
+        <desc id="issue-lifecycle-desc">State machine of one Sonar issue in ProofShift: queued, fixing, verified, in review, merged; a failed gate is retried once, and a second failure means the issue is refused with a reason; after a crash, reconcile resumes each issue at its saved step.</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+</defs>
+        <rect x="0" y="72" width="1184" height="600" fill="#f5f5f5"/>
+<line x1="200" y1="236" x2="276" y2="236" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="436" y1="236" x2="512" y2="236" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="672" y1="236" x2="748" y2="236" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="908" y1="236" x2="984" y2="236" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<path d="M 404 272 V 384 Q 404 392 412 392 H 512" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 828 272 V 400 Q 828 408 820 408 H 672" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 512 428 H 324 Q 316 428 316 420 V 272" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 592 444 V 540 Q 592 548 584 548 H 200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="148" y1="272" x2="148" y2="512" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="92" y1="512" x2="92" y2="272" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="214" y="214" width="48" height="14" rx="2" fill="#f5f5f5"/>
+<text x="238" y="224" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ROUTED</text>
+<rect x="442" y="214" width="64" height="14" rx="2" fill="#f5f5f5"/>
+<text x="474" y="224" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECKS OK</text>
+<rect x="684" y="214" width="52" height="14" rx="2" fill="#f5f5f5"/>
+<text x="710" y="224" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PR OPEN</text>
+<rect x="920" y="214" width="52" height="14" rx="2" fill="#f5f5f5"/>
+<text x="946" y="224" fill="#bf4520" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GATE OK</text>
+<rect x="420" y="372" width="76" height="14" rx="2" fill="#f5f5f5"/>
+<text x="458" y="382" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECKS FAIL</text>
+<rect x="714" y="388" width="72" height="14" rx="2" fill="#f5f5f5"/>
+<text x="750" y="398" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GATE FAILS</text>
+<rect x="384" y="436" width="72" height="14" rx="2" fill="#f5f5f5"/>
+<text x="420" y="446" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RETRY ONCE</text>
+<rect x="362" y="528" width="76" height="14" rx="2" fill="#f5f5f5"/>
+<text x="400" y="538" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">2ND FAILURE</text>
+<rect x="158" y="386" width="84" height="14" rx="2" fill="#f5f5f5"/>
+<text x="200" y="396" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HUMAN / SKIP</text>
+<rect x="26" y="350" width="52" height="14" rx="2" fill="#f5f5f5"/>
+<text x="52" y="360" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">REQUEUE</text>
+<text x="40" y="104" fill="#2d3142" font-size="17" font-style="italic" font-family="'Instrument Serif', serif">Pull the plug at any moment. On restart, reconcile compares each saved state with git, GitHub and SonarQube,</text>
+<text x="40" y="128" fill="#2d3142" font-size="17" font-style="italic" font-family="'Instrument Serif', serif">then resumes that same step: a commit carrying the issue key means Tirion is not run again.</text>
+<text x="232" y="580" fill="#4f5d75" font-size="15" font-style="italic" font-family="'Instrument Serif', serif">Any open state can also end Refused: superseded, resolved upstream, or a change outside the allowed files.</text>
+<rect x="40" y="200" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="200" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="48" y="208" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="60" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">01</text>
+<text x="120" y="242" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Queued</text>
+<text x="120" y="259" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">QUEUED</text>
+<rect x="276" y="200" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="276" y="200" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="284" y="208" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="296" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">02</text>
+<text x="356" y="242" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fixing</text>
+<text x="356" y="259" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">WORKTREE · TIRION</text>
+<rect x="512" y="200" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="512" y="200" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="520" y="208" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="532" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">03</text>
+<text x="592" y="242" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Verified</text>
+<text x="592" y="259" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">LOCAL_VERIFIED</text>
+<rect x="748" y="200" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="748" y="200" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="756" y="208" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="768" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">04</text>
+<text x="828" y="242" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">In review</text>
+<text x="828" y="259" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">PR · SONAR_PENDING</text>
+<rect x="984" y="200" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="984" y="200" width="160" height="72" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<rect x="992" y="208" width="24" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+<text x="1004" y="217" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">END</text>
+<text x="1064" y="242" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Merged</text>
+<text x="1064" y="259" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">MERGED</text>
+<circle cx="1128" cy="216" r="7" fill="none" stroke="#bf4520" stroke-width="1"/><circle cx="1128" cy="216" r="4" fill="#bf4520"/>
+<rect x="512" y="372" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="512" y="372" width="160" height="72" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="520" y="380" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="534" y="389" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WAIT</text>
+<text x="592" y="414" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Gate failed</text>
+<text x="592" y="431" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">attempt counted</text>
+<rect x="40" y="512" width="160" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="512" width="160" height="72" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="48" y="520" width="24" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+<text x="60" y="529" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">END</text>
+<text x="120" y="554" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Refused</text>
+<text x="120" y="571" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">reason in report</text>
+<circle cx="184" cy="528" r="7" fill="none" stroke="#4f5d75" stroke-width="1"/><circle cx="184" cy="528" r="4" fill="#4f5d75"/>
+<line x1="32" y1="624" x2="1152" y2="624" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="32" y="644" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="120" y="636" width="28" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="160" y="644" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Progress state</text>
+<rect x="270" y="636" width="28" height="12" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="310" y="644" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Waits for a retry</text>
+<rect x="430" y="636" width="28" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="470" y="644" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Merged: both gates passed</text>
+<rect x="640" y="636" width="28" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="680" y="644" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Refused, with a reason</text>
+<line x1="830" y1="642" x2="858" y2="642" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="870" y="644" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Operator only</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

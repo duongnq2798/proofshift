@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1184" height="768" viewBox="0 40 1184 768" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sequence-one-fix-title sequence-one-fix-desc" id="sequence-one-fix-root">
+        <title id="sequence-one-fix-title">One fix, start to merge</title>
+        <desc id="sequence-one-fix-desc">Sequence of one ProofShift fix: the crew checks the Sonar issue is still open, saves its state, has Tirion make the change, runs the repo's own checks, opens a PR, waits for SonarQube's PR gate on that exact commit, then squash-merges and records the result.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #sequence-one-fix-root { font-family: 'Geist', system-ui, sans-serif; color: #2d3142; }
+      #sequence-one-fix-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#sequence-one-fix-root .diagram-container { overflow-x: visible; }
+}</style>
+  <marker id="sequence-one-fix-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="sequence-one-fix-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="sequence-one-fix-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  <marker id="sequence-one-fix-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+</defs>
+        <rect x="0" y="40" width="1184" height="768" fill="#f5f5f5"/>
+<line x1="120" y1="136" x2="120" y2="736" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="352" y1="136" x2="352" y2="736" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="584" y1="136" x2="584" y2="736" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="816" y1="136" x2="816" y2="736" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="1048" y1="136" x2="1048" y2="736" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<rect x="28" y="516" width="1048" height="112" rx="4" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.02" stroke-opacity="0.22"/>
+<rect x="28" y="516" width="40" height="16" rx="2" fill="#f5f5f5" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="48" y="528" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">LOOP</text>
+<rect x="136" y="519" width="500" height="14" rx="2" fill="#f5f5f5"/>
+<text x="142" y="529" fill="#4f5d75" font-size="9.5" font-family="'Geist Mono', monospace" letter-spacing="0.02em">[every 20 s until SonarQube has analysed this exact head commit · at most 20 min]</text>
+<rect x="116" y="172" width="8" height="552" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.06"/>
+<rect x="580" y="284" width="8" height="56" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.06"/>
+<rect x="1044" y="564" width="8" height="40" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.06"/>
+<line x1="124" y1="188" x2="1048" y2="188" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow-link)"/>
+<line x1="124" y1="236" x2="352" y2="236" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow)"/>
+<line x1="124" y1="284" x2="580" y2="284" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow)"/>
+<line x1="580" y1="340" x2="124" y2="340" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#sequence-one-fix-arrow)"/>
+<path d="M 124 380 H 160 V 412 H 124" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#sequence-one-fix-arrow-accent)"/>
+<line x1="124" y1="460" x2="816" y2="460" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow-link)"/>
+<line x1="816" y1="496" x2="1048" y2="496" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#sequence-one-fix-arrow-open)"/>
+<line x1="124" y1="564" x2="1044" y2="564" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow-link)"/>
+<line x1="1044" y1="604" x2="124" y2="604" stroke="#bf4520" stroke-width="1.4" marker-end="url(#sequence-one-fix-arrow-accent)"/>
+<line x1="124" y1="668" x2="816" y2="668" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow-link)"/>
+<line x1="124" y1="712" x2="352" y2="712" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow)"/>
+<rect x="198" y="166" width="76" height="14" rx="2" fill="#f5f5f5"/>
+<text x="236" y="176" fill="#2e5aa8" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ISSUE OPEN?</text>
+<rect x="200" y="214" width="72" height="14" rx="2" fill="#f5f5f5"/>
+<text x="236" y="224" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SAVE STATE</text>
+<rect x="424" y="262" width="88" height="14" rx="2" fill="#f5f5f5"/>
+<text x="468" y="272" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TASK ON STDIN</text>
+<rect x="424" y="318" width="88" height="14" rx="2" fill="#f5f5f5"/>
+<text x="468" y="328" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">COMMIT · COST</text>
+<rect x="184" y="390" width="72" height="14" rx="2" fill="#f5f5f5"/>
+<text x="220" y="400" fill="#bf4520" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">VERIFY_CPU</text>
+<rect x="188" y="438" width="96" height="14" rx="2" fill="#f5f5f5"/>
+<text x="236" y="448" fill="#2e5aa8" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PUSH · OPEN PR</text>
+<rect x="894" y="474" width="76" height="14" rx="2" fill="#f5f5f5"/>
+<text x="932" y="484" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PR ANALYSIS</text>
+<rect x="188" y="542" width="96" height="14" rx="2" fill="#f5f5f5"/>
+<text x="236" y="552" fill="#2e5aa8" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GATE FOR HEAD?</text>
+<rect x="906" y="582" width="52" height="14" rx="2" fill="#f5f5f5"/>
+<text x="932" y="592" fill="#bf4520" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GATE OK</text>
+<rect x="194" y="646" width="84" height="14" rx="2" fill="#f5f5f5"/>
+<text x="236" y="656" fill="#2e5aa8" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SQUASH MERGE</text>
+<rect x="212" y="690" width="48" height="14" rx="2" fill="#f5f5f5"/>
+<text x="236" y="700" fill="#5a6580" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MERGED</text>
+<text x="104" y="192" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.10em">PREPARE</text>
+<text x="104" y="288" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.10em">FIX</text>
+<text x="104" y="400" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.10em">VERIFY</text>
+<text x="104" y="464" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.10em">PR</text>
+<text x="104" y="568" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.10em">GATE</text>
+<text x="104" y="672" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.10em">MERGE</text>
+<rect x="32" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="72" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="40" y="80" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="52" y="89" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RUN</text>
+<text x="120" y="110" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Omega crew</text>
+<text x="120" y="127" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">per-issue workflow</text>
+<rect x="264" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="264" y="72" width="176" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="272" y="80" width="24" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="284" y="89" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LOG</text>
+<text x="352" y="110" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Checkpoint + ledger</text>
+<text x="352" y="127" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">on local disk</text>
+<rect x="496" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="496" y="72" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="504" y="80" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="518" y="89" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TOOL</text>
+<text x="584" y="110" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Tirion</text>
+<text x="584" y="127" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">coding agent · worktree</text>
+<rect x="728" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="728" y="72" width="176" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="736" y="80" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="748" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="816" y="110" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">GitHub</text>
+<text x="816" y="127" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">branch · PR · merge</text>
+<rect x="960" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="960" y="72" width="176" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="968" y="80" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="980" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="1048" y="110" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">SonarQube Cloud</text>
+<text x="1048" y="127" fill="#4f5d75" font-size="10.5" font-family="'Geist Mono', monospace" text-anchor="middle">issues · PR gate</text>
+<line x1="32" y1="752" x2="1152" y2="752" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="32" y="772" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<line x1="120" y1="770" x2="148" y2="770" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow-link)"/>
+<text x="160" y="772" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">API call</text>
+<line x1="240" y1="770" x2="268" y2="770" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sequence-one-fix-arrow)"/>
+<text x="280" y="772" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Local call or write</text>
+<line x1="400" y1="770" x2="428" y2="770" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#sequence-one-fix-arrow)"/>
+<text x="440" y="772" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Return</text>
+<line x1="504" y1="770" x2="532" y2="770" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#sequence-one-fix-arrow-open)"/>
+<text x="544" y="772" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Automatic (async)</text>
+<line x1="664" y1="770" x2="692" y2="770" stroke="#bf4520" stroke-width="1.4" marker-end="url(#sequence-one-fix-arrow-accent)"/>
+<text x="704" y="772" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">The two gates: both must pass</text>
+      </svg>
