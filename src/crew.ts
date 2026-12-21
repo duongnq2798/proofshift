@@ -84,6 +84,10 @@ export interface CrewSummary {
   plan: IssueRecord[];
 }
 
+function firstLine(text: string): string {
+  return (text.split("\n")[0] ?? text).trim();
+}
+
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -160,7 +164,7 @@ class Crew {
   /** Records a crash left half-way: they run before any new work, whatever the budget says. */
   private async unfinishedFirst(): Promise<void> {
     const unfinished = (await this.deps.store.listUnfinished())
-      .filter((record) => record.state !== "QUEUED")
+      .filter((record) => record.state !== "QUEUED" && !this.tooManyFailures(record.key))
       .sort((a, b) => a.key.localeCompare(b.key));
     for (const record of unfinished) {
       if (this.deps.shouldStop() || this.infrastructure !== undefined) return;
@@ -198,6 +202,15 @@ class Crew {
   private async refreshBacklog(): Promise<void> {
     await this.scoutAll();
     await this.triageQueued();
+  }
+
+  /**
+   * `refreshBacklog`, then the records left half-way during the night (a workflow that failed on a network error
+   * waits in its state, not in QUEUED), so they resume in this process and not at the next start.
+   */
+  private async refreshAndResume(): Promise<void> {
+    await this.refreshBacklog();
+    await this.unfinishedFirst();
   }
 
   // --------------------------------------------------------------- triage
@@ -259,8 +272,7 @@ class Crew {
     const ready: IssueRecord[] = [];
     for (const record of await this.deps.store.list()) {
       const usable = record.state === "QUEUED" && this.runtimeFor(record) !== undefined;
-      const failed = (this.failures.get(record.key) ?? 0) >= MAX_FAILURES_PER_ISSUE;
-      if (usable && !failed && (await this.deps.triageStore.load(record.key))?.route === "fixer") ready.push(record);
+      if (usable && !this.tooManyFailures(record.key) && (await this.deps.triageStore.load(record.key))?.route === "fixer") ready.push(record);
     }
     return planAll(
       ready,
@@ -270,10 +282,10 @@ class Crew {
 
   private async pickNext(): Promise<IssueRecord | undefined> {
     const due = this.scoutDue();
-    if (due) await this.refreshBacklog();
+    if (due) await this.refreshAndResume();
     let plan = await this.plan();
     if (plan.length === 0 && !due) {
-      await this.refreshBacklog();
+      await this.refreshAndResume();
       plan = await this.plan();
     }
     return plan[0];
@@ -290,7 +302,8 @@ class Crew {
       if (result.infrastructure !== undefined) return this.stopForInfrastructure(record.key, result.infrastructure);
       this.issuesRun++;
       if (result.status !== "succeeded" && !isTerminal(result.record.state)) {
-        await this.fail(record.key, `workflow ${result.status} in ${result.record.state}; the next run resumes it`);
+        const cause = result.error === undefined ? "" : `: ${firstLine(result.error)}`;
+        await this.fail(record.key, `workflow ${result.status} in ${result.record.state}${cause}; the next run resumes it`);
       }
     } catch (error) {
       await this.fail(record.key, errorText(error));
@@ -301,6 +314,10 @@ class Crew {
   private async stopForInfrastructure(key: string, reason: string): Promise<void> {
     this.infrastructure = reason;
     await this.log("crew", "infrastructure", `${reason}; the crew stops, ${key} stays queued for the next start`, { key });
+  }
+
+  private tooManyFailures(key: string): boolean {
+    return (this.failures.get(key) ?? 0) >= MAX_FAILURES_PER_ISSUE;
   }
 
   /** An issue that fails twice in one night is left for the next start, so one bad issue cannot stall the loop. */
@@ -356,6 +373,7 @@ class Crew {
       if (reason !== undefined) return reason;
       const next = await this.pickNext();
       if (this.deps.budget.exhausted()) continue; // triage may have used up the rest: stopReason ends the night
+      if (this.infrastructure !== undefined) continue; // a resumed record found the infrastructure down
       if (next !== undefined) await this.runOne(next);
       else if (this.options.stay === true) await this.idle();
       else return "backlog-empty";

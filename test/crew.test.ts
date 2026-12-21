@@ -824,6 +824,83 @@ describe("the night loop", () => {
     expect(h.events.filter((event) => event.kind === "error")).toHaveLength(2);
   });
 
+  describe("a workflow that fails half-way", () => {
+    const pendingAfterFailure = (store: MemoryStore) => async (item: IssueRecord): Promise<IssueRunResult> => {
+      const pending = { ...item, state: "SONAR_PENDING" as IssueState };
+      await store.save(pending);
+      return { record: pending, status: "failed", resumed: false, error: "fetch failed" };
+    };
+
+    it("says why in the error line: the message of the step that failed", async () => {
+      const store = new MemoryStore();
+      const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], finish: pendingAfterFailure(store) });
+      await runCrew(h.deps, NIGHT);
+      const errors = h.events.filter((event) => event.kind === "error").map((event) => event.detail);
+      expect(errors[0]).toBe("workflow failed in SONAR_PENDING: fetch failed; the next run resumes it");
+    });
+
+    it("keeps the old line when the run has no error message", async () => {
+      const store = new MemoryStore();
+      const h = harness(store, {
+        issues: [sonarIssue("A", "pkg-a/src/a.ts")],
+        finish: async (item) => {
+          const pending = { ...item, state: "SONAR_PENDING" as IssueState };
+          await store.save(pending);
+          return { record: pending, status: "failed", resumed: false };
+        },
+      });
+      await runCrew(h.deps, NIGHT);
+      expect(h.events.find((event) => event.kind === "error")?.detail).toBe("workflow failed in SONAR_PENDING; the next run resumes it");
+    });
+
+    it("resumes an unfinished record in the same process, after the next scout", async () => {
+      const store = new MemoryStore();
+      const scoutsAtRun: number[] = [];
+      const h = harness(store, {
+        issues: [sonarIssue("A", "pkg-a/src/a.ts")],
+        finish: async (item, self) => {
+          scoutsAtRun.push(self.events.filter((event) => event.agent === "scout").length);
+          if (scoutsAtRun.length === 1) return pendingAfterFailure(store)(item);
+          const merged = { ...item, state: "MERGED" as IssueState };
+          await store.save(merged);
+          return { record: merged, status: "succeeded", resumed: true };
+        },
+      });
+      const summary = await runCrew(h.deps, NIGHT);
+      expect(summary.stopReason).toBe("backlog-empty");
+      const keys = h.runIssue.mock.calls.map(([item]) => (item as IssueRecord).key);
+      expect(keys).toHaveLength(2);
+      expect(keys[1]).toBe(keys[0]);
+      expect(scoutsAtRun[1]).toBeGreaterThan(scoutsAtRun[0]!);
+      expect((await store.load(keys[0]!))?.state).toBe("MERGED");
+    });
+
+    it("gives up on a record that keeps failing: two failures, then it is left for the next start", async () => {
+      const store = new MemoryStore();
+      const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], finish: pendingAfterFailure(store) });
+      const summary = await runCrew(h.deps, NIGHT);
+      expect(summary.stopReason).toBe("backlog-empty");
+      expect(h.runIssue).toHaveBeenCalledTimes(2);
+      expect(h.events.filter((event) => event.kind === "error")).toHaveLength(2);
+    });
+
+    it("does not start the next issue when a resumed record finds Tirion down", async () => {
+      const store = new MemoryStore();
+      let calls = 0;
+      const h = harness(store, {
+        issues: ["a", "b"].map((n) => sonarIssue(n, `pkg-a/src/${n}.ts`)),
+        finish: (item) =>
+          ++calls === 1
+            ? pendingAfterFailure(store)(item)
+            : Promise.resolve({ record: item, status: "succeeded", resumed: true, infrastructure: "Tirion could not be started: spawn tirion ENOENT" }),
+      });
+      // A scout is due before every pick, so the first record is resumed before the second issue is planned.
+      const summary = await runCrew(h.deps, { ...NIGHT, scoutIntervalMs: 0 });
+      expect(summary.stopReason).toBe("infrastructure");
+      expect(h.runIssue).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it("stops before any scout, triage, sweep or record change when the preflight fails", async () => {
     const store = new MemoryStore();
     await store.save(record("old", { state: "WORKTREE_READY" }));

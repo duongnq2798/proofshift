@@ -20,8 +20,12 @@ export const DEFAULT_BASE_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TIMEOUT_S = 900;
 export const DEFAULT_MAX_MODEL_REQUESTS = 40;
 export const DEFAULT_STATE_DIR = ".proofshift";
-/** A Tirion that ends this soon without a result file, and says "not found", never started. */
+/** A Tirion that ends this soon without a result file, and says why it could not start, never started. */
 export const NOT_STARTED_WITHIN_MS = 10_000;
+/** The ledger and the artifact keep at most this many lines of Tirion's output when it exits non-zero... */
+export const OUTPUT_TAIL_LINES = 5;
+/** ...and at most this many characters of them. */
+export const OUTPUT_TAIL_CHARS = 500;
 export const NO_RESULT_FILE_WARNING = "tirion: no result file (cost unknown)";
 export const SANDBOX_LIMIT_RULE =
   "A test that fails only with `Invalid cross-device link` is a sandbox limit, so do not try to fix it; the verifier runs the full suite outside the sandbox.";
@@ -88,8 +92,10 @@ export interface TirionRunResult {
   usdMicros: number | null;
   finalText: string;
   structured: TirionStructured | undefined;
-  /** For `not_started`: what the command said (for example `spawn tirion ENOENT`). */
+  /** For `not_started`: what the command said (for example `spawn tirion ENOENT`, or a sandbox refusal). */
   notStartedDetail?: string;
+  /** After a non-zero exit: the last lines of Tirion's stderr (stdout when stderr is empty), on one line. */
+  outputTail?: string;
 }
 
 type SupervisorApi = Pick<
@@ -278,13 +284,18 @@ export function buildTirionEnv(parent: NodeJS.ProcessEnv): Record<string, string
   return env;
 }
 
+/** The sandbox Tirion runs under: its working directory (the worktree) must lie inside `root`. */
+export function createTirionSandbox(root: string): Sandbox {
+  return new LocalSandbox({ mode: "local", root, inheritEnv: false });
+}
+
 export function createTirionDeps(projectRoot: string): TirionDeps {
   const store = new FileSubagentSessionStore(
     path.join(projectRoot, DEFAULT_STATE_DIR, "subagents.json"),
   );
   return {
     supervisor: new SubagentSupervisor({ store }),
-    sandbox: new LocalSandbox({ mode: "local", root: projectRoot, inheritEnv: false }),
+    sandbox: createTirionSandbox(projectRoot),
     readFile: (file) => readFile(file, "utf8"),
     mkdir: async (dir) => {
       await mkdir(dir, { recursive: true });
@@ -312,19 +323,45 @@ async function readResultFile(
 }
 
 const NOT_FOUND_OUTPUT = /\bENOENT\b|command not found|: not found\b/i;
+/** What Omega's runner reports when it refuses to start the command (`Sandbox ...`) or cannot spawn it (`spawn x EACCES`). */
+const REFUSED_OR_SPAWN_ERROR = /^(?:Sandbox |spawn \S+ E[A-Z]+\b)/;
 const EXIT_COMMAND_NOT_FOUND = 127;
+
+function firstLineOf(text: string): string {
+  return (text.split("\n")[0] ?? text).trim();
+}
 
 /**
  * What the command said when it never started: it exited within the first seconds, left no result file, and
- * its output says the command was not found (ENOENT, exit 127 or "command not found"). Otherwise undefined.
+ * Omega's runner or the shell says it could not start it (a sandbox refusal, a spawn error, ENOENT, exit 127 or
+ * "command not found"). Otherwise undefined.
  */
 export function notStartedDetail(session: SubagentSessionRecord, result: TirionResultFile | undefined): string | undefined {
   const run = session.result;
   if (result !== undefined || run === undefined || run.timedOut || run.cancelled) return undefined;
   if (run.durationMs > NOT_STARTED_WITHIN_MS) return undefined;
   const output = `${run.stderr}\n${run.stdout}`.trim();
-  if (run.exitCode !== EXIT_COMMAND_NOT_FOUND && !NOT_FOUND_OUTPUT.test(output)) return undefined;
-  return output === "" ? `exit ${run.exitCode}` : (output.split("\n")[0] ?? output).trim();
+  const refused = REFUSED_OR_SPAWN_ERROR.test(output);
+  if (!refused && run.exitCode !== EXIT_COMMAND_NOT_FOUND && !NOT_FOUND_OUTPUT.test(output)) return undefined;
+  return output === "" ? `exit ${run.exitCode}` : firstLineOf(output);
+}
+
+/**
+ * The last lines of what Tirion printed, on one line: stderr, or stdout when stderr says nothing. At most
+ * `OUTPUT_TAIL_LINES` non-empty lines and `OUTPUT_TAIL_CHARS` characters (the end is kept). Undefined for a clean exit.
+ */
+export function outputTailOf(session: SubagentSessionRecord): string | undefined {
+  const run = session.result;
+  if (run === undefined || run.exitCode === 0) return undefined;
+  const lines = (run.stderr.trim() === "" ? run.stdout : run.stderr)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  if (lines.length === 0) return undefined;
+  const joined = lines.slice(-OUTPUT_TAIL_LINES).join(" | ");
+  // The budget reads `usdMicros=` from a ledger detail: Tirion's own text must not look like it.
+  const safe = joined.replaceAll("usdMicros=", "usdMicros:");
+  return safe.length > OUTPUT_TAIL_CHARS ? `…${safe.slice(-OUTPUT_TAIL_CHARS)}` : safe;
 }
 
 function classifyRun(session: SubagentSessionRecord, result: TirionResultFile | undefined) {
@@ -370,6 +407,7 @@ export async function runTirion(
   const result = await readResultFile(d, resultFile);
   const finalText = result?.final_text ?? "";
   const notStarted = notStartedDetail(session, result);
+  const outputTail = notStarted === undefined ? outputTailOf(session) : undefined;
   if (result === undefined && notStarted === undefined) await opts.log?.(NO_RESULT_FILE_WARNING);
   return {
     class: classifyRun(session, result),
@@ -381,5 +419,6 @@ export async function runTirion(
     finalText,
     structured: parseStructured(finalText),
     ...(notStarted === undefined ? {} : { notStartedDetail: notStarted }),
+    ...(outputTail === undefined ? {} : { outputTail }),
   };
 }

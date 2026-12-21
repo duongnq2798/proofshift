@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { repoDirFor, worktreePathFor, worktreeRootFor } from "../src/worktree-path.js";
+import { repoDirFor, sandboxRootFor, worktreePathFor, worktreeRootFor } from "../src/worktree-path.js";
 
 const ROOT = path.resolve("/tmp/ps-project");
 
@@ -24,5 +24,22 @@ describe("repoDirFor", () => {
   it("is the workdir, or .proofshift/repos/<target>", () => {
     expect(repoDirFor(ROOT, { name: "a", workdir: "clones/a" })).toBe(path.join(ROOT, "clones", "a"));
     expect(repoDirFor(ROOT, { name: "a" })).toBe(path.join(ROOT, ".proofshift", "repos", "a"));
+  });
+});
+
+describe("sandboxRootFor", () => {
+  it("is the project root while the worktrees are inside it", () => {
+    expect(sandboxRootFor(ROOT, { name: "timber" })).toBe(ROOT);
+    expect(sandboxRootFor(ROOT, { name: "timber", worktree_dir: "wt/timber" })).toBe(ROOT);
+  });
+
+  it("is the target's own worktree root when worktree_dir is outside the project root, and no wider", () => {
+    expect(sandboxRootFor(ROOT, { name: "express", worktree_dir: "../crew-worktrees/express" })).toBe(path.resolve(ROOT, "../crew-worktrees/express"));
+    const dir = path.resolve("/var/ps-worktrees/express");
+    expect(sandboxRootFor(ROOT, { name: "express", worktree_dir: dir })).toBe(dir);
+  });
+
+  it("treats a sibling whose name starts like the project root as outside", () => {
+    expect(sandboxRootFor(ROOT, { name: "x", worktree_dir: "../ps-project-wt/x" })).toBe(path.resolve(ROOT, "../ps-project-wt/x"));
   });
 });

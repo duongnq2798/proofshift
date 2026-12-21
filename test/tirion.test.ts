@@ -8,6 +8,7 @@ import {
   buildTirionArgs,
   buildTirionEnv,
   classifyTirionExit,
+  outputTailOf,
   parseStructured,
   runTirion,
   sweepOnStartup,
@@ -234,6 +235,8 @@ interface FakeRun {
   status?: "succeeded" | "failed" | "timed_out" | "cancelled";
   exitCode?: number;
   resultFile?: string;
+  stdout?: string;
+  stderr?: string;
 }
 
 function fakeDeps(run: FakeRun): {
@@ -248,7 +251,7 @@ function fakeDeps(run: FakeRun): {
   const session = {
     id: "session-1",
     status,
-    result: { status, exitCode: run.exitCode ?? 0 },
+    result: { status, exitCode: run.exitCode ?? 0, stdout: run.stdout ?? "", stderr: run.stderr ?? "", durationMs: 50_000, timedOut: false, cancelled: false },
   } as unknown as SubagentSessionRecord;
   const deps: TirionDeps = {
     supervisor: {
@@ -383,6 +386,19 @@ describe("runTirion", () => {
       expect(log).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ["a sandbox refusal", { stderr: "Sandbox path escapes root: /work/crew-worktrees/express/abc" }],
+      ["a spawn error", { stderr: "spawn tirion EACCES" }],
+    ])("is not_started on %s, with the first line as the reason", async (_name, extra) => {
+      const result = await runTirion(runOpts, missing(extra));
+      expect(result).toMatchObject({ class: "not_started", usdMicros: 0, notStartedDetail: extra.stderr });
+      expect(result.outputTail).toBeUndefined();
+    });
+
+    it("is still attempt_failed for a Sandbox-like line that is not the first one", async () => {
+      expect((await runTirion(runOpts, missing({ stderr: "model said no\nSandbox path escapes root: /x" }))).class).toBe("attempt_failed");
+    });
+
     it("is still attempt_failed for an ordinary non-zero exit, and for a slow or silent one", async () => {
       expect((await runTirion(runOpts, missing({ stderr: "model said no" }))).class).toBe("attempt_failed");
       expect((await runTirion(runOpts, missing({ stderr: "" }))).class).toBe("attempt_failed");
@@ -394,6 +410,31 @@ describe("runTirion", () => {
       const deps = missing({});
       (deps.readFile as ReturnType<typeof vi.fn>).mockResolvedValue(JSON.stringify({ final_text: "x", exit_classification: "budget_cap" }));
       expect((await runTirion(runOpts, deps)).class).toBe("attempt_failed");
+    });
+  });
+
+  describe("the tail of a failed run's output", () => {
+    const lines = ["one", "", "two", "three", "four", "five", "six", "seven"];
+
+    it("keeps the last 5 non-empty lines of stderr, on one line, in the result", async () => {
+      const { deps } = fakeDeps({ status: "failed", exitCode: 1, stderr: `${lines.join("\n")}\n\n` });
+      expect((await runTirion(runOpts, deps)).outputTail).toBe("three | four | five | six | seven");
+    });
+
+    it("falls back to stdout when stderr is empty, and has no tail after a clean exit", async () => {
+      const failed = fakeDeps({ status: "failed", exitCode: 2, stdout: "only stdout" });
+      expect((await runTirion(runOpts, failed.deps)).outputTail).toBe("only stdout");
+      const clean = fakeDeps({ exitCode: 0, stderr: "a warning" });
+      expect((await runTirion(runOpts, clean.deps)).outputTail).toBeUndefined();
+    });
+
+    it("keeps the end of at most 500 characters, and never prints a usdMicros= the budget could read", () => {
+      const session = (stderr: string) => ({ result: { exitCode: 1, stdout: "", stderr } }) as unknown as SubagentSessionRecord;
+      const long = outputTailOf(session(`${"x".repeat(900)}END`));
+      expect(long).toHaveLength(501);
+      expect(long?.startsWith("…")).toBe(true);
+      expect(long?.endsWith("END")).toBe(true);
+      expect(outputTailOf(session("usdMicros=unknown"))).toBe("usdMicros:unknown");
     });
   });
 

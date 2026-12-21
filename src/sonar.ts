@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ISSUE_TYPES, SEVERITIES, severityRank, type Severity } from "./config.js";
+import { withNetworkRetry } from "./retry.js";
 
 export const DEFAULT_SONAR_URL = "https://sonarcloud.io";
 export const DEFAULT_STATUSES = ["OPEN", "CONFIRMED", "REOPENED"];
@@ -86,7 +87,12 @@ export interface SonarClientOptions {
   token?: string;
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  /** Told once per retry of a network failure (a warning for the ledger). */
+  onRetry?: (message: string) => void | Promise<void>;
 }
+
+/** Gateway errors are as transient as a dropped connection: they retry on the network schedule. */
+const GATEWAY_STATUSES: readonly number[] = [502, 503, 504];
 
 export class SonarError extends Error {
   constructor(
@@ -204,8 +210,10 @@ export class SonarClient {
   private readonly token: string | undefined;
   private readonly fetchImpl: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly onRetry: ((message: string) => void | Promise<void>) | undefined;
 
   constructor(options: SonarClientOptions = {}) {
+    this.onRetry = options.onRetry;
     this.baseUrl = stripTrailingSlashes(options.baseUrl ?? DEFAULT_SONAR_URL);
     this.token = options.token ? options.token : undefined;
     this.fetchImpl = options.fetch ?? globalThis.fetch;
@@ -317,9 +325,22 @@ export class SonarClient {
     return response.json();
   }
 
+  /** One request; a network failure or a 502/503/504 is tried again up to 3 times (2 s, 5 s, 10 s). 4xx never is. */
+  private fetchOnce(url: string, headers: Record<string, string>): Promise<Response> {
+    return withNetworkRetry(
+      "SonarQube request",
+      async () => {
+        const response = await this.fetchImpl(url, { headers });
+        if (GATEWAY_STATUSES.includes(response.status)) throw toError(response, url);
+        return response;
+      },
+      { sleep: this.sleep, ...(this.onRetry === undefined ? {} : { onRetry: this.onRetry }) },
+    );
+  }
+
   private async fetchWithRetry(url: string, headers: Record<string, string>): Promise<Response> {
     for (let attempt = 0; ; attempt++) {
-      const response = await this.fetchImpl(url, { headers });
+      const response = await this.fetchOnce(url, headers);
       if (response.ok) return response;
       if (!isRetryable(response.status) || attempt >= MAX_RETRIES) throw toError(response, url);
       await this.sleep(BASE_BACKOFF_MS * 2 ** attempt);

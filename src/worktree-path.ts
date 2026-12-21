@@ -28,6 +28,17 @@ export function isInside(parent: string, child: string): boolean {
 }
 
 /**
+ * The root of the sandbox Tirion runs under for this target: the project root when the worktrees are inside it
+ * (the default `.proofshift/worktrees/<target>`), else the target's own worktree root. Never wider than that:
+ * one target's sandbox does not reach another target's worktrees.
+ */
+export function sandboxRootFor(projectRoot: string, target: Pick<TargetConfig, "name" | "worktree_dir">): string {
+  const root = path.resolve(projectRoot);
+  const worktrees = worktreeRootFor(root, target);
+  return isInside(root, worktrees) ? root : worktrees;
+}
+
+/**
  * The error for a `worktree_dir` inside the target's own clone, or undefined. The config does not know the project
  * root, so both paths resolve against the working directory, which is the project root for the crew.
  */

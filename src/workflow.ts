@@ -235,6 +235,16 @@ function shortSha(sha: string): string {
   return sha.slice(0, 8);
 }
 
+/**
+ * The `tirion` ledger event: class, exit and cost. A run that never started says why (`reason=`) and costs 0;
+ * a non-zero exit carries the end of Tirion's output (`tail=`), so the ledger says what went wrong.
+ */
+function tirionDetail(result: TirionRunResult): string {
+  const head = `class=${result.class} exit=${result.exitCode} ${costDetail(result.usdMicros)}`;
+  if (result.class === "not_started") return `${head} reason=${result.notStartedDetail ?? `exit ${result.exitCode}`}`;
+  return result.outputTail === undefined ? head : `${head} tail=${result.outputTail}`;
+}
+
 /** `usdMicros=<n>`, or `usdMicros=unknown` with what the budget does about it when Tirion left no result file. */
 function costDetail(usdMicros: number | null): string {
   if (usdMicros !== null) return `usdMicros=${usdMicros}`;
@@ -481,7 +491,8 @@ export class IssueRun {
       await this.refuseNoChange();
       return "refused";
     }
-    return this.failAttempt(`Tirion ended with ${result.class} (exit ${result.exitCode}) and left no change.\n${result.finalText}`);
+    const tail = result.outputTail === undefined ? "" : `\nTirion's last output: ${result.outputTail}`;
+    return this.failAttempt(`Tirion ended with ${result.class} (exit ${result.exitCode}) and left no change.\n${result.finalText}${tail}`);
   }
 
   /**
@@ -553,7 +564,7 @@ export class IssueRun {
     await this.log({
       kind: "tirion",
       agent: "fixer",
-      detail: `class=${result.class} exit=${result.exitCode} ${costDetail(result.usdMicros)}`,
+      detail: tirionDetail(result),
     });
     if (result.class === "interrupted") {
       throw new Error(`Tirion was interrupted (exit ${result.exitCode}); the step will resume`);
@@ -875,6 +886,14 @@ export interface IssueRunResult {
   resumed: boolean;
   /** Why the crew must stop: Tirion could not be started. The record is back where it was before Tirion. */
   infrastructure?: string;
+  /** On a run that did not succeed: the message of the step that failed (for example `fetch failed`). */
+  error?: string;
+}
+
+/** The message of the last failed step, or the run's own reason; undefined when there is none. */
+function failureOf(output: AgentWorkflowRunOutput): string | undefined {
+  const failed = output.steps.filter((step) => step.status === "failed" && step.error !== undefined && step.error !== "");
+  return failed[failed.length - 1]?.error ?? output.statusReason;
 }
 
 /**
@@ -903,10 +922,12 @@ export async function runIssue(record: IssueRecord, deps: WorkflowDeps): Promise
     checkpoint === undefined
       ? await runner.run(workflow, input)
       : await runner.resume(workflow, input, { checkpoint });
+  const error = output.status === "failed" ? failureOf(output) : undefined;
   return {
     record: run.record,
     status: output.status,
     resumed: checkpoint !== undefined,
     ...(run.infrastructure === undefined ? {} : { infrastructure: run.infrastructure }),
+    ...(error === undefined ? {} : { error }),
   };
 }

@@ -592,6 +592,7 @@ describe("runIssue is idempotent", () => {
     f.ops.mergePr.mockRejectedValueOnce(new Error("network"));
     const crashed = await runIssue(queued(), f.deps);
     expect(crashed.status).toBe("failed");
+    expect(crashed.error).toBe("network");
     expect(crashed.record.state).toBe("GATE_PASSED");
     const resumed = await runIssue(lastSaved(f.world), f.deps);
     expect(resumed.record.state).toBe("MERGED");
@@ -919,6 +920,36 @@ describe("Tirion outcomes", () => {
     const resumed = await runIssue(lastSaved(world), f.deps);
     expect(resumed.record.state).toBe("MERGED");
     expect(resumed.infrastructure).toBeUndefined();
+  });
+
+  it("logs class=not_started with usdMicros=0 and the first line of the error as the reason, and the budget charges nothing", async () => {
+    const world = makeWorld();
+    const refusal = "Sandbox path escapes root: /work/crew-worktrees/express/k";
+    world.tirionSteps = [{ result: tirionResult("not_started", { exitCode: 1, usdMicros: 0, structured: undefined, finalText: "", notStartedDetail: refusal }), diff: false }];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    const detail = world.ledger.find((event) => event.kind === "tirion")?.detail ?? "";
+    expect(detail).toBe(`class=not_started exit=1 usdMicros=0 reason=${refusal}`);
+    expect(chargedMicros(detail)).toBe(0);
+    expect(result).toMatchObject({ infrastructure: `Tirion could not be started: ${refusal}`, record: { state: "WORKTREE_READY", attempt: 0 } });
+  });
+
+  it("puts the tail of a failed Tirion run in the ledger and in the feedback of the next attempt", async () => {
+    const world = makeWorld();
+    const tail = "npm ERR! missing script | Error: model gave up";
+    world.tirionSteps = [
+      { result: tirionResult("attempt_failed", { exitCode: 1, finalText: "", outputTail: tail }), diff: false },
+      { result: tirionResult("ok"), diff: true },
+    ];
+    const f = makeFakes(world);
+    const result = await runIssue(queued(), f.deps);
+    expect(result.record).toMatchObject({ state: "MERGED", attempt: 1 });
+    const details = world.ledger.filter((event) => event.kind === "tirion").map((event) => event.detail);
+    expect(details[0]).toBe(`class=attempt_failed exit=1 usdMicros=90000 tail=${tail}`);
+    expect(details[1]).not.toContain("tail=");
+    expect(chargedMicros(details[0] ?? "")).toBe(90_000);
+    const artifacts = JSON.parse(readFileSync(artifactsFile(stateDir, KEY), "utf8")) as { feedback?: string };
+    expect(artifacts.feedback).toContain(`Tirion's last output: ${tail}`);
   });
 
   it("still counts an ordinary non-zero Tirion exit as a failed attempt", async () => {

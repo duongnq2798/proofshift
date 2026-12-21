@@ -248,19 +248,61 @@ describe("retries and errors", () => {
     expect(sleeps).toEqual([500]);
   });
 
-  it("gives up after 4 retries on persistent 5xx with exponential backoff", async () => {
-    const { client, calls, sleeps } = makeClient(() => json("{}", 503));
+  it("gives up after 4 retries on persistent 500 with exponential backoff", async () => {
+    const { client, calls, sleeps } = makeClient(() => json("{}", 500));
     const error = await client.getMeasures(PROJECT, ["ncloc"]).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(SonarError);
-    expect((error as SonarError).httpStatus).toBe(503);
+    expect((error as SonarError).httpStatus).toBe(500);
     expect(calls).toHaveLength(5);
     expect(sleeps).toEqual([500, 1000, 2000, 4000]);
   });
 
+  it.each([502, 503, 504])("retries an HTTP %i three times, after 2 s, 5 s and 10 s, then gives up", async (status) => {
+    const { client, calls, sleeps } = makeClient(() => json("{}", status));
+    const error = await client.getMeasures(PROJECT, ["ncloc"]).catch((e: unknown) => e);
+    expect((error as SonarError).httpStatus).toBe(status);
+    expect(calls).toHaveLength(4);
+    expect(sleeps).toEqual([2000, 5000, 10_000]);
+  });
+
+  it("passes after one retry when the first call fails with `fetch failed`, and logs the retry once", async () => {
+    const retries: string[] = [];
+    const { client, calls, sleeps } = makeClient(
+      (_url, i) => {
+        if (i === 0) throw new TypeError("fetch failed", { cause: Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }) });
+        return json(fixture("pr-gate.json"));
+      },
+      { onRetry: (message) => void retries.push(message) },
+    );
+    expect((await client.getPullRequestGate(PROJECT, 1)).status).toBe("OK");
+    expect(calls).toHaveLength(2);
+    expect(sleeps).toEqual([2000]);
+    expect(retries).toEqual(["retrying SonarQube request in 2s after: fetch failed (retry 1 of 3)"]);
+  });
+
+  it.each(["ECONNRESET", "ETIMEDOUT", "EAI_AGAIN"])("retries a network error whose code is %s, and gives up after 3 retries", async (code) => {
+    const { client, calls, sleeps } = makeClient(() => {
+      throw Object.assign(new Error("socket trouble"), { code });
+    });
+    await expect(client.getMeasures(PROJECT, ["ncloc"])).rejects.toThrow("socket trouble");
+    expect(calls).toHaveLength(4);
+    expect(sleeps).toEqual([2000, 5000, 10_000]);
+  });
+
+  it("does not retry an error that is not a network error", async () => {
+    const { client, calls, sleeps } = makeClient(() => {
+      throw new TypeError("Invalid URL");
+    });
+    await expect(client.getMeasures(PROJECT, ["ncloc"])).rejects.toThrow("Invalid URL");
+    expect(calls).toHaveLength(1);
+    expect(sleeps).toEqual([]);
+  });
+
   it("does not retry other 4xx errors", async () => {
-    const { client, calls } = makeClient(() => json("{}", 404));
+    const { client, calls, sleeps } = makeClient(() => json("{}", 404));
     await expect(client.getMeasures(PROJECT, ["ncloc"])).rejects.toThrow(/HTTP 404/);
     expect(calls).toHaveLength(1);
+    expect(sleeps).toEqual([]);
   });
 
   it.each([401, 403])("gives a SONAR_TOKEN hint on %i", async (status) => {

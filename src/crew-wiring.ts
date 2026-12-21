@@ -8,11 +8,12 @@ import { createFixContextLoader, IssueDirectory } from "./crew-context.js";
 import { CrewLedger, localDate } from "./crew-log.js";
 import { blobSha, defaultRunner, type Runner } from "./git.js";
 import { MemoryStore, type RecordStore } from "./memory-store.js";
+import { retryingRunner } from "./retry.js";
 import type { ScoutGit } from "./scout.js";
 import { REPORT_METRICS, SonarClient } from "./sonar.js";
 import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
 import { checkTirionRunnable } from "./tirion-preflight.js";
-import { createTirionDeps, DEFAULT_STATE_DIR, sweepOnStartup } from "./tirion.js";
+import { createTirionDeps, createTirionSandbox, DEFAULT_STATE_DIR, sweepOnStartup, type TirionDeps } from "./tirion.js";
 import {
   createAnthropicTriageProvider,
   createTriager,
@@ -23,7 +24,7 @@ import {
 } from "./triage.js";
 import { createRulesTriageProvider } from "./triage-rules.js";
 import { createReconcileDeps, createWorkflowOps } from "./workflow-ops.js";
-import { repoDirFor, worktreePathFor, worktreeRootFor } from "./worktree-path.js";
+import { repoDirFor, sandboxRootFor, worktreePathFor, worktreeRootFor } from "./worktree-path.js";
 import { runIssue, type WorkflowDeps } from "./workflow.js";
 
 /** The Sonar calls the crew makes. `SonarClient` is the real one; the plug-test fixture brings a fake. */
@@ -110,9 +111,20 @@ interface Shared {
   ledger: CrewLedger;
   stateDir: string;
   now: () => Date;
+  /** One ledger `warning`: a retried network call. */
+  warn: (detail: string) => Promise<void>;
 }
 
-function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnType<typeof createTirionDeps> | undefined): TargetRuntime {
+/**
+ * The Tirion dependencies of one target: the shared supervisor, and a sandbox whose root covers this target's
+ * worktrees (a `worktree_dir` outside the project root gets its own root, not a wider shared one).
+ */
+export function tirionDepsForTarget(base: TirionDeps, projectRoot: string, target: TargetConfig): TirionDeps {
+  return { ...base, sandbox: createTirionSandbox(sandboxRootFor(projectRoot, target)) };
+}
+
+function targetRuntime(shared: Shared, target: TargetConfig, sharedTirion: TirionDeps | undefined): TargetRuntime {
+  const tirionDeps = sharedTirion === undefined ? undefined : tirionDepsForTarget(sharedTirion, shared.options.projectRoot, target);
   const { options, sonar } = shared;
   const repoDir = repoDirFor(options.projectRoot, target);
   const worktreeRoot = worktreeRootFor(options.projectRoot, target);
@@ -133,7 +145,9 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
       return (await exists(worktree)) ? worktree : repoDir;
     },
   });
-  const { gh, tirionCommand } = options.overrides ?? {};
+  const { gh: ghOverride, tirionCommand } = options.overrides ?? {};
+  // `gh` talks to GitHub over the network: a dropped connection is retried, and each retry is logged.
+  const gh = retryingRunner(ghOverride ?? defaultRunner, { onRetry: shared.warn });
   const opsOptions = {
     target,
     repoDir,
@@ -220,8 +234,9 @@ export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDe
     lookup: (key) => store.load(key),
     observe: (event) => budget.observe(event),
   });
-  const shared: Shared = { options, sonar: options.overrides?.sonar ?? new SonarClient({ token: options.env["SONAR_TOKEN"] ?? "" }),
-    store, ledger, stateDir, now };
+  const warn = (detail: string): Promise<void> => ledger.append({ ts: now().toISOString(), agent: "crew", kind: "warning", detail });
+  const sonar = options.overrides?.sonar ?? new SonarClient({ token: options.env["SONAR_TOKEN"] ?? "", onRetry: warn });
+  const shared: Shared = { options, sonar, store, ledger, stateDir, now, warn };
   const tirionDeps = options.dryRun ? undefined : createTirionDeps(options.projectRoot);
   return {
     targets: chosen.map((target) => targetRuntime(shared, target, tirionDeps)),
