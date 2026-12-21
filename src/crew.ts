@@ -6,6 +6,7 @@ import { formatMeasuresDetail } from "./ledger-format.js";
 import type { RecordStore } from "./memory-store.js";
 import { planAll } from "./planner.js";
 import { ALREADY_DONE_NOTE, reconcileAll, type ReconcileDecision, type ReconcileDeps } from "./reconcile.js";
+import { describeError } from "./retry.js";
 import { runScout, type ScoutDeps, type ScoutResult } from "./scout.js";
 import { isTerminal, transition, type IssueRecord } from "./state.js";
 import type { LedgerEvent } from "./store.js";
@@ -89,7 +90,7 @@ function firstLine(text: string): string {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return describeError(error);
 }
 
 function filteredStore(store: RecordStore, target: string): Pick<RecordStore, "list" | "listUnfinished"> {

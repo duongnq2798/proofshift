@@ -184,7 +184,7 @@ Check it: [SonarQube project](https://sonarcloud.io/project/overview?id=duongnq2
 
 #### What went wrong
 
-The first real day found seven pipeline bugs and one config bug, the real plug-tests found four more (P12h–P12k), the 2026-12-21 run found four more (P12l–P12o), regenerating the 2026-12-20 report on a later day found two more (P12p, P12q), and the long run of 2026-12-21 found one more (P12t). Each has a task prompt in [`prompts/`](prompts/) and a fix commit in `git log`. We list them because a night run you cannot trust is not worth running.
+The first real day found seven pipeline bugs and one config bug, the real plug-tests found four more (P12h–P12k), the 2026-12-21 run found four more (P12l–P12o), regenerating the 2026-12-20 report on a later day found two more (P12p, P12q), and the long run of 2026-12-21 found two more (P12t, P12u). Each has a task prompt in [`prompts/`](prompts/) and a fix commit in `git log`. We list them because a night run you cannot trust is not worth running.
 
 | Prompt | What went wrong | Fix commit |
 | --- | --- | --- |
@@ -207,6 +207,7 @@ The first real day found seven pipeline bugs and one config bug, the real plug-t
 | [P12p](prompts/P12p-report-backlog-as-of-day.md) | The refused, still-open and resolved-upstream numbers were read from the current checkpoint store, so they changed when the report was generated again on a later day (20 refused, 33 still open). Now they describe the backlog at the end of the report's day. | `007c28e` |
 | [P12q](prompts/P12q-report-created-at.md) | P12p dated a record by its first transition instead of its `queued` ledger event, which dropped records queued on 2026-12-20 that first moved on 2026-12-21. Now the day-20 backlog numbers (17, 39, 1) are the same as in the version generated on 2026-12-20. | `ec64bcf` |
 | [P12t](prompts/P12t-sandbox-roots-and-transient-errors.md) | P12r moved Express worktrees outside the sandbox root (`worktree_dir`). Every Express Tirion run was refused before it started and charged $0.25 of phantom budget, until the budget stopped the night. Now each target's sandbox covers its worktrees, a run that never started costs $0 and is not an attempt, the ledger says why a Tirion run failed, and network errors are retried. | this commit (`fix(tirion): sandbox covers worktree_dir; …`) |
+| [P12u](prompts/P12u-happy-eyeballs-timeout.md) | Frequent `fetch failed` during the long run (`retrying SonarQube request … after: fetch failed`, some records out of retries). The cause was Node's 250 ms happy-eyeballs attempt timeout on this network path (`ETIMEDOUT` after about 1 s), hidden behind `fetch failed`. Fixed by a 2 s attempt timeout (`PROOFSHIFT_CONNECT_ATTEMPT_MS` overrides it), and retry and failure lines now carry `error.cause`. Measured: 2/14 failures before, 0/20 after. | this commit (`fix(net): 2s happy-eyeballs attempt timeout; …`) |
 
 Runs 1 and 2 on our own repo were stopped by hand because of P12a and P12b. The operator notes in the report say so.
 

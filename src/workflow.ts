@@ -25,6 +25,7 @@ import {
 } from "./git.js";
 import { formatComplexityDetail, formatGateDetail } from "./ledger-format.js";
 import { reconcile, type ReconcileDeps } from "./reconcile.js";
+import { describeError } from "./retry.js";
 import { conflictsWithMain, fileGoneAtTip, RESOLVED_UPSTREAM, retireRecord } from "./retire.js";
 import type { SetupResult } from "./setup.js";
 import type { PullRequestAnalysis, PullRequestGate, SonarIssue, SonarRule } from "./sonar.js";
@@ -856,7 +857,12 @@ function stepTool(run: IssueRun, deps: WorkflowDeps, name: WorkflowStepName): To
     description: `ProofShift step "${name}": idempotent, driven by the issue record and by reality.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: true },
     execute: async (): Promise<StepResult> => {
-      if (!run.halted) await STEP_PHASES[name](run);
+      try {
+        if (!run.halted) await STEP_PHASES[name](run);
+      } catch (error) {
+        // The step error reaches the crew as a string: keep the network cause (`fetch failed (ETIMEDOUT: ...)`) in it.
+        throw new Error(describeError(error), { cause: error });
+      }
       await deps.store.save(run.record);
       await run.log({ kind: "step", agent: "workflow", detail: `${name} finished in ${run.record.state}` });
       return { step: name, state: run.record.state, done: run.done };

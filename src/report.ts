@@ -7,6 +7,7 @@ import type { Runner } from "./git.js";
 import { buildDocument } from "./report-document.js";
 import { renderHtml } from "./report-html.js";
 import { renderMarkdown } from "./report-markdown.js";
+import { describeError } from "./retry.js";
 import { collectSonarFacts, type ReportSonar } from "./report-sonar.js";
 import type { ReportDocument, ReportInput, ReportTarget } from "./report-types.js";
 import { SonarClient } from "./sonar.js";
@@ -182,7 +183,7 @@ async function notifyDiscord(args: ReportArgs, built: BuiltReport, deps: ReportD
     await postToDiscord(url, discordSummary(built.document), deps.fetch);
     deps.print("sent the headline and the needs-you list to Discord");
   } catch (error) {
-    deps.print(`warning: Discord post failed: ${error instanceof Error ? error.message : String(error)}`);
+    deps.print(`warning: Discord post failed: ${describeError(error)}`);
   }
 }
 

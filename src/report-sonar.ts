@@ -1,6 +1,7 @@
 import { defaultRunner, getMergedPrFacts, type Runner } from "./git.js";
 import { buildIssueViews, mergedInLedger, type IssueView } from "./report-issues.js";
 import { usableEvents } from "./report-ledger.js";
+import { describeError } from "./retry.js";
 import { outcomesByIssue } from "./report-outcomes.js";
 import { prFactKey, type AnalysisFact, type IssueClosureFact, type ReportInput, type SonarFacts } from "./report-types.js";
 
@@ -47,7 +48,7 @@ async function read<T>(store: Record<string, T | undefined>, key: string, what: 
   try {
     store[key] = await fn();
   } catch (error) {
-    warnings.push(`could not read ${what}: ${error instanceof Error ? error.message : String(error)}; its result will say unknown`);
+    warnings.push(`could not read ${what}: ${describeError(error)}; its result will say unknown`);
   }
 }
 

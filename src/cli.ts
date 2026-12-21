@@ -7,7 +7,9 @@ import { runCrew } from "./crew.js";
 import type { TriageMode } from "./triage.js";
 import { createCrewDeps, type CrewOverrides } from "./crew-wiring.js";
 import { noteCommand } from "./note.js";
+import { applyConnectAttemptTimeout } from "./net.js";
 import { requeueCommand } from "./requeue.js";
+import { describeError } from "./retry.js";
 
 export { DEFAULT_CONFIG_FILE };
 export const DEFAULT_HOURS = 7;
@@ -125,6 +127,8 @@ const COMMANDS: Record<string, (argv: readonly string[]) => Promise<void>> = {
 };
 
 export async function main(argv: readonly string[]): Promise<number> {
+  // Before any network call, for every subcommand: Node's 250 ms happy-eyeballs attempt timeout is too short here.
+  applyConnectAttemptTimeout(process.env);
   const [command, ...rest] = argv;
   const run = command === undefined ? undefined : COMMANDS[command];
   if (run === undefined) {
@@ -135,12 +139,13 @@ export async function main(argv: readonly string[]): Promise<number> {
     await run(rest);
     return 0;
   } catch (error) {
-    console.error(`error: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`error: ${describeError(error)}`);
     return 1;
   }
 }
 
 const entry = process.argv[1];
 if (entry !== undefined && import.meta.url === pathToFileURL(path.resolve(entry)).href) {
+  if (existsSync(".env")) process.loadEnvFile(".env"); // so `PROOFSHIFT_CONNECT_ATTEMPT_MS` can live there
   process.exitCode = await main(process.argv.slice(2));
 }

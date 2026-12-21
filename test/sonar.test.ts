@@ -277,7 +277,7 @@ describe("retries and errors", () => {
     expect((await client.getPullRequestGate(PROJECT, 1)).status).toBe("OK");
     expect(calls).toHaveLength(2);
     expect(sleeps).toEqual([2000]);
-    expect(retries).toEqual(["retrying SonarQube request in 2s after: fetch failed (retry 1 of 3)"]);
+    expect(retries).toEqual(["retrying SonarQube request in 2s after: fetch failed (ECONNRESET: read ECONNRESET) (retry 1 of 3)"]);
   });
 
   it.each(["ECONNRESET", "ETIMEDOUT", "EAI_AGAIN"])("retries a network error whose code is %s, and gives up after 3 retries", async (code) => {
