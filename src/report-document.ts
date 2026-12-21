@@ -327,6 +327,12 @@ function gateSinceText(night: Night, measured: TargetMeasures): string {
   return since === undefined ? "" : ` since the analysis of ${clock(night, since)}`;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+
 /** A base branch whose gate is red at the end of the night: every PR passed its own gate, and the base still failed. */
 function redBaseGates(night: Night): Item[] {
   return collectMeasures(night.events).flatMap((measured): Item[] => {
@@ -334,7 +340,7 @@ function redBaseGates(night: Night): Item[] {
     if (target === undefined || baseGateOf(night, measured).after !== "ERROR") return [];
     const branch = target.baseBranch ?? DEFAULT_BASE_BRANCH;
     const base = night.input.sonarUrl ?? DEFAULT_SONAR_URL;
-    const href = `${base.replace(/\/+$/, "")}/summary/new_code?id=${encodeURIComponent(target.sonarProject)}&branch=${encodeURIComponent(branch)}`;
+    const href = `${stripTrailingSlashes(base)}/summary/new_code?id=${encodeURIComponent(target.sonarProject)}&branch=${encodeURIComponent(branch)}`;
     const text = `${target.name}: the quality gate of the base branch (${branch}) is red${gateSinceText(night, measured)}.${gateNowText(night.input.facts?.gateNow?.[target.name])}`;
     return [{ cell: { text, href } }];
   });
