@@ -621,3 +621,876 @@
 {"ts":"2026-12-21T01:03:45.250Z","agent":"crew","kind":"measures_end","detail":"target=express reliability_rating=4.0 bugs=10 code_smells=24 cognitive_complexity=847 security_rating=5.0 ncloc=16192 vulnerabilities=39 sqale_rating=1.0"}
 {"ts":"2026-12-21T01:03:45.254Z","agent":"crew","kind":"finished","detail":"max-issues after 13m20s, 1 issue(s) run"}
 {"ts":"2026-12-21T01:13:11.283Z","agent":"operator","key":"89002a6a99","kind":"requeued","detail":"operator: worktree under .proofshift broke Express lint (ESLint picked up proofshift's flat config) and sendFile tests (dot-dir path); worktree_dir added in P12r"}
+{"ts":"2026-12-21T01:17:57.002Z","agent":"crew","kind":"sweep","detail":"0 stale Tirion session(s) swept"}
+{"ts":"2026-12-21T01:18:06.852Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"06a2aebd99"}
+{"ts":"2026-12-21T01:18:06.860Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0e4b726ae5"}
+{"ts":"2026-12-21T01:18:06.863Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0f8794470d"}
+{"ts":"2026-12-21T01:18:06.866Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"161465c913"}
+{"ts":"2026-12-21T01:18:06.869Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1a03b9d338"}
+{"ts":"2026-12-21T01:18:06.871Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"274c460de7"}
+{"ts":"2026-12-21T01:18:06.874Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"295d5354b3"}
+{"ts":"2026-12-21T01:18:06.877Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3168fb737d"}
+{"ts":"2026-12-21T01:18:06.880Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3177d75fae"}
+{"ts":"2026-12-21T01:18:06.882Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"319721aa1d"}
+{"ts":"2026-12-21T01:18:06.886Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3b6923f5d3"}
+{"ts":"2026-12-21T01:18:06.890Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"4bab417fb1"}
+{"ts":"2026-12-21T01:18:06.893Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"58c22dfedd"}
+{"ts":"2026-12-21T01:18:06.896Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"71c92f021a"}
+{"ts":"2026-12-21T01:18:06.898Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"83598897e4"}
+{"ts":"2026-12-21T01:18:06.902Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"90788e32d9"}
+{"ts":"2026-12-21T01:18:06.934Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"9d306e4476"}
+{"ts":"2026-12-21T01:18:06.937Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a7db76d453"}
+{"ts":"2026-12-21T01:18:06.939Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"acb99ecd37"}
+{"ts":"2026-12-21T01:18:06.942Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"d54bedba6f"}
+{"ts":"2026-12-21T01:18:06.948Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df64e07a75"}
+{"ts":"2026-12-21T01:18:06.951Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e7d8d80c45"}
+{"ts":"2026-12-21T01:18:06.954Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"ea97b88c9d"}
+{"ts":"2026-12-21T01:18:07.009Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0339310942"}
+{"ts":"2026-12-21T01:18:07.013Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"2ef16389fe"}
+{"ts":"2026-12-21T01:18:07.016Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"3230ea0be5"}
+{"ts":"2026-12-21T01:18:07.018Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"39b0d58bac"}
+{"ts":"2026-12-21T01:18:07.021Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"4df4100ae5"}
+{"ts":"2026-12-21T01:18:07.024Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"4eac544951"}
+{"ts":"2026-12-21T01:18:07.027Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"59fcb25e3a"}
+{"ts":"2026-12-21T01:18:07.029Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5d1c47de72"}
+{"ts":"2026-12-21T01:18:07.032Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"7002d0bef0"}
+{"ts":"2026-12-21T01:18:07.035Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"89002a6a99"}
+{"ts":"2026-12-21T01:18:07.037Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"970d7bf93f"}
+{"ts":"2026-12-21T01:18:07.040Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"9818cef544"}
+{"ts":"2026-12-21T01:18:07.043Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"a5eb12d867"}
+{"ts":"2026-12-21T01:18:07.045Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c9cec5e72f"}
+{"ts":"2026-12-21T01:18:07.048Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d7b1e759d9"}
+{"ts":"2026-12-21T01:18:07.050Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d8352ac67b"}
+{"ts":"2026-12-21T01:18:07.053Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d9b2d12ce6"}
+{"ts":"2026-12-21T01:18:07.056Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"e541d0cd12"}
+{"ts":"2026-12-21T01:18:07.060Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"e6e5742cf2"}
+{"ts":"2026-12-21T01:18:07.062Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"f9f5e65ec1"}
+{"ts":"2026-12-21T01:18:07.065Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fb15d9b937"}
+{"ts":"2026-12-21T01:18:07.073Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fc11af1241"}
+{"ts":"2026-12-21T01:18:07.077Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fe5d384e5c"}
+{"ts":"2026-12-21T01:18:07.080Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"03395fe72e"}
+{"ts":"2026-12-21T01:18:07.083Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0de69193ac"}
+{"ts":"2026-12-21T01:18:07.087Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0f904feccd"}
+{"ts":"2026-12-21T01:18:07.090Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1ae95e68a6"}
+{"ts":"2026-12-21T01:18:07.092Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"2ebe7a8ff6"}
+{"ts":"2026-12-21T01:18:07.095Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"2edfca1808"}
+{"ts":"2026-12-21T01:18:07.098Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3a513ed7e4"}
+{"ts":"2026-12-21T01:18:07.101Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3f82be435f"}
+{"ts":"2026-12-21T01:18:07.103Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"4684ed10a7"}
+{"ts":"2026-12-21T01:18:07.106Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"487e185336"}
+{"ts":"2026-12-21T01:18:07.108Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"4ace305f68"}
+{"ts":"2026-12-21T01:18:07.110Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"4f8f1aac7f"}
+{"ts":"2026-12-21T01:18:07.113Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"53130ea7ac"}
+{"ts":"2026-12-21T01:18:07.116Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"5f6e912375"}
+{"ts":"2026-12-21T01:18:07.118Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"60411811d2"}
+{"ts":"2026-12-21T01:18:07.121Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"61eabaa582"}
+{"ts":"2026-12-21T01:18:07.123Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"61ed5e23c4"}
+{"ts":"2026-12-21T01:18:07.126Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"672115c62f"}
+{"ts":"2026-12-21T01:18:07.128Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"727288677d"}
+{"ts":"2026-12-21T01:18:07.131Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"77ea29bf15"}
+{"ts":"2026-12-21T01:18:07.134Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7835c3aa51"}
+{"ts":"2026-12-21T01:18:07.136Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"796a9d2969"}
+{"ts":"2026-12-21T01:18:07.139Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"799a4e5bc3"}
+{"ts":"2026-12-21T01:18:07.141Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7be9811d48"}
+{"ts":"2026-12-21T01:18:07.144Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"81a8907f27"}
+{"ts":"2026-12-21T01:18:07.146Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"82dc6e2394"}
+{"ts":"2026-12-21T01:18:07.149Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"89c4859c34"}
+{"ts":"2026-12-21T01:18:07.152Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"8a1bca88d8"}
+{"ts":"2026-12-21T01:18:07.154Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"8c666c15d6"}
+{"ts":"2026-12-21T01:18:07.157Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"956f1009e1"}
+{"ts":"2026-12-21T01:18:07.159Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"abb3c97fe6"}
+{"ts":"2026-12-21T01:18:07.162Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b3a7248b60"}
+{"ts":"2026-12-21T01:18:07.164Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b51aabdab2"}
+{"ts":"2026-12-21T01:18:07.167Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b60d85ad74"}
+{"ts":"2026-12-21T01:18:07.169Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b68f3b427f"}
+{"ts":"2026-12-21T01:18:07.172Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b7233032bd"}
+{"ts":"2026-12-21T01:18:07.174Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b807ae4942"}
+{"ts":"2026-12-21T01:18:07.177Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"bb17bfd577"}
+{"ts":"2026-12-21T01:18:07.179Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c7b14093b4"}
+{"ts":"2026-12-21T01:18:07.182Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c8ef32dd2c"}
+{"ts":"2026-12-21T01:18:07.185Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"db94e45834"}
+{"ts":"2026-12-21T01:18:07.187Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df8461f684"}
+{"ts":"2026-12-21T01:18:07.190Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e403e6783c"}
+{"ts":"2026-12-21T01:18:07.192Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"ea52a4bee2"}
+{"ts":"2026-12-21T01:18:07.195Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"eb752b33b7"}
+{"ts":"2026-12-21T01:18:07.198Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"ed7fdf6b4d"}
+{"ts":"2026-12-21T01:18:07.200Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"f3c979d158"}
+{"ts":"2026-12-21T01:18:07.203Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"f7dd60e032"}
+{"ts":"2026-12-21T01:18:17.526Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0484579cb4"}
+{"ts":"2026-12-21T01:18:17.533Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"04c53b37c5"}
+{"ts":"2026-12-21T01:18:17.536Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0a95ab5373"}
+{"ts":"2026-12-21T01:18:17.539Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0b369f571b"}
+{"ts":"2026-12-21T01:18:17.541Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"0dadacf4cc"}
+{"ts":"2026-12-21T01:18:17.544Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"2003e6e76d"}
+{"ts":"2026-12-21T01:18:17.547Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36544e532c"}
+{"ts":"2026-12-21T01:18:17.550Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"36a241bc5f"}
+{"ts":"2026-12-21T01:18:17.552Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"39bc651321"}
+{"ts":"2026-12-21T01:18:17.555Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"40d2bd24fb"}
+{"ts":"2026-12-21T01:18:17.557Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"47973cd2ad"}
+{"ts":"2026-12-21T01:18:17.560Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"493cb3eadb"}
+{"ts":"2026-12-21T01:18:17.563Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"49b0e1a430"}
+{"ts":"2026-12-21T01:18:17.565Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"4db01f7ec8"}
+{"ts":"2026-12-21T01:18:17.568Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5ab62faf60"}
+{"ts":"2026-12-21T01:18:17.570Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"5dd89d9b3e"}
+{"ts":"2026-12-21T01:18:17.573Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6484f52be7"}
+{"ts":"2026-12-21T01:18:17.576Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"658d8550d6"}
+{"ts":"2026-12-21T01:18:17.578Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"6b261adbc3"}
+{"ts":"2026-12-21T01:18:17.581Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"72166fe1a1"}
+{"ts":"2026-12-21T01:18:17.583Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"79620298e6"}
+{"ts":"2026-12-21T01:18:17.585Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"800d4ae7ac"}
+{"ts":"2026-12-21T01:18:17.588Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"82cc622a0d"}
+{"ts":"2026-12-21T01:18:17.590Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"885c601a66"}
+{"ts":"2026-12-21T01:18:17.593Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"8f8a0fd0dc"}
+{"ts":"2026-12-21T01:18:17.595Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"9391c342d5"}
+{"ts":"2026-12-21T01:18:17.597Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"aea1bae6b6"}
+{"ts":"2026-12-21T01:18:17.600Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"b55fad7ee5"}
+{"ts":"2026-12-21T01:18:17.602Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"c8b5115906"}
+{"ts":"2026-12-21T01:18:17.609Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"d9ad904975"}
+{"ts":"2026-12-21T01:18:17.612Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"daf9632ce5"}
+{"ts":"2026-12-21T01:18:17.614Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"e804f1d9f0"}
+{"ts":"2026-12-21T01:18:17.617Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"eb66fd0ab6"}
+{"ts":"2026-12-21T01:18:17.620Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fad71e95bd"}
+{"ts":"2026-12-21T01:18:17.622Z","agent":"reconcile","kind":"reconcile","detail":"start: not started yet","key":"fde99cb714"}
+{"ts":"2026-12-21T01:18:17.624Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"0579427f24"}
+{"ts":"2026-12-21T01:18:17.627Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"079306f9a3"}
+{"ts":"2026-12-21T01:18:17.629Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1b62d55f88"}
+{"ts":"2026-12-21T01:18:17.632Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1ce61c89ee"}
+{"ts":"2026-12-21T01:18:17.634Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"1d1afdbef0"}
+{"ts":"2026-12-21T01:18:17.637Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"240d609d89"}
+{"ts":"2026-12-21T01:18:17.639Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"305e896ca4"}
+{"ts":"2026-12-21T01:18:17.649Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3298a1fc64"}
+{"ts":"2026-12-21T01:18:17.653Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"3d1bc0eb11"}
+{"ts":"2026-12-21T01:18:17.656Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"41bfb643c5"}
+{"ts":"2026-12-21T01:18:17.659Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"44eda8bd41"}
+{"ts":"2026-12-21T01:18:17.662Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"458b60f276"}
+{"ts":"2026-12-21T01:18:17.665Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"46fa62741b"}
+{"ts":"2026-12-21T01:18:17.668Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"5251eeea6b"}
+{"ts":"2026-12-21T01:18:17.670Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"626257bd08"}
+{"ts":"2026-12-21T01:18:17.673Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"67c304cffc"}
+{"ts":"2026-12-21T01:18:17.675Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"68eda475c6"}
+{"ts":"2026-12-21T01:18:17.678Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7279b0ef2c"}
+{"ts":"2026-12-21T01:18:17.681Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"76415bc4bf"}
+{"ts":"2026-12-21T01:18:17.684Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7954c9e5d6"}
+{"ts":"2026-12-21T01:18:17.687Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"79a928df5b"}
+{"ts":"2026-12-21T01:18:17.689Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7ab2642941"}
+{"ts":"2026-12-21T01:18:17.692Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"7af6e86f1a"}
+{"ts":"2026-12-21T01:18:17.694Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"8ecb6a4039"}
+{"ts":"2026-12-21T01:18:17.697Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"922677f47f"}
+{"ts":"2026-12-21T01:18:17.700Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"9b30ea8954"}
+{"ts":"2026-12-21T01:18:17.702Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a5f89d2bdc"}
+{"ts":"2026-12-21T01:18:17.705Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"a601915d4f"}
+{"ts":"2026-12-21T01:18:17.708Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"affb345bd4"}
+{"ts":"2026-12-21T01:18:17.710Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"b38cc46019"}
+{"ts":"2026-12-21T01:18:17.713Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"beada629b8"}
+{"ts":"2026-12-21T01:18:17.715Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c147b56ad5"}
+{"ts":"2026-12-21T01:18:17.718Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"c4b23c8935"}
+{"ts":"2026-12-21T01:18:17.721Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"cfe14c31a7"}
+{"ts":"2026-12-21T01:18:17.723Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"d44a69bf67"}
+{"ts":"2026-12-21T01:18:17.725Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"d7803a0645"}
+{"ts":"2026-12-21T01:18:17.728Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"dd9842d99d"}
+{"ts":"2026-12-21T01:18:17.731Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df11e446d9"}
+{"ts":"2026-12-21T01:18:17.733Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"df7718b9e2"}
+{"ts":"2026-12-21T01:18:17.736Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e2f0785bcd"}
+{"ts":"2026-12-21T01:18:17.738Z","agent":"reconcile","kind":"reconcile","detail":"skipped (already done, verified on remote)","key":"e93fbd2a91"}
+{"ts":"2026-12-21T01:18:19.944Z","agent":"crew","kind":"measures_start","detail":"target=proofshift reliability_rating=1.0 bugs=0 code_smells=0 cognitive_complexity=1359 security_rating=2.0 ncloc=16125 vulnerabilities=1 sqale_rating=1.0"}
+{"ts":"2026-12-21T01:18:20.283Z","agent":"crew","kind":"measures_start","detail":"target=express reliability_rating=4.0 bugs=10 code_smells=24 cognitive_complexity=847 security_rating=5.0 ncloc=16192 vulnerabilities=39 sqale_rating=1.0"}
+{"ts":"2026-12-21T01:18:20.579Z","agent":"crew","kind":"measures_start","detail":"target=timber reliability_rating=4.0 bugs=6 code_smells=29 cognitive_complexity=6407 security_rating=4.0 ncloc=68983 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-21T01:18:42.938Z","agent":"scout","kind":"error","detail":"proofshift: fetch failed"}
+{"ts":"2026-12-21T01:18:47.574Z","agent":"scout","kind":"scan","detail":"express: 71 issues, 0 queued, 0 refused (refuse_paths), 71 known, 0 without a file at base"}
+{"ts":"2026-12-21T01:18:49.523Z","agent":"scout","key":"db0d2a3a28","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-21T01:18:49.558Z","agent":"scout","key":"2003e6e76d","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"superseded by db0d2a3a28 (file changed since it was queued)"}
+{"ts":"2026-12-21T01:18:49.558Z","agent":"scout","key":"2003e6e76d","kind":"superseded","detail":"superseded by db0d2a3a28 (file changed since it was queued)"}
+{"ts":"2026-12-21T01:18:50.918Z","agent":"scout","kind":"scan","detail":"timber: 52 issues, 1 queued, 0 refused (refuse_paths), 51 known, 0 without a file at base, 1 superseded"}
+{"ts":"2026-12-21T01:18:54.091Z","agent":"triage","kind":"triage","detail":"route=fixer usdMicros=4211 tokens=2979 reason=S8786 is a local, low-risk fix: the `/^_+|_+$/g` trim on line 158 backtracks quadratically on long underscore runs, and it can be replaced with a simple loop or a non-backtracking pattern without changing output, which the lint, test and silhouette-gate checks would confirm.","mode":"model","key":"db0d2a3a28"}
+{"ts":"2026-12-21T01:18:59.187Z","key":"89002a6a99","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:18:59.210Z","key":"89002a6a99","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:18:59.218Z","key":"89002a6a99","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:18:59.232Z","key":"89002a6a99","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:18:59.499Z","key":"89002a6a99","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:19:04.271Z","key":"89002a6a99","kind":"verify","agent":"verifier","detail":"pass: 2/2 commands ok, 0 skipped"}
+{"ts":"2026-12-21T01:19:04.277Z","key":"89002a6a99","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:19:04.283Z","key":"89002a6a99","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:19:11.100Z","key":"89002a6a99","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #3 open for 429362ba"}
+{"ts":"2026-12-21T01:19:11.115Z","key":"89002a6a99","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:19:11.676Z","key":"89002a6a99","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:19:33.850Z","agent":"crew","kind":"error","detail":"workflow failed in SONAR_PENDING; the next run resumes it","key":"89002a6a99"}
+{"ts":"2026-12-21T01:19:39.266Z","key":"3230ea0be5","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:19:39.274Z","key":"3230ea0be5","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:19:39.281Z","key":"3230ea0be5","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:19:39.299Z","key":"3230ea0be5","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:19:40.356Z","key":"3230ea0be5","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:19:40.360Z","key":"3230ea0be5","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:19:40.392Z","key":"3230ea0be5","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:19:40.399Z","key":"3230ea0be5","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:19:40.486Z","key":"3230ea0be5","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:19:40.490Z","key":"3230ea0be5","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:19:40.520Z","key":"3230ea0be5","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:19:40.527Z","key":"3230ea0be5","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:19:40.534Z","key":"3230ea0be5","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:19:40.546Z","key":"3230ea0be5","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:19:40.557Z","key":"3230ea0be5","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:19:40.567Z","key":"3230ea0be5","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:19:40.578Z","key":"3230ea0be5","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:19:45.490Z","key":"fb15d9b937","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:19:45.508Z","key":"fb15d9b937","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:19:45.515Z","key":"fb15d9b937","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:19:45.533Z","key":"fb15d9b937","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:19:46.310Z","key":"fb15d9b937","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:19:46.313Z","key":"fb15d9b937","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:19:46.348Z","key":"fb15d9b937","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:19:46.355Z","key":"fb15d9b937","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:19:46.456Z","key":"fb15d9b937","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:19:46.459Z","key":"fb15d9b937","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:19:46.492Z","key":"fb15d9b937","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:19:46.499Z","key":"fb15d9b937","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:19:46.505Z","key":"fb15d9b937","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:19:46.514Z","key":"fb15d9b937","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:19:46.523Z","key":"fb15d9b937","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:19:46.533Z","key":"fb15d9b937","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:19:46.543Z","key":"fb15d9b937","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:19:53.835Z","key":"e6e5742cf2","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:19:53.898Z","key":"e6e5742cf2","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:19:53.925Z","key":"e6e5742cf2","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:19:54.020Z","key":"e6e5742cf2","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:19:55.080Z","agent":"crew","kind":"error","detail":"workflow failed in TIRION_RUNNING; the next run resumes it","key":"e6e5742cf2"}
+{"ts":"2026-12-21T01:20:00.142Z","key":"fc11af1241","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:00.164Z","key":"fc11af1241","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:00.169Z","key":"fc11af1241","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:00.184Z","key":"fc11af1241","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:00.515Z","key":"fc11af1241","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:00.519Z","key":"fc11af1241","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:00.547Z","key":"fc11af1241","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:00.553Z","key":"fc11af1241","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:00.643Z","key":"fc11af1241","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:00.649Z","key":"fc11af1241","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:00.676Z","key":"fc11af1241","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:00.690Z","key":"fc11af1241","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:00.699Z","key":"fc11af1241","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:00.710Z","key":"fc11af1241","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:00.723Z","key":"fc11af1241","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:00.735Z","key":"fc11af1241","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:00.746Z","key":"fc11af1241","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:06.317Z","key":"a5eb12d867","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:06.330Z","key":"a5eb12d867","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:06.337Z","key":"a5eb12d867","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:06.359Z","key":"a5eb12d867","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:08.391Z","key":"a5eb12d867","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:08.394Z","key":"a5eb12d867","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:08.429Z","key":"a5eb12d867","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:08.435Z","key":"a5eb12d867","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:08.497Z","key":"a5eb12d867","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:08.501Z","key":"a5eb12d867","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:08.526Z","key":"a5eb12d867","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:08.533Z","key":"a5eb12d867","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:08.539Z","key":"a5eb12d867","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:08.549Z","key":"a5eb12d867","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:08.558Z","key":"a5eb12d867","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:08.568Z","key":"a5eb12d867","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:08.577Z","key":"a5eb12d867","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:13.129Z","key":"4df4100ae5","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:13.153Z","key":"4df4100ae5","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:13.161Z","key":"4df4100ae5","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:13.190Z","key":"4df4100ae5","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:14.011Z","key":"4df4100ae5","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:14.039Z","key":"4df4100ae5","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:14.070Z","key":"4df4100ae5","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:14.077Z","key":"4df4100ae5","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:14.152Z","key":"4df4100ae5","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:14.155Z","key":"4df4100ae5","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:14.188Z","key":"4df4100ae5","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:14.195Z","key":"4df4100ae5","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:14.203Z","key":"4df4100ae5","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:14.214Z","key":"4df4100ae5","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:14.225Z","key":"4df4100ae5","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:14.236Z","key":"4df4100ae5","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:14.246Z","key":"4df4100ae5","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:18.513Z","key":"d7b1e759d9","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:18.538Z","key":"d7b1e759d9","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:18.544Z","key":"d7b1e759d9","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:18.559Z","key":"d7b1e759d9","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:18.894Z","key":"d7b1e759d9","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:18.898Z","key":"d7b1e759d9","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:18.928Z","key":"d7b1e759d9","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:18.934Z","key":"d7b1e759d9","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:18.997Z","key":"d7b1e759d9","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:19.000Z","key":"d7b1e759d9","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:19.028Z","key":"d7b1e759d9","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:19.034Z","key":"d7b1e759d9","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:19.040Z","key":"d7b1e759d9","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:19.049Z","key":"d7b1e759d9","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:19.060Z","key":"d7b1e759d9","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:19.069Z","key":"d7b1e759d9","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:19.078Z","key":"d7b1e759d9","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:23.562Z","key":"5d1c47de72","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:23.722Z","key":"5d1c47de72","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:23.730Z","key":"5d1c47de72","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:23.768Z","key":"5d1c47de72","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:24.808Z","agent":"crew","kind":"error","detail":"workflow failed in TIRION_RUNNING; the next run resumes it","key":"5d1c47de72"}
+{"ts":"2026-12-21T01:20:25.877Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"7002d0bef0"}
+{"ts":"2026-12-21T01:20:31.845Z","key":"7002d0bef0","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:31.878Z","key":"7002d0bef0","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:31.885Z","key":"7002d0bef0","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:31.905Z","key":"7002d0bef0","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:32.941Z","agent":"crew","kind":"error","detail":"workflow failed in TIRION_RUNNING; the next run resumes it","key":"7002d0bef0"}
+{"ts":"2026-12-21T01:20:34.034Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"f9f5e65ec1"}
+{"ts":"2026-12-21T01:20:39.136Z","key":"f9f5e65ec1","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:39.144Z","key":"f9f5e65ec1","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:39.150Z","key":"f9f5e65ec1","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:39.169Z","key":"f9f5e65ec1","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:40.152Z","key":"f9f5e65ec1","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:40.158Z","key":"f9f5e65ec1","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:40.197Z","key":"f9f5e65ec1","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:40.203Z","key":"f9f5e65ec1","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:40.267Z","key":"f9f5e65ec1","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:40.270Z","key":"f9f5e65ec1","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:40.292Z","key":"f9f5e65ec1","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:40.300Z","key":"f9f5e65ec1","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:40.307Z","key":"f9f5e65ec1","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:40.316Z","key":"f9f5e65ec1","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:40.326Z","key":"f9f5e65ec1","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:40.335Z","key":"f9f5e65ec1","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:40.345Z","key":"f9f5e65ec1","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:44.531Z","key":"59fcb25e3a","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:44.604Z","key":"59fcb25e3a","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:44.617Z","key":"59fcb25e3a","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:44.645Z","key":"59fcb25e3a","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:45.677Z","agent":"crew","kind":"error","detail":"workflow failed in TIRION_RUNNING; the next run resumes it","key":"59fcb25e3a"}
+{"ts":"2026-12-21T01:20:50.562Z","key":"d9b2d12ce6","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:50.585Z","key":"d9b2d12ce6","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:50.592Z","key":"d9b2d12ce6","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:50.607Z","key":"d9b2d12ce6","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:50.960Z","key":"d9b2d12ce6","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:50.963Z","key":"d9b2d12ce6","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:51.003Z","key":"d9b2d12ce6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:51.010Z","key":"d9b2d12ce6","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:51.095Z","key":"d9b2d12ce6","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:51.099Z","key":"d9b2d12ce6","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:51.129Z","key":"d9b2d12ce6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:51.135Z","key":"d9b2d12ce6","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:51.142Z","key":"d9b2d12ce6","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:51.150Z","key":"d9b2d12ce6","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:51.159Z","key":"d9b2d12ce6","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:51.168Z","key":"d9b2d12ce6","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:51.177Z","key":"d9b2d12ce6","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:55.285Z","key":"d8352ac67b","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:55.305Z","key":"d8352ac67b","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:55.311Z","key":"d8352ac67b","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:55.327Z","key":"d8352ac67b","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:20:55.650Z","key":"d8352ac67b","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:55.652Z","key":"d8352ac67b","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:55.682Z","key":"d8352ac67b","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:55.687Z","key":"d8352ac67b","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:20:55.765Z","key":"d8352ac67b","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:20:55.768Z","key":"d8352ac67b","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:20:55.814Z","key":"d8352ac67b","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:20:55.820Z","key":"d8352ac67b","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:20:55.826Z","key":"d8352ac67b","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:20:55.836Z","key":"d8352ac67b","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:20:55.845Z","key":"d8352ac67b","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:20:55.853Z","key":"d8352ac67b","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:20:55.862Z","key":"d8352ac67b","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:20:59.808Z","key":"2ef16389fe","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:20:59.835Z","key":"2ef16389fe","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:20:59.841Z","key":"2ef16389fe","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:20:59.857Z","key":"2ef16389fe","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:00.174Z","key":"2ef16389fe","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:00.177Z","key":"2ef16389fe","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:00.204Z","key":"2ef16389fe","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:00.211Z","key":"2ef16389fe","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:00.278Z","key":"2ef16389fe","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:00.281Z","key":"2ef16389fe","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:00.304Z","key":"2ef16389fe","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:00.309Z","key":"2ef16389fe","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:00.315Z","key":"2ef16389fe","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:00.323Z","key":"2ef16389fe","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:00.331Z","key":"2ef16389fe","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:00.340Z","key":"2ef16389fe","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:00.348Z","key":"2ef16389fe","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:04.886Z","key":"39b0d58bac","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:04.917Z","key":"39b0d58bac","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:04.924Z","key":"39b0d58bac","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:04.941Z","key":"39b0d58bac","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:07.086Z","key":"39b0d58bac","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:07.091Z","key":"39b0d58bac","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:07.123Z","key":"39b0d58bac","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:07.129Z","key":"39b0d58bac","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:07.202Z","key":"39b0d58bac","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:07.206Z","key":"39b0d58bac","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:07.233Z","key":"39b0d58bac","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:07.240Z","key":"39b0d58bac","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:07.247Z","key":"39b0d58bac","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:07.257Z","key":"39b0d58bac","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:07.266Z","key":"39b0d58bac","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:07.276Z","key":"39b0d58bac","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:07.286Z","key":"39b0d58bac","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:11.537Z","key":"fe5d384e5c","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:11.566Z","key":"fe5d384e5c","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:11.573Z","key":"fe5d384e5c","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:11.602Z","key":"fe5d384e5c","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:12.745Z","key":"fe5d384e5c","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:12.748Z","key":"fe5d384e5c","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:12.779Z","key":"fe5d384e5c","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:12.785Z","key":"fe5d384e5c","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:12.875Z","key":"fe5d384e5c","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:12.878Z","key":"fe5d384e5c","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:12.904Z","key":"fe5d384e5c","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:12.910Z","key":"fe5d384e5c","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:12.917Z","key":"fe5d384e5c","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:12.927Z","key":"fe5d384e5c","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:12.938Z","key":"fe5d384e5c","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:12.949Z","key":"fe5d384e5c","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:12.958Z","key":"fe5d384e5c","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:17.278Z","key":"4eac544951","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:17.301Z","key":"4eac544951","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:17.307Z","key":"4eac544951","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:17.324Z","key":"4eac544951","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:18.435Z","key":"4eac544951","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:18.438Z","key":"4eac544951","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:18.469Z","key":"4eac544951","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:18.475Z","key":"4eac544951","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:18.556Z","key":"4eac544951","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:18.564Z","key":"4eac544951","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:18.590Z","key":"4eac544951","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:18.596Z","key":"4eac544951","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:18.603Z","key":"4eac544951","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:18.611Z","key":"4eac544951","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:18.622Z","key":"4eac544951","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:18.633Z","key":"4eac544951","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:18.644Z","key":"4eac544951","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:22.996Z","key":"970d7bf93f","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:23.027Z","key":"970d7bf93f","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:23.034Z","key":"970d7bf93f","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:23.055Z","key":"970d7bf93f","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:24.580Z","key":"970d7bf93f","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:24.583Z","key":"970d7bf93f","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:24.621Z","key":"970d7bf93f","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:24.627Z","key":"970d7bf93f","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:24.721Z","key":"970d7bf93f","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:24.724Z","key":"970d7bf93f","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:24.752Z","key":"970d7bf93f","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:24.757Z","key":"970d7bf93f","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:24.763Z","key":"970d7bf93f","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:24.772Z","key":"970d7bf93f","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:24.780Z","key":"970d7bf93f","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:24.789Z","key":"970d7bf93f","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:24.805Z","key":"970d7bf93f","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:28.640Z","key":"9818cef544","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:28.681Z","key":"9818cef544","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:28.686Z","key":"9818cef544","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:28.699Z","key":"9818cef544","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:29.024Z","key":"9818cef544","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:29.028Z","key":"9818cef544","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:29.094Z","key":"9818cef544","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:29.109Z","key":"9818cef544","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:29.203Z","key":"9818cef544","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:29.206Z","key":"9818cef544","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:29.235Z","key":"9818cef544","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:29.241Z","key":"9818cef544","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:29.247Z","key":"9818cef544","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:29.255Z","key":"9818cef544","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:29.264Z","key":"9818cef544","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:29.272Z","key":"9818cef544","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:29.280Z","key":"9818cef544","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:33.169Z","key":"c9cec5e72f","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:33.200Z","key":"c9cec5e72f","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:33.205Z","key":"c9cec5e72f","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:33.223Z","key":"c9cec5e72f","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:33.546Z","key":"c9cec5e72f","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:33.549Z","key":"c9cec5e72f","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:33.594Z","key":"c9cec5e72f","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:33.600Z","key":"c9cec5e72f","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:33.665Z","key":"c9cec5e72f","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:33.670Z","key":"c9cec5e72f","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:33.708Z","key":"c9cec5e72f","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:33.714Z","key":"c9cec5e72f","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:33.720Z","key":"c9cec5e72f","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:33.728Z","key":"c9cec5e72f","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:33.737Z","key":"c9cec5e72f","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:33.746Z","key":"c9cec5e72f","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:33.754Z","key":"c9cec5e72f","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:37.736Z","key":"e541d0cd12","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:37.767Z","key":"e541d0cd12","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:37.774Z","key":"e541d0cd12","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:37.789Z","key":"e541d0cd12","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:38.110Z","key":"e541d0cd12","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:38.114Z","key":"e541d0cd12","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:38.143Z","key":"e541d0cd12","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:38.148Z","key":"e541d0cd12","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:38.234Z","key":"e541d0cd12","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:38.238Z","key":"e541d0cd12","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:38.265Z","key":"e541d0cd12","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:38.270Z","key":"e541d0cd12","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:38.276Z","key":"e541d0cd12","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:38.285Z","key":"e541d0cd12","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:38.293Z","key":"e541d0cd12","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:38.302Z","key":"e541d0cd12","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:38.309Z","key":"e541d0cd12","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:42.293Z","key":"0339310942","kind":"setup","agent":"fixer","detail":"1 setup command(s) ok"}
+{"ts":"2026-12-21T01:21:42.315Z","key":"0339310942","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:21:42.321Z","key":"0339310942","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:21:42.340Z","key":"0339310942","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:21:42.686Z","key":"0339310942","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:42.690Z","key":"0339310942","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:42.719Z","key":"0339310942","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:42.725Z","key":"0339310942","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:21:42.812Z","key":"0339310942","kind":"warning","agent":"fixer","detail":"tirion: no result file (cost unknown)"}
+{"ts":"2026-12-21T01:21:42.815Z","key":"0339310942","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=unknown (the budget counts $0.25 for this run)"}
+{"ts":"2026-12-21T01:21:42.840Z","key":"0339310942","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with attempt_failed (exit 1) and left no change."}
+{"ts":"2026-12-21T01:21:42.846Z","key":"0339310942","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:21:42.851Z","key":"0339310942","kind":"step","agent":"workflow","detail":"fix finished in REFUSED"}
+{"ts":"2026-12-21T01:21:42.859Z","key":"0339310942","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:21:42.868Z","key":"0339310942","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:21:42.876Z","key":"0339310942","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:21:42.884Z","key":"0339310942","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:21:43.879Z","key":"79620298e6","kind":"base","agent":"fixer","detail":"base moved to b28d7433 before work started"}
+{"ts":"2026-12-21T01:22:17.123Z","key":"79620298e6","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:22:17.143Z","key":"79620298e6","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:22:17.150Z","key":"79620298e6","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:22:17.166Z","key":"79620298e6","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:22:42.015Z","key":"79620298e6","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=63498"}
+{"ts":"2026-12-21T01:22:42.090Z","key":"79620298e6","kind":"commit","agent":"fixer","detail":"committed 3713ddd6 tirion_self=ok"}
+{"ts":"2026-12-21T01:22:42.128Z","key":"79620298e6","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:23:42.506Z","key":"79620298e6","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:23:42.513Z","key":"79620298e6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:23:42.520Z","key":"79620298e6","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:23:49.587Z","key":"79620298e6","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #18 open for 3713ddd6"}
+{"ts":"2026-12-21T01:23:49.594Z","key":"79620298e6","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:23:50.192Z","key":"79620298e6","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:24:34.689Z","key":"79620298e6","kind":"gate","agent":"verifier","detail":"pr=18 status=OK failed=none"}
+{"ts":"2026-12-21T01:24:35.203Z","key":"79620298e6","kind":"complexity","agent":"verifier","detail":"pr=18 file=orchestrator/src/research/fetch-proof.ts base=16 head=20"}
+{"ts":"2026-12-21T01:24:35.220Z","key":"79620298e6","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 3713ddd6"}
+{"ts":"2026-12-21T01:24:35.228Z","key":"79620298e6","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:24:42.564Z","key":"79620298e6","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #18 merged"}
+{"ts":"2026-12-21T01:24:42.571Z","key":"79620298e6","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:24:43.660Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"0484579cb4"}
+{"ts":"2026-12-21T01:24:45.925Z","key":"0484579cb4","kind":"base","agent":"fixer","detail":"base moved to de7ef21c before work started"}
+{"ts":"2026-12-21T01:25:18.311Z","key":"0484579cb4","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:25:18.326Z","key":"0484579cb4","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:25:18.336Z","key":"0484579cb4","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:25:18.351Z","key":"0484579cb4","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:26:08.872Z","key":"0484579cb4","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=57292"}
+{"ts":"2026-12-21T01:26:08.985Z","key":"0484579cb4","kind":"commit","agent":"fixer","detail":"committed 5704ce14 tirion_self=ok"}
+{"ts":"2026-12-21T01:26:09.021Z","key":"0484579cb4","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:27:06.200Z","key":"0484579cb4","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:27:06.207Z","key":"0484579cb4","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:27:06.214Z","key":"0484579cb4","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:27:13.762Z","key":"0484579cb4","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #19 open for 5704ce14"}
+{"ts":"2026-12-21T01:27:13.769Z","key":"0484579cb4","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:27:14.391Z","key":"0484579cb4","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:27:57.325Z","key":"0484579cb4","kind":"gate","agent":"verifier","detail":"pr=19 status=OK failed=none"}
+{"ts":"2026-12-21T01:27:57.797Z","key":"0484579cb4","kind":"complexity","agent":"verifier","detail":"pr=19 file=orchestrator/src/research/pipeline.ts base=61 head=61"}
+{"ts":"2026-12-21T01:27:57.807Z","key":"0484579cb4","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 5704ce14"}
+{"ts":"2026-12-21T01:27:57.836Z","key":"0484579cb4","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:28:04.937Z","key":"0484579cb4","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #19 merged"}
+{"ts":"2026-12-21T01:28:04.944Z","key":"0484579cb4","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:28:06.683Z","key":"800d4ae7ac","kind":"base","agent":"fixer","detail":"base moved to 9b70a7a7 before work started"}
+{"ts":"2026-12-21T01:28:44.461Z","key":"800d4ae7ac","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:28:44.476Z","key":"800d4ae7ac","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:28:44.482Z","key":"800d4ae7ac","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:28:44.501Z","key":"800d4ae7ac","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:29:16.776Z","key":"800d4ae7ac","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=44089"}
+{"ts":"2026-12-21T01:29:16.843Z","key":"800d4ae7ac","kind":"commit","agent":"fixer","detail":"committed ef537639 tirion_self=ok"}
+{"ts":"2026-12-21T01:29:16.868Z","key":"800d4ae7ac","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:30:13.793Z","key":"800d4ae7ac","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:30:13.799Z","key":"800d4ae7ac","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:30:13.810Z","key":"800d4ae7ac","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:30:21.109Z","key":"800d4ae7ac","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #20 open for ef537639"}
+{"ts":"2026-12-21T01:30:21.117Z","key":"800d4ae7ac","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:30:21.682Z","key":"800d4ae7ac","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:31:25.615Z","key":"800d4ae7ac","kind":"gate","agent":"verifier","detail":"pr=20 status=OK failed=none"}
+{"ts":"2026-12-21T01:31:26.058Z","key":"800d4ae7ac","kind":"complexity","agent":"verifier","detail":"pr=20 file=orchestrator/src/research/pipeline.ts base=61 head=61"}
+{"ts":"2026-12-21T01:31:26.069Z","key":"800d4ae7ac","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for ef537639"}
+{"ts":"2026-12-21T01:31:26.075Z","key":"800d4ae7ac","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:31:33.188Z","key":"800d4ae7ac","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #20 merged"}
+{"ts":"2026-12-21T01:31:33.195Z","key":"800d4ae7ac","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:31:34.841Z","key":"c8b5115906","kind":"base","agent":"fixer","detail":"base moved to 037da8f2 before work started"}
+{"ts":"2026-12-21T01:32:10.964Z","key":"c8b5115906","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:32:10.978Z","key":"c8b5115906","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:32:10.986Z","key":"c8b5115906","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:32:11.073Z","key":"c8b5115906","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:32:12.483Z","agent":"crew","kind":"error","detail":"workflow failed in TIRION_RUNNING; the next run resumes it","key":"c8b5115906"}
+{"ts":"2026-12-21T01:32:13.887Z","key":"fad71e95bd","kind":"base","agent":"fixer","detail":"base moved to 037da8f2 before work started"}
+{"ts":"2026-12-21T01:33:02.361Z","key":"fad71e95bd","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:33:02.403Z","key":"fad71e95bd","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:33:02.411Z","key":"fad71e95bd","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:33:02.430Z","key":"fad71e95bd","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:33:50.041Z","key":"fad71e95bd","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=49865"}
+{"ts":"2026-12-21T01:33:50.110Z","key":"fad71e95bd","kind":"commit","agent":"fixer","detail":"committed c7d42df7 tirion_self=ok"}
+{"ts":"2026-12-21T01:33:50.134Z","key":"fad71e95bd","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:34:46.268Z","key":"fad71e95bd","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:34:46.276Z","key":"fad71e95bd","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:34:46.285Z","key":"fad71e95bd","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:34:53.349Z","key":"fad71e95bd","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #21 open for c7d42df7"}
+{"ts":"2026-12-21T01:34:53.356Z","key":"fad71e95bd","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:34:54.372Z","key":"fad71e95bd","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:35:38.025Z","key":"fad71e95bd","kind":"gate","agent":"verifier","detail":"pr=21 status=OK failed=none"}
+{"ts":"2026-12-21T01:35:38.505Z","key":"fad71e95bd","kind":"complexity","agent":"verifier","detail":"pr=21 file=orchestrator/src/research/router.ts base=78 head=78"}
+{"ts":"2026-12-21T01:35:38.516Z","key":"fad71e95bd","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for c7d42df7"}
+{"ts":"2026-12-21T01:35:38.523Z","key":"fad71e95bd","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:35:45.379Z","key":"fad71e95bd","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #21 merged"}
+{"ts":"2026-12-21T01:35:45.386Z","key":"fad71e95bd","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:35:47.217Z","key":"0a95ab5373","kind":"base","agent":"fixer","detail":"base moved to c0eb79f1 before work started"}
+{"ts":"2026-12-21T01:36:21.845Z","key":"0a95ab5373","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:36:21.863Z","key":"0a95ab5373","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:36:21.871Z","key":"0a95ab5373","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:36:21.887Z","key":"0a95ab5373","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:36:46.756Z","key":"0a95ab5373","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=35393"}
+{"ts":"2026-12-21T01:36:46.793Z","key":"0a95ab5373","kind":"commit","agent":"fixer","detail":"committed 01b27dbf tirion_self=ok"}
+{"ts":"2026-12-21T01:36:46.815Z","key":"0a95ab5373","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:37:45.659Z","key":"0a95ab5373","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:37:45.664Z","key":"0a95ab5373","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:37:45.670Z","key":"0a95ab5373","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:37:54.969Z","key":"0a95ab5373","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #22 open for 01b27dbf"}
+{"ts":"2026-12-21T01:37:55.012Z","key":"0a95ab5373","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:37:56.126Z","key":"0a95ab5373","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:37:57.427Z","agent":"crew","kind":"error","detail":"workflow failed in SONAR_PENDING; the next run resumes it","key":"0a95ab5373"}
+{"ts":"2026-12-21T01:37:58.485Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"4db01f7ec8"}
+{"ts":"2026-12-21T01:37:59.543Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"4db01f7ec8"}
+{"ts":"2026-12-21T01:38:00.607Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"eb66fd0ab6"}
+{"ts":"2026-12-21T01:38:02.402Z","key":"eb66fd0ab6","kind":"base","agent":"fixer","detail":"base moved to c0eb79f1 before work started"}
+{"ts":"2026-12-21T01:38:39.022Z","key":"eb66fd0ab6","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:38:39.038Z","key":"eb66fd0ab6","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:38:39.048Z","key":"eb66fd0ab6","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:38:39.095Z","key":"eb66fd0ab6","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:39:12.482Z","key":"eb66fd0ab6","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=47192"}
+{"ts":"2026-12-21T01:39:12.553Z","key":"eb66fd0ab6","kind":"commit","agent":"fixer","detail":"committed 63d950ea tirion_self=ok"}
+{"ts":"2026-12-21T01:39:12.581Z","key":"eb66fd0ab6","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:40:03.691Z","key":"eb66fd0ab6","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:40:03.697Z","key":"eb66fd0ab6","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:40:03.702Z","key":"eb66fd0ab6","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:40:12.148Z","key":"eb66fd0ab6","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #23 open for 63d950ea"}
+{"ts":"2026-12-21T01:40:12.157Z","key":"eb66fd0ab6","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:40:12.818Z","key":"eb66fd0ab6","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:40:35.724Z","agent":"crew","kind":"error","detail":"workflow failed in SONAR_PENDING; the next run resumes it","key":"eb66fd0ab6"}
+{"ts":"2026-12-21T01:40:37.173Z","key":"5dd89d9b3e","kind":"base","agent":"fixer","detail":"base moved to c0eb79f1 before work started"}
+{"ts":"2026-12-21T01:41:10.241Z","key":"5dd89d9b3e","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:41:10.260Z","key":"5dd89d9b3e","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:41:10.266Z","key":"5dd89d9b3e","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:41:10.279Z","key":"5dd89d9b3e","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:41:43.967Z","key":"5dd89d9b3e","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=48394"}
+{"ts":"2026-12-21T01:41:44.002Z","key":"5dd89d9b3e","kind":"commit","agent":"fixer","detail":"committed a1bddcac tirion_self=ok"}
+{"ts":"2026-12-21T01:41:44.024Z","key":"5dd89d9b3e","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:42:36.654Z","key":"5dd89d9b3e","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:42:36.661Z","key":"5dd89d9b3e","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:42:36.668Z","key":"5dd89d9b3e","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:42:44.283Z","key":"5dd89d9b3e","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #24 open for a1bddcac"}
+{"ts":"2026-12-21T01:42:44.292Z","key":"5dd89d9b3e","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:42:44.873Z","key":"5dd89d9b3e","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:44:09.905Z","key":"5dd89d9b3e","kind":"gate","agent":"verifier","detail":"pr=24 status=OK failed=none"}
+{"ts":"2026-12-21T01:44:10.497Z","key":"5dd89d9b3e","kind":"complexity","agent":"verifier","detail":"pr=24 file=orchestrator/src/research/stage0-runner.ts base=71 head=71"}
+{"ts":"2026-12-21T01:44:10.508Z","key":"5dd89d9b3e","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for a1bddcac"}
+{"ts":"2026-12-21T01:44:10.516Z","key":"5dd89d9b3e","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:44:17.618Z","key":"5dd89d9b3e","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #24 merged"}
+{"ts":"2026-12-21T01:44:17.665Z","key":"5dd89d9b3e","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:44:19.138Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"daf9632ce5"}
+{"ts":"2026-12-21T01:44:20.927Z","key":"daf9632ce5","kind":"base","agent":"fixer","detail":"base moved to 844b8f8f before work started"}
+{"ts":"2026-12-21T01:44:57.595Z","key":"daf9632ce5","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:44:57.619Z","key":"daf9632ce5","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:44:57.635Z","key":"daf9632ce5","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:44:57.651Z","key":"daf9632ce5","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:45:50.694Z","key":"daf9632ce5","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=63287"}
+{"ts":"2026-12-21T01:45:50.804Z","key":"daf9632ce5","kind":"commit","agent":"fixer","detail":"committed 6876895a tirion_self=ok"}
+{"ts":"2026-12-21T01:45:50.836Z","key":"daf9632ce5","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:46:50.166Z","key":"daf9632ce5","kind":"verify","agent":"verifier","detail":"fail: 5/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:46:50.200Z","key":"daf9632ce5","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"behavior gate failed: cd orchestrator && npm run lint && npm test"}
+{"ts":"2026-12-21T01:46:50.207Z","key":"daf9632ce5","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:47:15.645Z","key":"daf9632ce5","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=98490"}
+{"ts":"2026-12-21T01:47:15.724Z","key":"daf9632ce5","kind":"commit","agent":"fixer","detail":"committed f3fdbc3c tirion_self=ok"}
+{"ts":"2026-12-21T01:48:09.607Z","key":"daf9632ce5","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:48:09.812Z","key":"daf9632ce5","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:48:09.888Z","key":"daf9632ce5","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:48:18.483Z","key":"daf9632ce5","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #25 open for f3fdbc3c"}
+{"ts":"2026-12-21T01:48:18.496Z","key":"daf9632ce5","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:48:19.140Z","key":"daf9632ce5","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:49:44.055Z","key":"daf9632ce5","kind":"gate","agent":"verifier","detail":"pr=25 status=OK failed=none"}
+{"ts":"2026-12-21T01:49:44.600Z","key":"daf9632ce5","kind":"complexity","agent":"verifier","detail":"pr=25 file=orchestrator/src/research/stage0-runner.ts base=71 head=71"}
+{"ts":"2026-12-21T01:49:44.610Z","key":"daf9632ce5","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for f3fdbc3c"}
+{"ts":"2026-12-21T01:49:44.620Z","key":"daf9632ce5","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:49:52.386Z","key":"daf9632ce5","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #25 merged"}
+{"ts":"2026-12-21T01:49:52.395Z","key":"daf9632ce5","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:49:55.096Z","agent":"scout","kind":"error","detail":"proofshift: fetch failed"}
+{"ts":"2026-12-21T01:49:59.977Z","agent":"scout","kind":"scan","detail":"express: 71 issues, 0 queued, 0 refused (refuse_paths), 71 known, 0 without a file at base"}
+{"ts":"2026-12-21T01:51:27.789Z","agent":"scout","key":"64692a5927","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-21T01:51:27.849Z","agent":"scout","key":"60b9c53c5c","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-21T01:51:27.894Z","agent":"scout","key":"4db01f7ec8","from":"QUEUED","to":"REFUSED","kind":"transition","detail":"superseded by 60b9c53c5c (file changed since it was queued)"}
+{"ts":"2026-12-21T01:51:27.894Z","agent":"scout","key":"4db01f7ec8","kind":"superseded","detail":"superseded by 60b9c53c5c (file changed since it was queued)"}
+{"ts":"2026-12-21T01:51:27.918Z","agent":"scout","key":"b4c8ae033b","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-21T01:51:28.030Z","agent":"scout","key":"36932dab79","kind":"queued","detail":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."}
+{"ts":"2026-12-21T01:51:30.837Z","agent":"scout","key":"0a95ab5373","from":"SONAR_PENDING","to":"REFUSED","kind":"transition","detail":"superseded by 36932dab79 (file changed since it was queued)"}
+{"ts":"2026-12-21T01:51:30.837Z","agent":"scout","key":"0a95ab5373","kind":"superseded","detail":"superseded by 36932dab79 (file changed since it was queued)"}
+{"ts":"2026-12-21T01:51:32.160Z","agent":"scout","kind":"scan","detail":"timber: 47 issues, 4 queued, 0 refused (refuse_paths), 43 known, 0 without a file at base, 2 superseded"}
+{"ts":"2026-12-21T01:51:36.724Z","agent":"triage","kind":"triage","detail":"route=fixer usdMicros=5759 tokens=3259 reason=This is a small, local regex simplification in one line (S8786 on line 385, for example replacing the `[^\\S\\n]` classes with an equivalent simpler class), and the listed lint, typecheck, and test suites would catch any change in how sources.yaml ids are parsed.","mode":"model","key":"64692a5927"}
+{"ts":"2026-12-21T01:51:40.206Z","agent":"triage","kind":"triage","detail":"route=fixer usdMicros=5454 tokens=3190 reason=The fix is local: in the urlMatch regex on line 386, `\\s*` before `(.+)` overlaps with `.+` on spaces, causing the quadratic backtracking. Replacing `\\s*` with `[^\\S\\n]*` keeps the same matches, and the listed lint, typecheck and test checks would catch any behavior change.","mode":"model","key":"b4c8ae033b"}
+{"ts":"2026-12-21T01:51:42.861Z","agent":"triage","kind":"triage","detail":"route=fixer usdMicros=4390 tokens=2814 reason=The change is a small, local regex simplification: line 143 already collapses non-alphanumeric runs into a single dash, so `/-+$/g` can only match one trailing dash and `/-$/` is behavior-equivalent, with the listed lint, typecheck and test checks catching any regression.","mode":"model","key":"36932dab79"}
+{"ts":"2026-12-21T01:51:45.325Z","agent":"triage","kind":"triage","detail":"route=fixer usdMicros=4890 tokens=3006 reason=The fix is a single local regex simplification in parseCuratedSources (removing overlapping \\s* quantifiers around the optional dash group), with no API or behavior change intended, and the listed lint, typecheck, test and silhouette-gate checks would catch any regression.","mode":"model","key":"60b9c53c5c"}
+{"ts":"2026-12-21T01:52:22.253Z","key":"64692a5927","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:52:22.350Z","key":"64692a5927","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:52:22.363Z","key":"64692a5927","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:52:22.378Z","key":"64692a5927","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:52:59.369Z","key":"64692a5927","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=82640"}
+{"ts":"2026-12-21T01:52:59.410Z","key":"64692a5927","kind":"commit","agent":"fixer","detail":"committed 7b0e7dc0 tirion_self=ok"}
+{"ts":"2026-12-21T01:52:59.438Z","key":"64692a5927","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:53:58.404Z","key":"64692a5927","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:53:58.410Z","key":"64692a5927","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T01:53:58.415Z","key":"64692a5927","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T01:54:06.168Z","key":"64692a5927","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #26 open for 7b0e7dc0"}
+{"ts":"2026-12-21T01:54:06.175Z","key":"64692a5927","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T01:54:06.783Z","key":"64692a5927","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T01:55:10.515Z","key":"64692a5927","kind":"gate","agent":"verifier","detail":"pr=26 status=OK failed=none"}
+{"ts":"2026-12-21T01:55:10.987Z","key":"64692a5927","kind":"complexity","agent":"verifier","detail":"pr=26 file=orchestrator/src/research/pipeline.ts base=61 head=73"}
+{"ts":"2026-12-21T01:55:10.996Z","key":"64692a5927","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 7b0e7dc0"}
+{"ts":"2026-12-21T01:55:11.015Z","key":"64692a5927","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T01:55:18.640Z","key":"64692a5927","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #26 merged"}
+{"ts":"2026-12-21T01:55:18.650Z","key":"64692a5927","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T01:55:20.330Z","key":"b4c8ae033b","kind":"base","agent":"fixer","detail":"base moved to b5818065 before work started"}
+{"ts":"2026-12-21T01:56:16.414Z","key":"b4c8ae033b","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T01:56:16.423Z","key":"b4c8ae033b","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T01:56:16.429Z","key":"b4c8ae033b","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T01:56:16.446Z","key":"b4c8ae033b","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T01:57:04.620Z","key":"b4c8ae033b","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=61172"}
+{"ts":"2026-12-21T01:57:04.812Z","key":"b4c8ae033b","kind":"commit","agent":"fixer","detail":"committed d76021c0 tirion_self=ok"}
+{"ts":"2026-12-21T01:57:05.322Z","key":"b4c8ae033b","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T01:58:51.913Z","key":"b4c8ae033b","kind":"verify","agent":"verifier","detail":"fail: 5/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T01:58:51.958Z","key":"b4c8ae033b","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"behavior gate failed: cd orchestrator && npm run lint && npm test"}
+{"ts":"2026-12-21T01:58:51.997Z","key":"b4c8ae033b","kind":"transition","agent":"fixer","from":"LOCAL_VERIFY_FAILED","to":"TIRION_RUNNING","detail":"retry, attempt 2"}
+{"ts":"2026-12-21T01:59:38.244Z","key":"b4c8ae033b","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=106321"}
+{"ts":"2026-12-21T01:59:38.458Z","key":"b4c8ae033b","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFY_FAILED","detail":"Tirion ended with ok (exit 0) and left no change."}
+{"ts":"2026-12-21T01:59:38.711Z","key":"b4c8ae033b","kind":"transition","agent":"verifier","from":"LOCAL_VERIFY_FAILED","to":"REFUSED","detail":"retries exhausted"}
+{"ts":"2026-12-21T01:59:38.878Z","key":"b4c8ae033b","kind":"step","agent":"workflow","detail":"verify finished in REFUSED"}
+{"ts":"2026-12-21T01:59:39.120Z","key":"b4c8ae033b","kind":"step","agent":"workflow","detail":"pr finished in REFUSED"}
+{"ts":"2026-12-21T01:59:39.483Z","key":"b4c8ae033b","kind":"step","agent":"workflow","detail":"gate finished in REFUSED"}
+{"ts":"2026-12-21T01:59:39.669Z","key":"b4c8ae033b","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T01:59:42.059Z","key":"36932dab79","kind":"base","agent":"fixer","detail":"base moved to b5818065 before work started"}
+{"ts":"2026-12-21T02:00:59.798Z","key":"36932dab79","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:00:59.815Z","key":"36932dab79","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:00:59.823Z","key":"36932dab79","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:00:59.843Z","key":"36932dab79","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:02:20.065Z","key":"36932dab79","kind":"tirion","agent":"fixer","detail":"class=attempt_failed exit=1 usdMicros=75755"}
+{"ts":"2026-12-21T02:02:20.119Z","key":"36932dab79","kind":"commit","agent":"fixer","detail":"committed c88d33e7 tirion_self=attempt_failed"}
+{"ts":"2026-12-21T02:02:20.148Z","key":"36932dab79","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:03:21.534Z","key":"36932dab79","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:03:21.542Z","key":"36932dab79","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:03:21.550Z","key":"36932dab79","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:03:29.194Z","key":"36932dab79","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #27 open for c88d33e7"}
+{"ts":"2026-12-21T02:03:29.204Z","key":"36932dab79","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:03:29.819Z","key":"36932dab79","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:04:56.167Z","key":"36932dab79","kind":"gate","agent":"verifier","detail":"pr=27 status=OK failed=none"}
+{"ts":"2026-12-21T02:04:56.649Z","key":"36932dab79","kind":"complexity","agent":"verifier","detail":"pr=27 file=orchestrator/src/research/router.ts base=78 head=80"}
+{"ts":"2026-12-21T02:04:56.658Z","key":"36932dab79","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for c88d33e7"}
+{"ts":"2026-12-21T02:04:56.665Z","key":"36932dab79","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T02:05:03.520Z","key":"36932dab79","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #27 merged"}
+{"ts":"2026-12-21T02:05:03.526Z","key":"36932dab79","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T02:05:05.187Z","key":"60b9c53c5c","kind":"base","agent":"fixer","detail":"base moved to cffef0fc before work started"}
+{"ts":"2026-12-21T02:05:37.259Z","key":"60b9c53c5c","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:05:37.280Z","key":"60b9c53c5c","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:05:37.286Z","key":"60b9c53c5c","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:05:37.302Z","key":"60b9c53c5c","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:06:10.429Z","key":"60b9c53c5c","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=49200"}
+{"ts":"2026-12-21T02:06:10.492Z","key":"60b9c53c5c","kind":"commit","agent":"fixer","detail":"committed f0a6cc7a tirion_self=ok"}
+{"ts":"2026-12-21T02:06:10.519Z","key":"60b9c53c5c","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:07:04.997Z","key":"60b9c53c5c","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:07:05.006Z","key":"60b9c53c5c","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:07:05.017Z","key":"60b9c53c5c","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:07:11.990Z","key":"60b9c53c5c","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #28 open for f0a6cc7a"}
+{"ts":"2026-12-21T02:07:11.995Z","key":"60b9c53c5c","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:07:12.606Z","key":"60b9c53c5c","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:08:17.312Z","key":"60b9c53c5c","kind":"gate","agent":"verifier","detail":"pr=28 status=OK failed=none"}
+{"ts":"2026-12-21T02:08:17.794Z","key":"60b9c53c5c","kind":"complexity","agent":"verifier","detail":"pr=28 file=orchestrator/src/research/stage0-runner.ts base=71 head=71"}
+{"ts":"2026-12-21T02:08:17.802Z","key":"60b9c53c5c","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for f0a6cc7a"}
+{"ts":"2026-12-21T02:08:17.817Z","key":"60b9c53c5c","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T02:08:25.098Z","key":"60b9c53c5c","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #28 merged"}
+{"ts":"2026-12-21T02:08:25.104Z","key":"60b9c53c5c","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T02:08:26.762Z","key":"0dadacf4cc","kind":"base","agent":"fixer","detail":"base moved to 07bd2943 before work started"}
+{"ts":"2026-12-21T02:09:01.138Z","key":"0dadacf4cc","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:09:01.201Z","key":"0dadacf4cc","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:09:01.207Z","key":"0dadacf4cc","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:09:01.221Z","key":"0dadacf4cc","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:09:25.046Z","key":"0dadacf4cc","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=35803"}
+{"ts":"2026-12-21T02:09:25.085Z","key":"0dadacf4cc","kind":"commit","agent":"fixer","detail":"committed e6f1cf69 tirion_self=ok"}
+{"ts":"2026-12-21T02:09:25.109Z","key":"0dadacf4cc","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:10:16.444Z","key":"0dadacf4cc","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:10:16.453Z","key":"0dadacf4cc","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:10:16.459Z","key":"0dadacf4cc","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:10:23.645Z","key":"0dadacf4cc","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #29 open for e6f1cf69"}
+{"ts":"2026-12-21T02:10:23.652Z","key":"0dadacf4cc","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:10:24.255Z","key":"0dadacf4cc","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:11:07.876Z","agent":"crew","kind":"error","detail":"workflow failed in SONAR_PENDING; the next run resumes it","key":"0dadacf4cc"}
+{"ts":"2026-12-21T02:11:09.832Z","key":"fde99cb714","kind":"base","agent":"fixer","detail":"base moved to 07bd2943 before work started"}
+{"ts":"2026-12-21T02:11:42.694Z","key":"fde99cb714","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:11:42.717Z","key":"fde99cb714","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:11:42.728Z","key":"fde99cb714","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:11:42.741Z","key":"fde99cb714","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:12:11.529Z","key":"fde99cb714","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=38773"}
+{"ts":"2026-12-21T02:12:11.641Z","key":"fde99cb714","kind":"commit","agent":"fixer","detail":"committed 4725471e tirion_self=ok"}
+{"ts":"2026-12-21T02:12:11.775Z","key":"fde99cb714","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:13:00.968Z","key":"fde99cb714","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:13:00.976Z","key":"fde99cb714","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:13:00.985Z","key":"fde99cb714","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:13:08.372Z","key":"fde99cb714","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #30 open for 4725471e"}
+{"ts":"2026-12-21T02:13:08.378Z","key":"fde99cb714","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:13:08.988Z","key":"fde99cb714","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:14:14.927Z","key":"fde99cb714","kind":"gate","agent":"verifier","detail":"pr=30 status=OK failed=none"}
+{"ts":"2026-12-21T02:14:15.450Z","key":"fde99cb714","kind":"complexity","agent":"verifier","detail":"pr=30 file=orchestrator/src/research/wikimedia.ts base=72 head=76"}
+{"ts":"2026-12-21T02:14:15.461Z","key":"fde99cb714","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 4725471e"}
+{"ts":"2026-12-21T02:14:15.466Z","key":"fde99cb714","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T02:14:22.280Z","key":"fde99cb714","kind":"transition","agent":"verifier","from":"GATE_PASSED","to":"MERGED","detail":"PR #30 merged"}
+{"ts":"2026-12-21T02:14:22.286Z","key":"fde99cb714","kind":"step","agent":"workflow","detail":"merge finished in MERGED"}
+{"ts":"2026-12-21T02:14:23.973Z","key":"72166fe1a1","kind":"base","agent":"fixer","detail":"base moved to c7c1c545 before work started"}
+{"ts":"2026-12-21T02:14:56.547Z","key":"72166fe1a1","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:14:56.562Z","key":"72166fe1a1","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:14:56.567Z","key":"72166fe1a1","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:14:56.582Z","key":"72166fe1a1","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:15:38.896Z","key":"72166fe1a1","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=66134"}
+{"ts":"2026-12-21T02:15:38.953Z","key":"72166fe1a1","kind":"commit","agent":"fixer","detail":"committed 7468a20c tirion_self=ok"}
+{"ts":"2026-12-21T02:15:38.979Z","key":"72166fe1a1","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:16:28.421Z","key":"72166fe1a1","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:16:28.429Z","key":"72166fe1a1","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:16:28.434Z","key":"72166fe1a1","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:16:35.655Z","key":"72166fe1a1","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #31 open for 7468a20c"}
+{"ts":"2026-12-21T02:16:35.687Z","key":"72166fe1a1","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:16:36.267Z","key":"72166fe1a1","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:17:41.726Z","key":"72166fe1a1","kind":"gate","agent":"verifier","detail":"pr=31 status=OK failed=none"}
+{"ts":"2026-12-21T02:17:42.219Z","key":"72166fe1a1","kind":"complexity","agent":"verifier","detail":"pr=31 file=orchestrator/src/research/wikimedia.ts base=76 head=83"}
+{"ts":"2026-12-21T02:17:42.229Z","key":"72166fe1a1","kind":"transition","agent":"verifier","from":"SONAR_PENDING","to":"GATE_PASSED","detail":"gate OK for 7468a20c"}
+{"ts":"2026-12-21T02:17:42.259Z","key":"72166fe1a1","kind":"step","agent":"workflow","detail":"gate finished in GATE_PASSED"}
+{"ts":"2026-12-21T02:17:47.275Z","agent":"verifier","key":"72166fe1a1","from":"GATE_PASSED","to":"REFUSED","kind":"transition","detail":"resolved upstream: no longer open in SonarQube"}
+{"ts":"2026-12-21T02:17:47.275Z","agent":"verifier","key":"72166fe1a1","kind":"superseded","detail":"resolved upstream: no longer open in SonarQube"}
+{"ts":"2026-12-21T02:17:47.285Z","key":"72166fe1a1","kind":"step","agent":"workflow","detail":"merge finished in REFUSED"}
+{"ts":"2026-12-21T02:17:48.290Z","key":"5ab62faf60","kind":"base","agent":"fixer","detail":"base moved to c7c1c545 before work started"}
+{"ts":"2026-12-21T02:18:25.603Z","key":"5ab62faf60","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:18:25.622Z","key":"5ab62faf60","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:18:25.627Z","key":"5ab62faf60","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:18:25.642Z","key":"5ab62faf60","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:18:59.726Z","key":"5ab62faf60","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=51864"}
+{"ts":"2026-12-21T02:18:59.765Z","key":"5ab62faf60","kind":"commit","agent":"fixer","detail":"committed a8970e55 tirion_self=ok"}
+{"ts":"2026-12-21T02:18:59.789Z","key":"5ab62faf60","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:19:57.420Z","key":"5ab62faf60","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:19:57.428Z","key":"5ab62faf60","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:19:57.436Z","key":"5ab62faf60","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:20:04.996Z","key":"5ab62faf60","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #32 open for a8970e55"}
+{"ts":"2026-12-21T02:20:05.007Z","key":"5ab62faf60","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:20:05.751Z","key":"5ab62faf60","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:20:27.765Z","agent":"crew","kind":"error","detail":"workflow failed in SONAR_PENDING; the next run resumes it","key":"5ab62faf60"}
+{"ts":"2026-12-21T02:20:28.827Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"36a241bc5f"}
+{"ts":"2026-12-21T02:20:29.900Z","agent":"crew","kind":"error","detail":"workflow failed in QUEUED; the next run resumes it","key":"36a241bc5f"}
+{"ts":"2026-12-21T02:20:32.059Z","key":"e804f1d9f0","kind":"base","agent":"fixer","detail":"base moved to c7c1c545 before work started"}
+{"ts":"2026-12-21T02:21:18.404Z","key":"e804f1d9f0","kind":"setup","agent":"fixer","detail":"5 setup command(s) ok"}
+{"ts":"2026-12-21T02:21:18.728Z","key":"e804f1d9f0","kind":"transition","agent":"fixer","from":"QUEUED","to":"WORKTREE_READY","detail":"worktree ready"}
+{"ts":"2026-12-21T02:21:18.745Z","key":"e804f1d9f0","kind":"step","agent":"workflow","detail":"prepare finished in WORKTREE_READY"}
+{"ts":"2026-12-21T02:21:18.773Z","key":"e804f1d9f0","kind":"transition","agent":"fixer","from":"WORKTREE_READY","to":"TIRION_RUNNING","detail":"attempt 1"}
+{"ts":"2026-12-21T02:21:56.071Z","key":"e804f1d9f0","kind":"tirion","agent":"fixer","detail":"class=ok exit=0 usdMicros=47547"}
+{"ts":"2026-12-21T02:21:56.117Z","key":"e804f1d9f0","kind":"commit","agent":"fixer","detail":"committed ba406211 tirion_self=ok"}
+{"ts":"2026-12-21T02:21:56.143Z","key":"e804f1d9f0","kind":"step","agent":"workflow","detail":"fix finished in TIRION_RUNNING"}
+{"ts":"2026-12-21T02:22:51.146Z","key":"e804f1d9f0","kind":"verify","agent":"verifier","detail":"pass: 6/6 commands ok, 3 skipped defects=9->9"}
+{"ts":"2026-12-21T02:22:51.164Z","key":"e804f1d9f0","kind":"transition","agent":"verifier","from":"TIRION_RUNNING","to":"LOCAL_VERIFIED","detail":"behavior gate passed"}
+{"ts":"2026-12-21T02:22:51.172Z","key":"e804f1d9f0","kind":"step","agent":"workflow","detail":"verify finished in LOCAL_VERIFIED"}
+{"ts":"2026-12-21T02:22:58.896Z","key":"e804f1d9f0","kind":"transition","agent":"verifier","from":"LOCAL_VERIFIED","to":"PR_OPEN","detail":"PR #33 open for ba406211"}
+{"ts":"2026-12-21T02:22:58.909Z","key":"e804f1d9f0","kind":"step","agent":"workflow","detail":"pr finished in PR_OPEN"}
+{"ts":"2026-12-21T02:22:59.517Z","key":"e804f1d9f0","kind":"transition","agent":"verifier","from":"PR_OPEN","to":"SONAR_PENDING","detail":"waiting for the quality gate"}
+{"ts":"2026-12-21T02:24:03.577Z","agent":"crew","kind":"error","detail":"workflow failed in SONAR_PENDING; the next run resumes it","key":"e804f1d9f0"}
+{"ts":"2026-12-21T02:24:03.588Z","agent":"crew","kind":"budget_exhausted","detail":"spent $12.00 of $12.00 (includes 40 Tirion run(s) of unknown cost, estimated at $0.25 each); no new issues will start"}
+{"ts":"2026-12-21T02:24:04.787Z","agent":"crew","kind":"measures_end","detail":"target=proofshift reliability_rating=1.0 bugs=0 code_smells=0 cognitive_complexity=1387 security_rating=2.0 ncloc=16337 vulnerabilities=1 sqale_rating=1.0"}
+{"ts":"2026-12-21T02:24:05.094Z","agent":"crew","kind":"measures_end","detail":"target=express reliability_rating=4.0 bugs=10 code_smells=24 cognitive_complexity=847 security_rating=5.0 ncloc=16192 vulnerabilities=39 sqale_rating=1.0"}
+{"ts":"2026-12-21T02:24:05.353Z","agent":"crew","kind":"measures_end","detail":"target=timber reliability_rating=4.0 bugs=6 code_smells=19 cognitive_complexity=6429 security_rating=4.0 ncloc=69009 vulnerabilities=17 sqale_rating=1.0"}
+{"ts":"2026-12-21T02:24:05.359Z","agent":"crew","kind":"finished","detail":"budget after 1h06m, 50 issue(s) run"}
+{"ts":"2026-12-21T02:25:57.684Z","agent":"operator","kind":"operator_note","about":"2026-12-21T01:19:39.000Z","detail":"operator: every express Tirion run in the 08:17 run ended in about 1 s with exit 1 and no result file; cause: worktree_dir (P12r) is outside the LocalSandbox root, so the command never started; the 37 unknown-cost runs ($9.25 estimated) never reached a model; fix in P12t"}
