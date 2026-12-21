@@ -49,7 +49,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <body>
 <main>
 <p class="eyebrow">Night-shift handover · 2026-12-21</p>
-<h1>7 crew runs, shift 8h10m, of which 4h19m working (53%), 3h50m idle · 59 PRs merged · 56 Sonar issues closed · 2 merges did not close their issues · 1 merge unknown · 69 refused · 0 still open · 3 resolved upstream · no crashes · $4.69 + unknown</h1>
+<h1>8 crew runs, shift 8h13m, of which 4h22m working (53%), 3h50m idle · 60 PRs merged · 57 Sonar issues closed · 2 merges did not close their issues · 1 merge unknown · 69 refused · 0 still open · 3 resolved upstream · no crashes · $4.75 + unknown</h1>
 <section>
 <h2>Needs you</h2>
 <ul>
@@ -61,7 +61,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 </section>
 <section>
 <h2>What shipped</h2>
-<p>We merged 59 PRs: 56 closed a Sonar issue, 2 did not close the Sonar issue, 1 unknown.</p>
+<p>We merged 60 PRs: 57 closed a Sonar issue, 2 did not close the Sonar issue, 1 unknown.</p>
 <table>
 <tr><th>PR</th><th>Rule</th><th>File</th><th>Δ cognitive complexity</th><th>Sonar PR gate</th><th>Behavior gate</th><th>Tirion attempts</th><th>Cost</th><th>Result</th></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/14">#14</a></td><td>S8786</td><td>orchestrator/src/research/pipeline.ts</td><td>61 → 61 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
@@ -123,6 +123,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/51">#51</a></td><td>S7767</td><td>src/geometry/lotus.tsx</td><td>13 → 13 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/52">#52</a></td><td>S5145</td><td>texture-pipeline/src/meshy-sculpts.ts</td><td>91 → 91 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.05</td><td>fixed</td></tr>
 <tr><td><a href="https://github.com/duongnq2798/timber-nightshift-target/pull/53">#53</a></td><td>S7737</td><td>texture-pipeline/src/normalize-sculpt.ts</td><td>93 → 93 (0)</td><td>passed</td><td>pass, no-regression 9 → 9 defects</td><td>1</td><td>$0.04</td><td>fixed</td></tr>
+<tr><td><a href="https://github.com/duongnq2798/proofshift/pull/19">#19</a></td><td>S8786</td><td>src/report-document.ts</td><td>115 → 117 (+2)</td><td>passed</td><td>pass</td><td>1</td><td>$0.06</td><td>fixed</td></tr>
 </table>
 <p>25 PRs merged on earlier days are in those days' reports.</p>
 <p>Δ is the file's cognitive complexity in the PR analysis minus its value on the base branch. Unknown means Sonar gave us no number.</p>
@@ -145,11 +146,11 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <h3>proofshift</h3>
 <table>
 <tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr>
-<tr><td>ncloc</td><td>15993</td><td>16768</td><td>+775</td></tr>
+<tr><td>ncloc</td><td>15993</td><td>17958</td><td>+1965</td></tr>
 <tr><td>bugs</td><td>1</td><td>0</td><td>-1</td></tr>
 <tr><td>vulnerabilities</td><td>1</td><td>1</td><td>0</td></tr>
-<tr><td>code_smells</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td>cognitive_complexity</td><td>1354</td><td>1426</td><td>+72</td></tr>
+<tr><td>code_smells</td><td>0</td><td>1</td><td>+1</td></tr>
+<tr><td>cognitive_complexity</td><td>1354</td><td>1494</td><td>+140</td></tr>
 <tr><td>sqale_rating</td><td>A</td><td>A</td><td>unchanged</td></tr>
 <tr><td>reliability_rating</td><td>D</td><td>A</td><td>better</td></tr>
 <tr><td>security_rating</td><td>B</td><td>B</td><td>unchanged</td></tr>
@@ -347,7 +348,7 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <h2>Receipt</h2>
 <table>
 <tr><th>What</th><th>Value</th></tr>
-<tr><td>Crew runs</td><td>7 runs</td></tr>
+<tr><td>Crew runs</td><td>8 runs</td></tr>
 <tr><td>Run 1</td><td>05:23 → 05:25 (1m35s), ended by max-issues</td></tr>
 <tr><td>Run 2</td><td>05:31 → 05:38 (6m23s), ended by max-issues</td></tr>
 <tr><td>Run 3</td><td>05:42 → 05:52 (10m00s), ended by max-issues</td></tr>
@@ -355,21 +356,22 @@ ul.timeline time { display: inline-block; min-width: 3.2rem; margin-right: .5rem
 <tr><td>Run 5</td><td>07:50 → 08:03 (13m20s), ended by max-issues</td></tr>
 <tr><td>Run 6</td><td>08:17 → 09:24 (1h06m), ended by budget</td></tr>
 <tr><td>Run 7</td><td>09:35 → 16:05 (6h30m), ended by deadline</td></tr>
-<tr><td>Shift (sum of the crew runs, idle included)</td><td>8h10m</td></tr>
+<tr><td>Run 8</td><td>21:49 → 21:52 (2m49s), ended by max-issues</td></tr>
+<tr><td>Shift (sum of the crew runs, idle included)</td><td>8h13m</td></tr>
 <tr><td>Idle (backlog empty, waiting for the next scout)</td><td>3h50m</td></tr>
-<tr><td>Working time (crew runs, idle excluded)</td><td>4h19m</td></tr>
-<tr><td>First event to last event (includes idle time between runs)</td><td>10h41m</td></tr>
+<tr><td>Working time (crew runs, idle excluded)</td><td>4h22m</td></tr>
+<tr><td>First event to last event (includes idle time between runs)</td><td>16h28m</td></tr>
 <tr><td>Down after a crash</td><td>0s</td></tr>
-<tr><td>Waiting on SonarQube (wall clock: at least one PR waiting)</td><td>2h08m</td></tr>
-<tr><td>Waiting on SonarQube, summed over PRs</td><td>5h26m</td></tr>
+<tr><td>Waiting on SonarQube (wall clock: at least one PR waiting)</td><td>2h09m</td></tr>
+<tr><td>Waiting on SonarQube, summed over PRs</td><td>5h27m</td></tr>
 <tr><td>Working vs waiting (time we were up)</td><td>51% working, 49% waiting</td></tr>
-<tr><td>Tirion runs</td><td>112</td></tr>
+<tr><td>Tirion runs</td><td>113</td></tr>
 <tr><td>Triage</td><td>model</td></tr>
-<tr><td>Omega triage calls</td><td>108</td></tr>
-<tr><td>Omega (triage)</td><td>$0.41 · 278773 tokens</td></tr>
-<tr><td>Tirion</td><td>$4.28 known + 40 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only)</td></tr>
+<tr><td>Omega triage calls</td><td>109</td></tr>
+<tr><td>Omega (triage)</td><td>$0.41 · 281892 tokens</td></tr>
+<tr><td>Tirion</td><td>$4.34 known + 40 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only)</td></tr>
 <tr><td>Runs with unknown cost</td><td>40 (Tirion left no result file; the budget counted $0.25 for each)</td></tr>
-<tr><td>Total spend</td><td>$4.69 + unknown</td></tr>
+<tr><td>Total spend</td><td>$4.75 + unknown</td></tr>
 </table>
 </section>
 </main>

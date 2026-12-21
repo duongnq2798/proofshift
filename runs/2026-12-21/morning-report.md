@@ -1,6 +1,6 @@
 # Night-shift handover · 2026-12-21
 
-**7 crew runs, shift 8h10m, of which 4h19m working (53%), 3h50m idle · 59 PRs merged · 56 Sonar issues closed · 2 merges did not close their issues · 1 merge unknown · 69 refused · 0 still open · 3 resolved upstream · no crashes · $4.69 + unknown**
+**8 crew runs, shift 8h13m, of which 4h22m working (53%), 3h50m idle · 60 PRs merged · 57 Sonar issues closed · 2 merges did not close their issues · 1 merge unknown · 69 refused · 0 still open · 3 resolved upstream · no crashes · $4.75 + unknown**
 
 ## Needs you
 
@@ -12,7 +12,7 @@
 
 ## What shipped
 
-We merged 59 PRs: 56 closed a Sonar issue, 2 did not close the Sonar issue, 1 unknown.
+We merged 60 PRs: 57 closed a Sonar issue, 2 did not close the Sonar issue, 1 unknown.
 
 | PR | Rule | File | Δ cognitive complexity | Sonar PR gate | Behavior gate | Tirion attempts | Cost | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -75,6 +75,7 @@ We merged 59 PRs: 56 closed a Sonar issue, 2 did not close the Sonar issue, 1 un
 | [#51](https://github.com/duongnq2798/timber-nightshift-target/pull/51) | S7767 | src/geometry/lotus.tsx | 13 → 13 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
 | [#52](https://github.com/duongnq2798/timber-nightshift-target/pull/52) | S5145 | texture-pipeline/src/meshy-sculpts.ts | 91 → 91 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.05 | fixed |
 | [#53](https://github.com/duongnq2798/timber-nightshift-target/pull/53) | S7737 | texture-pipeline/src/normalize-sculpt.ts | 93 → 93 (0) | passed | pass, no-regression 9 → 9 defects | 1 | $0.04 | fixed |
+| [#19](https://github.com/duongnq2798/proofshift/pull/19) | S8786 | src/report-document.ts | 115 → 117 (+2) | passed | pass | 1 | $0.06 | fixed |
 
 25 PRs merged on earlier days are in those days' reports.
 
@@ -100,11 +101,11 @@ We merged 59 PRs: 56 closed a Sonar issue, 2 did not close the Sonar issue, 1 un
 
 | Measure | Before | After | Change |
 | --- | --- | --- | --- |
-| ncloc | 15993 | 16768 | +775 |
+| ncloc | 15993 | 17958 | +1965 |
 | bugs | 1 | 0 | -1 |
 | vulnerabilities | 1 | 1 | 0 |
-| code_smells | 0 | 0 | 0 |
-| cognitive_complexity | 1354 | 1426 | +72 |
+| code_smells | 0 | 1 | +1 |
+| cognitive_complexity | 1354 | 1494 | +140 |
 | sqale_rating | A | A | unchanged |
 | reliability_rating | D | A | better |
 | security_rating | B | B | unchanged |
@@ -300,7 +301,7 @@ We left 69 issues alone.
 
 | What | Value |
 | --- | --- |
-| Crew runs | 7 runs |
+| Crew runs | 8 runs |
 | Run 1 | 05:23 → 05:25 (1m35s), ended by max-issues |
 | Run 2 | 05:31 → 05:38 (6m23s), ended by max-issues |
 | Run 3 | 05:42 → 05:52 (10m00s), ended by max-issues |
@@ -308,18 +309,19 @@ We left 69 issues alone.
 | Run 5 | 07:50 → 08:03 (13m20s), ended by max-issues |
 | Run 6 | 08:17 → 09:24 (1h06m), ended by budget |
 | Run 7 | 09:35 → 16:05 (6h30m), ended by deadline |
-| Shift (sum of the crew runs, idle included) | 8h10m |
+| Run 8 | 21:49 → 21:52 (2m49s), ended by max-issues |
+| Shift (sum of the crew runs, idle included) | 8h13m |
 | Idle (backlog empty, waiting for the next scout) | 3h50m |
-| Working time (crew runs, idle excluded) | 4h19m |
-| First event to last event (includes idle time between runs) | 10h41m |
+| Working time (crew runs, idle excluded) | 4h22m |
+| First event to last event (includes idle time between runs) | 16h28m |
 | Down after a crash | 0s |
-| Waiting on SonarQube (wall clock: at least one PR waiting) | 2h08m |
-| Waiting on SonarQube, summed over PRs | 5h26m |
+| Waiting on SonarQube (wall clock: at least one PR waiting) | 2h09m |
+| Waiting on SonarQube, summed over PRs | 5h27m |
 | Working vs waiting (time we were up) | 51% working, 49% waiting |
-| Tirion runs | 112 |
+| Tirion runs | 113 |
 | Triage | model |
-| Omega triage calls | 108 |
-| Omega (triage) | $0.41 · 278773 tokens |
-| Tirion | $4.28 known + 40 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only) |
+| Omega triage calls | 109 |
+| Omega (triage) | $0.41 · 281892 tokens |
+| Tirion | $4.34 known + 40 runs of unknown cost (no result file) · tokens unknown (Tirion reports USD only) |
 | Runs with unknown cost | 40 (Tirion left no result file; the budget counted $0.25 for each) |
-| Total spend | $4.69 + unknown |
+| Total spend | $4.75 + unknown |
