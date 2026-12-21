@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crewCommand, main } from "../src/cli.js";
+import { parseConfig } from "../src/config.js";
 import { localDate } from "../src/crew-log.js";
 import { createRequeueDeps, parseRequeueArgs, requeueCommand, requeueIssues, type RequeueDeps } from "../src/requeue.js";
 import type { IssueRecord, IssueState } from "../src/state.js";
@@ -182,6 +183,35 @@ describe("requeueIssues", () => {
     const f = fake([record("a1")]);
     await expect(requeueIssues(f.deps, ["a1", "nope"], "x")).rejects.toThrow("nope: no such issue");
     expect(f.steps).toEqual([]);
+  });
+});
+
+describe("a target with worktree_dir", () => {
+  const config = parseConfig({
+    targets: [
+      { name: "proofshift", repo: "o/r", sonar_project: "o_r", verify_cpu: ["npm test"], worktree_dir: "../wt/proofshift" },
+      { name: "plain", repo: "o/p", sonar_project: "o_p", verify_cpu: ["npm test"] },
+    ],
+  });
+
+  it("resets the worktree at worktree_dir, not under .proofshift", async () => {
+    const root = path.resolve(tmpdir(), "ps-root");
+    const real = createRequeueDeps(root, () => undefined, () => NOW, config);
+    const f = fake([record("a1")]);
+    const reset = vi.fn(() => Promise.resolve());
+    const deps: RequeueDeps = { ...f.deps, worktreeFor: real.worktreeFor, exists: () => Promise.resolve(true), resetWorktree: reset };
+    await requeueIssues(deps, ["a1"], "retry");
+    expect(reset).toHaveBeenCalledWith(path.resolve(root, "../wt/proofshift/a1"), BASE);
+  });
+
+  it("keeps the default path for a target without it, an unknown target and a missing config", () => {
+    const root = path.resolve(tmpdir(), "ps-root");
+    const withConfig = createRequeueDeps(root, () => undefined, () => NOW, config);
+    const withoutConfig = createRequeueDeps(root, () => undefined, () => NOW);
+    const expected = (target: string): string => path.join(root, ".proofshift", "worktrees", target, "a1");
+    expect(withConfig.worktreeFor(record("a1", "REFUSED", { target: "plain" }))).toBe(expected("plain"));
+    expect(withConfig.worktreeFor(record("a1", "REFUSED", { target: "gone" }))).toBe(expected("gone"));
+    expect(withoutConfig.worktreeFor(record("a1"))).toBe(expected("proofshift"));
   });
 });
 

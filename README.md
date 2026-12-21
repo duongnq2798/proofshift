@@ -307,7 +307,7 @@ npm run crew -- requeue <key> [<key>...] --reason "why" --retriage
 npm run crew -- note --about <ISO time> "why run 1 was stopped"
 ```
 
-`--triage model` is the default and needs `ANTHROPIC_API_KEY`. `--hours` defaults to 7. `--retriage` on `requeue` lets Triage decide again. The crew checks that `tirion --version` runs before it starts. A target can set `fixer_test`, a plain command that replaces `npm --prefix <pkg> test` as the one check Tirion may run (for tests its sandbox cannot run). The behavior gate still runs everything.
+`--triage model` is the default and needs `ANTHROPIC_API_KEY`. `--hours` defaults to 7. `--retriage` on `requeue` lets Triage decide again. The crew checks that `tirion --version` runs before it starts. A target can set `fixer_test`, a plain command that replaces `npm --prefix <pkg> test` as the one check Tirion may run (for tests its sandbox cannot run). The behavior gate still runs everything. A target can set `worktree_dir` (relative to the project root, or absolute) to keep its worktrees at `<worktree_dir>/<key>` instead of `.proofshift/worktrees/<target>/<key>`, because some repos' tools behave differently under a dot-directory or under another project's ESLint config (Express's `sendFile` refuses dot segments, and its ESLint 8 finds our flat config). It must not be inside the target's own clone, and `requeue` reads `proofshift.yml` from the project root to find it.
 
 Develop it with `npm test`, `npm run lint` and `npm run typecheck`.
 

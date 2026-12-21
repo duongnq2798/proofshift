@@ -1,6 +1,7 @@
 import { access, rm } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { DEFAULT_CONFIG_FILE, loadConfig, type ProofShiftConfig, type TargetConfig } from "./config.js";
 import { CrewLedger, localDate } from "./crew-log.js";
 import { resetWorktree } from "./git.js";
 import { requeue, type IssueRecord } from "./state.js";
@@ -8,6 +9,7 @@ import { CheckpointStore, Ledger, type LedgerEvent } from "./store.js";
 import { DEFAULT_STATE_DIR } from "./tirion.js";
 import { FileTriageStore, type TriageStore } from "./triage.js";
 import { omegaCheckpointFile } from "./workflow.js";
+import { worktreePathFor } from "./worktree-path.js";
 
 export const REQUEUE_USAGE = 'usage: crew requeue <key> [<key>...] --reason "<text>" [--retriage]';
 export const RETRIAGE_SUFFIX = " (retriage)";
@@ -112,8 +114,24 @@ function pathExists(target: string): Promise<boolean> {
   );
 }
 
-/** The real stores and git for the project at `projectRoot`. */
-export function createRequeueDeps(projectRoot: string, print: (line: string) => void, now: () => Date = () => new Date()): RequeueDeps {
+/** The record's target from the config; a target the config no longer has uses the default worktree path. */
+function targetOf(config: ProofShiftConfig | undefined, record: IssueRecord): Pick<TargetConfig, "name" | "worktree_dir"> {
+  return config?.targets.find((target) => target.name === record.target) ?? { name: record.target };
+}
+
+/** The config at `<projectRoot>/proofshift.yml`, or undefined when there is none (the default worktree paths then apply). */
+async function loadProjectConfig(projectRoot: string): Promise<ProofShiftConfig | undefined> {
+  const file = path.join(projectRoot, DEFAULT_CONFIG_FILE);
+  return (await pathExists(file)) ? loadConfig(file) : undefined;
+}
+
+/** The real stores and git for the project at `projectRoot`; `config` tells where each target's worktrees are. */
+export function createRequeueDeps(
+  projectRoot: string,
+  print: (line: string) => void,
+  now: () => Date = () => new Date(),
+  config?: ProofShiftConfig,
+): RequeueDeps {
   const stateDir = path.join(projectRoot, DEFAULT_STATE_DIR);
   const store = new CheckpointStore(path.join(stateDir, "checkpoints"));
   return {
@@ -124,7 +142,7 @@ export function createRequeueDeps(projectRoot: string, print: (line: string) => 
       print,
       lookup: (key) => store.load(key),
     }),
-    worktreeFor: (record) => path.join(stateDir, "worktrees", record.target, record.key),
+    worktreeFor: (record) => worktreePathFor(projectRoot, targetOf(config, record), record.key),
     exists: pathExists,
     resetWorktree,
     omegaCheckpointFor: (record) => omegaCheckpointFile(stateDir, record.key),
@@ -137,6 +155,7 @@ export function createRequeueDeps(projectRoot: string, print: (line: string) => 
 export async function requeueCommand(argv: readonly string[], deps?: RequeueDeps): Promise<void> {
   const { keys, reason, retriage } = parseRequeueArgs(argv);
   const print = (line: string): void => console.log(line);
-  const done = await requeueIssues(deps ?? createRequeueDeps(process.cwd(), print), keys, reason, retriage === true);
+  const real = deps ?? createRequeueDeps(process.cwd(), print, undefined, await loadProjectConfig(process.cwd()));
+  const done = await requeueIssues(real, keys, reason, retriage === true);
   print(`requeued ${done.length} issue(s): ${done.join(", ")}`);
 }

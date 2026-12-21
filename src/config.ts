@@ -2,6 +2,10 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
+import { worktreeDirProblem } from "./worktree-path.js";
+
+/** The config file the crew and `requeue` read from the project root when `--config` is not given. */
+export const DEFAULT_CONFIG_FILE = "proofshift.yml";
 
 export const SEVERITIES = ["INFO", "MINOR", "MAJOR", "CRITICAL", "BLOCKER"] as const;
 export type Severity = (typeof SEVERITIES)[number];
@@ -31,6 +35,11 @@ const TargetSchema = z.object({
   sonar_project: z.string().min(1),
   base_branch: z.string().min(1).default("main"),
   workdir: z.string().min(1).optional(),
+  /**
+   * Where this target's worktrees live: `<worktree_dir>/<key>`. A relative path is under the project root. Default:
+   * `.proofshift/worktrees/<target>`.
+   */
+  worktree_dir: z.string().min(1).optional(),
   /** Commands run once in a fresh issue worktree before anything else (for example `npm ci`). */
   setup: z.array(z.string().min(1)).default([]),
   /**
@@ -53,8 +62,10 @@ const ConfigSchema = z.object({
   budget_usd: z.number().positive().default(15),
   max_retries_per_issue: z.number().int().min(0).max(5).default(2),
   pacing: PacingSchema.prefault({}),
-  targets: z.array(TargetSchema).min(1).superRefine(checkUniqueNames),
+  targets: z.array(TargetSchema).min(1).superRefine(checkUniqueNames).superRefine(checkWorktreeDirs),
 });
+
+type TargetInput = z.infer<typeof TargetSchema>;
 
 function checkUniqueNames(targets: { name: string }[], ctx: z.RefinementCtx): void {
   const seen = new Set<string>();
@@ -67,6 +78,13 @@ function checkUniqueNames(targets: { name: string }[], ctx: z.RefinementCtx): vo
       });
     }
     seen.add(target.name);
+  });
+}
+
+function checkWorktreeDirs(targets: TargetInput[], ctx: z.RefinementCtx): void {
+  targets.forEach((target, index) => {
+    const message = worktreeDirProblem(target);
+    if (message !== undefined) ctx.addIssue({ code: "custom", message, path: [index, "worktree_dir"] });
   });
 }
 

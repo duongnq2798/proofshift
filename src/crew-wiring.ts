@@ -23,6 +23,7 @@ import {
 } from "./triage.js";
 import { createRulesTriageProvider } from "./triage-rules.js";
 import { createReconcileDeps, createWorkflowOps } from "./workflow-ops.js";
+import { repoDirFor, worktreePathFor, worktreeRootFor } from "./worktree-path.js";
 import { runIssue, type WorkflowDeps } from "./workflow.js";
 
 /** The Sonar calls the crew makes. `SonarClient` is the real one; the plug-test fixture brings a fake. */
@@ -112,9 +113,9 @@ interface Shared {
 }
 
 function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnType<typeof createTirionDeps> | undefined): TargetRuntime {
-  const { options, sonar, stateDir } = shared;
-  const repoDir = path.resolve(options.projectRoot, target.workdir ?? path.join(DEFAULT_STATE_DIR, "repos", target.name));
-  const worktreeRoot = path.join(stateDir, "worktrees", target.name);
+  const { options, sonar } = shared;
+  const repoDir = repoDirFor(options.projectRoot, target);
+  const worktreeRoot = worktreeRootFor(options.projectRoot, target);
   const directory = new IssueDirectory(target, sonar);
   const remembering = {
     searchIssues: async (...args: Parameters<SonarClient["searchIssues"]>) => {
@@ -128,7 +129,7 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     directory,
     sonar,
     rootFor: async (record) => {
-      const worktree = path.join(worktreeRoot, record.key);
+      const worktree = worktreePathFor(options.projectRoot, target, record.key);
       return (await exists(worktree)) ? worktree : repoDir;
     },
   });
@@ -155,7 +156,7 @@ function targetRuntime(shared: Shared, target: TargetConfig, tirionDeps: ReturnT
     ...(options.verifyAll === undefined ? {} : { verifyAll: options.verifyAll }),
     shouldStop: options.shouldStop,
     projectRoot: options.projectRoot,
-    stateDir,
+    stateDir: shared.stateDir,
     ops: createWorkflowOps(opsOptions),
     store: shared.store,
     ledger: shared.ledger,

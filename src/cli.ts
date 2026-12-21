@@ -2,14 +2,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { loadConfig } from "./config.js";
+import { DEFAULT_CONFIG_FILE, loadConfig } from "./config.js";
 import { runCrew } from "./crew.js";
 import type { TriageMode } from "./triage.js";
 import { createCrewDeps, type CrewOverrides } from "./crew-wiring.js";
 import { noteCommand } from "./note.js";
 import { requeueCommand } from "./requeue.js";
 
-export const DEFAULT_CONFIG_FILE = "proofshift.yml";
+export { DEFAULT_CONFIG_FILE };
 export const DEFAULT_HOURS = 7;
 
 export interface CrewArgs {

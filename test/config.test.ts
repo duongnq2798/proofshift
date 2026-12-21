@@ -131,6 +131,22 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ targets: [badMode] })).toThrow(/verify_cpu\[0\]/);
   });
 
+  it("takes an optional worktree_dir", () => {
+    expect(parseConfig({ targets: [minimalTarget] }).targets[0]!.worktree_dir).toBeUndefined();
+    const config = parseConfig({ targets: [{ ...minimalTarget, worktree_dir: "../wt/demo" }] });
+    expect(config.targets[0]!.worktree_dir).toBe("../wt/demo");
+    expect(() => parseConfig({ targets: [{ ...minimalTarget, worktree_dir: "" }] })).toThrow(/worktree_dir/);
+  });
+
+  it("rejects a worktree_dir inside the target's own clone, naming the target", () => {
+    const inDefault = { ...minimalTarget, worktree_dir: ".proofshift/repos/demo/wt" };
+    expect(() => parseConfig({ targets: [inDefault] })).toThrow(/target "demo".*inside/);
+    const inWorkdir = { ...minimalTarget, workdir: "clones/demo", worktree_dir: "clones/demo" };
+    expect(() => parseConfig({ targets: [inWorkdir] })).toThrow(/target "demo".*inside/);
+    const beside = { ...minimalTarget, workdir: "clones/demo", worktree_dir: "clones/demo-wt" };
+    expect(parseConfig({ targets: [beside] }).targets[0]!.worktree_dir).toBe("clones/demo-wt");
+  });
+
   it("treats an empty document as missing targets", () => {
     expect(() => parseConfig(null)).toThrow(/targets/);
   });
