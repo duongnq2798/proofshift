@@ -251,6 +251,11 @@ describe("crew arguments", () => {
     ).toEqual({ config: "x.yml", hours: 1.5, target: "timber", maxIssues: 3, dryRun: true, verifyAll: false, triage: "model" });
   });
 
+  it("takes --stay, off by default", () => {
+    expect(parseCrewArgs("--stay".split(" ")).stay).toBe(true);
+    expect(parseCrewArgs([]).stay).toBeUndefined();
+  });
+
   it("takes --triage model or rules and nothing else", () => {
     expect(parseCrewArgs(["--triage", "rules"]).triage).toBe("rules");
     expect(parseCrewArgs(["--triage", "model"]).triage).toBe("model");

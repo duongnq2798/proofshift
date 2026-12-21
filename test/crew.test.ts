@@ -419,6 +419,9 @@ interface HarnessOptions {
   shouldStop?: () => boolean;
   measures?: () => Promise<Record<string, string>>;
   preflight?: () => Promise<string | undefined>;
+  /** A fake clock and sleep, for `--stay` (the default clock is the real one). */
+  now?: () => Date;
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /** Reality: worktrees exist at the base commit with no trailer commit; every PR the crew asks about is merged. */
@@ -481,10 +484,11 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
       },
     },
     print: (line) => void printed.push(line),
-    now: () => new Date(),
+    now: options.now ?? (() => new Date()),
     shouldStop: options.shouldStop ?? (() => false),
     sweep,
     runIssue,
+    ...(options.sleep === undefined ? {} : { sleep: options.sleep }),
     ...(options.preflight === undefined ? {} : { preflight: options.preflight }),
   };
   return Object.assign(built, { deps, store, triageStore, events, order, runIssue, sweep, printed, closed });
@@ -705,6 +709,88 @@ describe("the night loop", () => {
     const summary = await runCrew(h.deps, { ...NIGHT, maxIssues: 2 });
     expect(summary.stopReason).toBe("max-issues");
     expect(h.runIssue).toHaveBeenCalledTimes(2);
+  });
+
+  describe("--stay", () => {
+    const MINUTE = 60_000;
+    const START = NOW.getTime();
+
+    /** A clock that only the fake sleep moves, so a night of idling takes no time. */
+    function fakeClock(onSleep: (time: number) => void = () => undefined) {
+      let time = START;
+      const sleeps: number[] = [];
+      return {
+        sleeps,
+        now: () => new Date(time),
+        sleep: (ms: number) => {
+          sleeps.push(ms);
+          time += ms;
+          onSleep(time);
+          return Promise.resolve();
+        },
+      };
+    }
+
+    it("idles until the next scout, runs the issue it finds and stops at the deadline", async () => {
+      const issues: SonarIssue[] = [];
+      const clock = fakeClock((time) => {
+        if (time >= START + 30 * MINUTE && issues.length === 0) issues.push(sonarIssue("B", "pkg-a/src/b.ts"));
+      });
+      const h = harness(new MemoryStore(), { issues, now: clock.now, sleep: clock.sleep });
+      const summary = await runCrew(h.deps, { hours: 2, stay: true });
+
+      expect(summary).toMatchObject({ stopReason: "deadline", issuesRun: 1 });
+      expect(h.order).toContain("run " + h.runIssue.mock.calls[0]?.[0].key);
+      const kinds = h.events.map((event) => event.kind);
+      expect(kinds.indexOf("idle")).toBeLessThan(kinds.indexOf("idle_end"));
+      expect(kinds.indexOf("idle_end")).toBeLessThan(kinds.indexOf("triage"));
+      expect(h.events.find((event) => event.kind === "idle")).toMatchObject({
+        agent: "crew",
+        detail: "backlog empty; next scout at 2026-12-22T20:30:00.000Z",
+      });
+      expect(h.events.find((event) => event.kind === "idle_end")).toMatchObject({ agent: "crew", detail: "idle 30m00s" });
+      expect(h.events.at(-1)).toMatchObject({ kind: "finished" });
+      expect(h.events.at(-1)?.detail).toContain("deadline after 2h00m");
+      // Each wait is cut into short sleeps, so a signal is seen within seconds; the deadline is never passed.
+      expect(Math.max(...clock.sleeps)).toBeLessThanOrEqual(5000);
+      expect(clock.now().getTime()).toBe(START + 2 * 60 * MINUTE);
+    });
+
+    it("does not busy-loop: a rescout that finds nothing idles until the next one", async () => {
+      const clock = fakeClock();
+      const h = harness(new MemoryStore(), { now: clock.now, sleep: clock.sleep });
+      await runCrew(h.deps, { hours: 2, stay: true });
+      expect(h.events.filter((event) => event.kind === "idle")).toHaveLength(4);
+      expect(h.events.filter((event) => event.kind === "idle_end")).toHaveLength(4);
+    });
+
+    it("stops with `signal` and logs shutdown when a signal arrives during an idle wait", async () => {
+      let stop = false;
+      const clock = fakeClock();
+      const h = harness(new MemoryStore(), {
+        now: clock.now,
+        shouldStop: () => stop,
+        sleep: (ms) => {
+          stop = true;
+          return clock.sleep(ms);
+        },
+      });
+      const summary = await runCrew(h.deps, { hours: 2, stay: true });
+      expect(summary.stopReason).toBe("signal");
+      expect(clock.sleeps).toHaveLength(1);
+      expect(h.events.filter((event) => event.kind === "shutdown")).toHaveLength(1);
+      expect(h.events.some((event) => event.kind === "idle_end")).toBe(true);
+      expect(h.events.some((event) => event.kind === "finished")).toBe(false);
+    });
+
+    it("without --stay an empty backlog still ends the run and never sleeps", async () => {
+      const clock = fakeClock();
+      const h = harness(new MemoryStore(), { now: clock.now, sleep: clock.sleep });
+      const summary = await runCrew(h.deps, { hours: 2 });
+      expect(summary.stopReason).toBe("backlog-empty");
+      expect(clock.sleeps).toHaveLength(0);
+      expect(h.events.some((event) => event.kind === "idle")).toBe(false);
+    });
   });
 
   it("writes a shutdown event and picks no new work after a signal", async () => {

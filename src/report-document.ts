@@ -25,7 +25,9 @@ import {
   describeTriage,
   downtimeMs,
   findCrashes,
+  idleMs,
   permissionFails,
+  shiftMs,
   sonarWaitMs,
   splitSessions,
   summarizeSpend,
@@ -64,8 +66,14 @@ interface Night {
   offset: number;
   /** First event to last event: includes the idle hours between runs. */
   runtimeMs: number | undefined;
-  /** The sum of the crew runs' durations. */
+  /** The crew runs' durations without their idle waits. */
   workMs: number | undefined;
+  /** The crew runs' wall-clock spans, idle waits included. */
+  shiftMs: number | undefined;
+  /** Some run logged an `idle` event (`--stay`). */
+  stayed: boolean;
+  /** The idle waits, from the `idle` and `idle_end` events. */
+  idleMs: number;
   /** The PRs whose `→ MERGED` transition is in this date's ledger. Earlier merges are in earlier reports. */
   merged: ShippedRow[];
   /** How many PRs merged on earlier and on later days than the report's (their records are still in the checkpoints). */
@@ -131,6 +139,9 @@ function buildNight(input: ReportInput): Night {
     offset: input.offsetMinutes ?? 0,
     runtimeMs: times.length === 0 ? undefined : Math.max(...times) - Math.min(...times),
     workMs: workingMs(sessions),
+    shiftMs: shiftMs(sessions),
+    stayed: events.some((event) => event.kind === "idle"),
+    idleMs: idleMs(sessions),
     merged: shippedRows(views.filter(mergedInLedger), spend, links, (view) => verdicts.get(view)?.text ?? UNKNOWN),
     // The merges of other days are counted from the checkpoints as they are now: later ones are not merged as of this date.
     otherMerges: countOtherMerges(buildIssueViews(input.records, events), input),
@@ -209,9 +220,18 @@ function mergedPart(night: Night): string[] {
   ];
 }
 
+/** After a `--stay` run: `shift 6h31m, of which 3h12m working (49%), 3h19m idle`. Both numbers come from the ledger. */
+function stayedShift(night: Night): string {
+  const shift = night.shiftMs ?? 0;
+  const working = night.workMs ?? 0;
+  const percent = shift > 0 ? `${Math.round((working / shift) * 100)}%` : UNKNOWN;
+  return `shift ${formatDuration(shift)}, of which ${formatDuration(working)} working (${percent}), ${formatDuration(night.idleMs)} idle`;
+}
+
 /** One run: `Night shift 6h41m`. Several: `4 crew runs, 56m42s of work`, never the span from first to last event. */
 function shiftPart(night: Night): string {
   const duration = night.workMs === undefined ? UNKNOWN : formatDuration(night.workMs);
+  if (night.stayed) return night.sessions.length < 2 ? `Night ${stayedShift(night)}` : `${night.sessions.length} crew runs, ${stayedShift(night)}`;
   if (night.sessions.length < 2) return `Night shift ${duration}`;
   return `${night.sessions.length} crew runs, ${duration} of work`;
 }
@@ -599,6 +619,15 @@ function runRows(night: Night): [string, string][] {
   return [["Crew runs", plural(runs.length, "run")], ...rows];
 }
 
+/** Only after a `--stay` run: the shift's wall-clock span and the idle time inside it, so idle is never read as work. */
+function shiftRows(night: Night): [string, string][] {
+  if (!night.stayed) return [];
+  return [
+    ["Shift (sum of the crew runs, idle included)", night.shiftMs === undefined ? UNKNOWN : formatDuration(night.shiftMs)],
+    ["Idle (backlog empty, waiting for the next scout)", formatDuration(night.idleMs)],
+  ];
+}
+
 function triageRows(night: Night, dash: (value: string) => string): [string, string][] {
   const { spend } = night;
   const { model, unknown } = spend.triageModes;
@@ -619,7 +648,11 @@ function receipt(night: Night): Section {
   const dash = (value: string): string => (night.events.length === 0 ? UNKNOWN : value);
   const rows: [string, string][] = [
     ...runRows(night),
-    ["Working time (sum of the crew runs)", night.workMs === undefined ? UNKNOWN : formatDuration(night.workMs)],
+    ...shiftRows(night),
+    [
+      night.stayed ? "Working time (crew runs, idle excluded)" : "Working time (sum of the crew runs)",
+      night.workMs === undefined ? UNKNOWN : formatDuration(night.workMs),
+    ],
     ["First event to last event (includes idle time between runs)", night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs)],
     ["Down after a crash", dash(formatDuration(down))],
     ["Waiting on SonarQube", dash(formatDuration(wait))],

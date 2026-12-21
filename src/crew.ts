@@ -14,7 +14,13 @@ import type { IssueRunResult, WorkflowDeps } from "./workflow.js";
 
 export const SCOUT_INTERVAL_MS = 30 * 60 * 1000;
 export const MAX_FAILURES_PER_ISSUE = 2;
+/** An idle wait checks for a stop signal at least this often. */
+export const IDLE_TICK_MS = 5000;
 const MS_PER_HOUR = 3_600_000;
+
+function realSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /** Everything the crew needs to work on one target. */
 export interface TargetRuntime {
@@ -43,6 +49,8 @@ export interface CrewDeps {
   /** `sweepOnStartup` on the Tirion supervisor. */
   sweep(): Promise<unknown>;
   runIssue(record: IssueRecord, workflow: WorkflowDeps): Promise<IssueRunResult>;
+  /** Waits `ms` (the idle wait of `--stay`). Absent: a real timer. */
+  sleep?(ms: number): Promise<void>;
   /** Can Tirion run? Returns why not, or undefined when it can. Absent: no check. */
   preflight?(): Promise<string | undefined>;
 }
@@ -52,6 +60,8 @@ export interface CrewOptions {
   maxIssues?: number;
   dryRun?: boolean;
   scoutIntervalMs?: number;
+  /** Stay on shift until the deadline: an empty backlog idles until the next scout instead of ending the run. */
+  stay?: boolean;
 }
 
 export type StopReason =
@@ -323,14 +333,32 @@ class Crew {
     );
   }
 
+  /**
+   * `--stay`, backlog empty: waits until the next scout is due, never past the deadline, and looks for a stop signal
+   * every few seconds. The idle span is in the ledger, so the report does not count it as work.
+   */
+  private async idle(): Promise<void> {
+    const begin = this.deps.now().getTime();
+    const deadline = this.started + this.options.hours * MS_PER_HOUR;
+    const nextScout = (this.lastScout ?? begin) + this.interval;
+    const until = Math.min(nextScout, deadline);
+    await this.log("crew", "idle", `backlog empty; next scout at ${new Date(nextScout).toISOString()}`);
+    const sleep = this.deps.sleep?.bind(this.deps) ?? realSleep;
+    for (let now = begin; now < until && !this.deps.shouldStop(); now = this.deps.now().getTime()) {
+      await sleep(Math.min(IDLE_TICK_MS, until - now));
+    }
+    await this.log("crew", "idle_end", `idle ${formatDuration(this.deps.now().getTime() - begin)}`);
+  }
+
   private async loop(): Promise<StopReason> {
     for (;;) {
       const reason = this.stopReason();
       if (reason !== undefined) return reason;
       const next = await this.pickNext();
       if (this.deps.budget.exhausted()) continue; // triage may have used up the rest: stopReason ends the night
-      if (next === undefined) return "backlog-empty";
-      await this.runOne(next);
+      if (next !== undefined) await this.runOne(next);
+      else if (this.options.stay === true) await this.idle();
+      else return "backlog-empty";
     }
   }
 

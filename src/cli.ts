@@ -20,10 +20,12 @@ export interface CrewArgs {
   dryRun: boolean;
   verifyAll: boolean;
   triage: TriageMode;
+  /** Stay on shift until the deadline, idling between scouts. */
+  stay?: boolean;
 }
 
 export const USAGE =
-  "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules]\n" +
+  "usage: crew [--config proofshift.yml] [--hours 7] [--target <name>] [--max-issues N] [--dry-run] [--verify-all] [--triage model|rules] [--stay]\n" +
   '       crew requeue <key> [<key>...] --reason "<text>" [--retriage]\n' +
   '       crew note --about <ISO time> "<text>"';
 
@@ -51,6 +53,7 @@ export function parseCrewArgs(argv: readonly string[]): CrewArgs {
       "max-issues": { type: "string" },
       "dry-run": { type: "boolean", default: false },
       "verify-all": { type: "boolean", default: false },
+      stay: { type: "boolean", default: false },
       triage: { type: "string" },
     },
     allowPositionals: false,
@@ -63,6 +66,7 @@ export function parseCrewArgs(argv: readonly string[]): CrewArgs {
     dryRun: values["dry-run"],
     verifyAll: values["verify-all"],
     triage: parseTriageMode(values.triage),
+    ...(values.stay ? { stay: true } : {}),
   };
 }
 
@@ -107,6 +111,7 @@ export async function crewCommand(argv: readonly string[], overrides?: CrewOverr
   const summary = await runCrew(deps, {
     hours: args.hours,
     dryRun: args.dryRun,
+    ...(args.stay === true ? { stay: true } : {}),
     ...(args.maxIssues === undefined ? {} : { maxIssues: args.maxIssues }),
   });
   print(`crew stopped: ${summary.stopReason} (${summary.issuesRun} issue(s) run)`);

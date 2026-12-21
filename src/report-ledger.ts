@@ -65,10 +65,44 @@ export function splitSessions(events: readonly LedgerEvent[]): Session[] {
   return groups.map(toSession);
 }
 
-/** The crew's working time: the sum of the runs' durations, so the idle hours between runs are not in it. */
-export function workingMs(sessions: readonly Session[]): number | undefined {
+/** A run's wall-clock span: from its first to its last event. */
+function spanMs(session: Session): number {
+  return session.last - session.start;
+}
+
+/**
+ * The time one run spent idle (`--stay`, empty backlog): from each `idle` event to the next `idle_end`. A run killed
+ * in the middle of a wait has an `idle` with no `idle_end`; that span ends at the run's last event.
+ */
+export function idleMsOf(session: Session): number {
+  let total = 0;
+  let since: number | undefined;
+  for (const event of session.events) {
+    const at = Math.min(timeOf(event), session.last);
+    if (event.kind === "idle" && since === undefined) since = at;
+    if (event.kind === "idle_end" && since !== undefined) {
+      total += Math.max(0, at - since);
+      since = undefined;
+    }
+  }
+  return since === undefined ? total : total + Math.max(0, session.last - since);
+}
+
+/** The shift: the runs' wall-clock spans added up, idle waits included. The hours between runs are not in it. */
+export function shiftMs(sessions: readonly Session[]): number | undefined {
   if (sessions.length === 0) return undefined;
-  return sessions.reduce((sum, session) => sum + describeRun(session).end - describeRun(session).start, 0);
+  return sessions.reduce((sum, session) => sum + spanMs(session), 0);
+}
+
+/** The idle waits of every run, from the ledger's `idle` and `idle_end` events. */
+export function idleMs(sessions: readonly Session[]): number {
+  return sessions.reduce((sum, session) => sum + idleMsOf(session), 0);
+}
+
+/** The crew's working time: the runs' durations without their idle waits, and without the hours between runs. */
+export function workingMs(sessions: readonly Session[]): number | undefined {
+  const shift = shiftMs(sessions);
+  return shift === undefined ? undefined : shift - idleMs(sessions);
 }
 
 /** The state each issue was last seen entering. */

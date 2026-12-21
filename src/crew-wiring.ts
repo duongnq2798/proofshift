@@ -235,6 +235,7 @@ export async function createCrewDeps(options: CrewWiringOptions): Promise<CrewDe
     shouldStop: options.shouldStop,
     sweep: () => (tirionDeps === undefined ? Promise.resolve([]) : sweepOnStartup(tirionDeps.supervisor)),
     runIssue,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     preflight: () => checkTirionRunnable(options.overrides?.tirionCommand === undefined ? {} : { command: options.overrides.tirionCommand }),
   };
 }
