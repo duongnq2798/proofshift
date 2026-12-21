@@ -1,9 +1,13 @@
 /** `key=value` details of ledger events: written by the crew and the workflow, read back by the morning report. */
 
-/** `target=timber ncloc=1200 bugs=3`; metrics Sonar did not return are left out. */
-export function formatMeasuresDetail(target: string, measures: Readonly<Record<string, string>>): string {
+/**
+ * `target=timber ncloc=1200 bugs=3 quality_gate=OK`; metrics Sonar did not return are left out. `qualityGate` is the
+ * target's base branch gate (`OK`, `ERROR`, `NONE`, or `unknown` when it could not be read); omitted when not asked.
+ */
+export function formatMeasuresDetail(target: string, measures: Readonly<Record<string, string>>, qualityGate?: string): string {
   const pairs = Object.entries(measures).map(([metric, value]) => `${metric}=${value}`);
-  return [`target=${target}`, ...pairs].join(" ");
+  const gate = qualityGate === undefined ? [] : [`quality_gate=${qualityGate}`];
+  return [`target=${target}`, ...pairs, ...gate].join(" ");
 }
 
 /** Every `word=value` pair (value without spaces) in a detail; the first occurrence of a word wins. */

@@ -11,6 +11,8 @@ import { sha } from "./fixtures/report-facts.js";
 
 const TARGETS = [{ name: "timber", repo: "owner/timber", sonarProject: "owner_timber" }];
 const DAY = "2026-12-21";
+/** The base branch gate reads, for the tests that do not look at them. */
+const NO_GATE = { getGateHistory: () => Promise.resolve([]), getBranchGate: () => Promise.resolve({ status: "OK", conditions: [] }) };
 
 interface Merge {
   key: string;
@@ -282,6 +284,7 @@ describe("collectSonarFacts", () => {
         asked.push(`analyses ${project}`);
         return Promise.resolve([{ date: "2026-12-21T02:00:30+0000", revision: sha(17) }]);
       },
+      ...NO_GATE,
     };
     const { facts, warnings } = await collectSonarFacts(day, { sonar, run });
     expect(warnings).toEqual([]);
@@ -299,6 +302,7 @@ describe("collectSonarFacts", () => {
     const sonar = {
       getIssueClosure: () => Promise.reject(new Error("HTTP 503")),
       listAnalyses: () => Promise.resolve([]),
+      ...NO_GATE,
     };
     const run: Runner = () => Promise.reject(new Error("gh: not logged in"));
     const { facts, warnings } = await collectSonarFacts(day, { sonar, run });

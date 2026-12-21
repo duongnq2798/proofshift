@@ -418,6 +418,7 @@ interface HarnessOptions {
   finish?: (record: IssueRecord, harness: Harness) => Promise<IssueRunResult>;
   shouldStop?: () => boolean;
   measures?: () => Promise<Record<string, string>>;
+  qualityGate?: () => Promise<string>;
   preflight?: () => Promise<string | undefined>;
   /** A fake clock and sleep, for `--stay` (the default clock is the real one). */
   now?: () => Date;
@@ -455,6 +456,7 @@ function harness(store: MemoryStore, options: HarnessOptions = {}): Harness {
     reconcile: options.reconcile ?? reconcileDepsFor(),
     workflow: { ops: options.workflowOps ?? forbidden("ops") } as unknown as WorkflowDeps,
     ...(options.measures === undefined ? {} : { measures: options.measures }),
+    ...(options.qualityGate === undefined ? {} : { qualityGate: options.qualityGate }),
   };
   const built = {} as Harness;
   const defaultFinish = async (item: IssueRecord): Promise<IssueRunResult> => {
@@ -591,6 +593,29 @@ describe("the night loop", () => {
     expect(end).toBeGreaterThan(kinds.indexOf("transition"));
     expect(end).toBeLessThan(kinds.indexOf("finished"));
     expect(kinds.filter((kind) => kind === "measures_start" || kind === "measures_end")).toHaveLength(2);
+  });
+
+  it("logs the base branch quality gate with the measures", async () => {
+    const store = new MemoryStore();
+    const measures = vi.fn().mockResolvedValue({ ncloc: "100" });
+    const qualityGate = vi.fn().mockResolvedValueOnce("OK").mockResolvedValueOnce("ERROR");
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], measures, qualityGate });
+    await runCrew(h.deps, NIGHT);
+    const details = (kind: string): (string | undefined)[] => h.events.filter((event) => event.kind === kind).map((event) => event.detail);
+    expect(details("measures_start")).toEqual(["target=timber ncloc=100 quality_gate=OK"]);
+    expect(details("measures_end")).toEqual(["target=timber ncloc=100 quality_gate=ERROR"]);
+  });
+
+  it("logs an error, and still the measures with quality_gate=unknown, when the gate cannot be read", async () => {
+    const store = new MemoryStore();
+    const measures = vi.fn().mockResolvedValue({ ncloc: "100" });
+    const qualityGate = vi.fn().mockRejectedValue(new Error("HTTP 503"));
+    const h = harness(store, { issues: [sonarIssue("A", "pkg-a/src/a.ts")], measures, qualityGate });
+    const summary = await runCrew(h.deps, NIGHT);
+    expect(summary.issuesRun).toBe(1);
+    expect(h.events.filter((event) => event.kind === "measures_start").map((event) => event.detail)).toEqual(["target=timber ncloc=100 quality_gate=unknown"]);
+    const errors = h.events.filter((event) => event.kind === "error").map((event) => event.detail);
+    expect(errors).toEqual(["measures_start timber quality_gate: HTTP 503", "measures_end timber quality_gate: HTTP 503"]);
   });
 
   it("logs an error, and carries on, when Sonar cannot give the measures", async () => {

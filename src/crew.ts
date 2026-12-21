@@ -33,6 +33,8 @@ export interface TargetRuntime {
   workflow: WorkflowDeps;
   /** The target's project measures; the crew logs them at the start and at the end of the night. */
   measures?(): Promise<Record<string, string>>;
+  /** The quality gate of the target's base branch (`OK`, `ERROR`, `NONE`), logged with the measures. */
+  qualityGate?(): Promise<string>;
 }
 
 export interface CrewDeps {
@@ -155,10 +157,23 @@ class Crew {
     for (const runtime of this.deps.targets) {
       if (runtime.measures === undefined) continue;
       try {
-        await this.log("crew", kind, formatMeasuresDetail(runtime.target.name, await runtime.measures()));
+        const measures = await runtime.measures();
+        const gate = await this.readGate(runtime, kind);
+        await this.log("crew", kind, formatMeasuresDetail(runtime.target.name, measures, gate));
       } catch (error) {
         await this.log("crew", "error", `${kind} ${runtime.target.name}: ${errorText(error)}`);
       }
+    }
+  }
+
+  /** The base branch gate for the measures line; a failed read is logged and says `unknown`, never fatal. */
+  private async readGate(runtime: TargetRuntime, kind: string): Promise<string | undefined> {
+    if (runtime.qualityGate === undefined) return undefined;
+    try {
+      return await runtime.qualityGate();
+    } catch (error) {
+      await this.log("crew", "error", `${kind} ${runtime.target.name} quality_gate: ${errorText(error)}`);
+      return "unknown";
     }
   }
 

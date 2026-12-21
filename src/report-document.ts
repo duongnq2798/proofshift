@@ -29,6 +29,7 @@ import {
   permissionFails,
   shiftMs,
   sonarWaitMs,
+  sonarWaitSumMs,
   splitSessions,
   summarizeSpend,
   timeOf,
@@ -38,7 +39,9 @@ import {
   type Session,
   type Spend,
 } from "./report-ledger.js";
-import { collectMeasures } from "./report-measures.js";
+import { DEFAULT_BASE_BRANCH, describeCondition, redSince, resolveBaseGate, startOfDay, type BaseGate } from "./report-gate.js";
+import { collectMeasures, type TargetMeasures } from "./report-measures.js";
+import { DEFAULT_SONAR_URL } from "./sonar.js";
 import {
   countOutcomes,
   decisionTopic,
@@ -47,7 +50,16 @@ import {
   outcomesByIssue,
   type SonarIssueOutcome,
 } from "./report-outcomes.js";
-import { UNKNOWN, type Block, type Cell, type Item, type ReportDocument, type ReportInput, type Section } from "./report-types.js";
+import {
+  UNKNOWN,
+  type Block,
+  type Cell,
+  type GateNowFact,
+  type Item,
+  type ReportDocument,
+  type ReportInput,
+  type Section,
+} from "./report-types.js";
 import type { LedgerEvent } from "./store.js";
 
 const MAX_NEEDS = 3;
@@ -298,8 +310,38 @@ function decisions(night: Night): Item[] {
     }));
 }
 
+/** The failing conditions of the base branch gate now, or that it is green now; empty when the live read failed. */
+function gateNowText(now: GateNowFact | undefined): string {
+  if (now === undefined) return "";
+  if (now.status === "OK") return " It is green now.";
+  if (now.status !== "ERROR") return "";
+  const failing = now.failing.map(describeCondition).join("; ");
+  return failing === "" ? " Now: still red." : ` Now: ${failing}.`;
+}
+
+function gateSinceText(night: Night, measured: TargetMeasures): string {
+  const history = night.input.facts?.gateHistory?.[measured.target];
+  if (history === undefined) return "";
+  const dayStart = startOfDay(endOfDay(night.input.date, night.offset));
+  const since = redSince(history, dayStart, measured.endAt);
+  return since === undefined ? "" : ` since the analysis of ${clock(night, since)}`;
+}
+
+/** A base branch whose gate is red at the end of the night: every PR passed its own gate, and the base still failed. */
+function redBaseGates(night: Night): Item[] {
+  return collectMeasures(night.events).flatMap((measured): Item[] => {
+    const target = night.input.targets.find((item) => item.name === measured.target);
+    if (target === undefined || baseGateOf(night, measured).after !== "ERROR") return [];
+    const branch = target.baseBranch ?? DEFAULT_BASE_BRANCH;
+    const base = night.input.sonarUrl ?? DEFAULT_SONAR_URL;
+    const href = `${base.replace(/\/+$/, "")}/summary/new_code?id=${encodeURIComponent(target.sonarProject)}&branch=${encodeURIComponent(branch)}`;
+    const text = `${target.name}: the quality gate of the base branch (${branch}) is red${gateSinceText(night, measured)}.${gateNowText(night.input.facts?.gateNow?.[target.name])}`;
+    return [{ cell: { text, href } }];
+  });
+}
+
 function needsYou(night: Night): Section {
-  const all = [...oddFailures(night), ...waitingPrs(night), ...decisions(night)];
+  const all = [...redBaseGates(night), ...oddFailures(night), ...waitingPrs(night), ...decisions(night)];
   const shown = all.slice(0, MAX_NEEDS);
   const blocks: Block[] =
     shown.length === 0
@@ -376,6 +418,24 @@ function shipped(night: Night): Section {
 
 // --------------------------------------------------------- before → after
 
+const BASE_GATE_LABEL = "Quality gate (base branch)";
+
+/** `unchanged`, `worse` (turned red) or `better` (turned green); unknown when either side is. */
+function gateChange({ before, after }: BaseGate): string {
+  if (before === undefined || after === undefined) return UNKNOWN;
+  if (before === after) return "unchanged";
+  return after === "ERROR" ? "worse" : "better";
+}
+
+/** The base branch gate of every measured target, as the report states it. */
+function baseGateOf(night: Night, measured: TargetMeasures): BaseGate {
+  return resolveBaseGate(measured, night.input.facts?.gateHistory?.[measured.target]);
+}
+
+function gateRow(gate: BaseGate): Cell[] {
+  return [BASE_GATE_LABEL, gate.before ?? UNKNOWN, gate.after ?? UNKNOWN, gateChange(gate)].map((text) => ({ text }));
+}
+
 function beforeAfter(night: Night): Section {
   const measured = collectMeasures(night.events);
   if (measured.length === 0) {
@@ -386,7 +446,10 @@ function beforeAfter(night: Night): Section {
     {
       kind: "table",
       head: ["Measure", "Before", "After", "Change"],
-      rows: target.rows.map((row): Cell[] => [row.metric, row.before, row.after, row.change].map((text) => ({ text }))),
+      rows: [
+        ...target.rows.map((row): Cell[] => [row.metric, row.before, row.after, row.change].map((text) => ({ text }))),
+        gateRow(baseGateOf(night, target)),
+      ],
     },
   ]);
   const note =
@@ -576,10 +639,12 @@ function tokens(value: number | undefined): string {
   return value === undefined ? "tokens unknown" : `${value} tokens`;
 }
 
-function timeSplit(night: Night, waitMs: number): string {
-  if (night.workMs === undefined || night.workMs <= 0) return UNKNOWN;
-  const active = night.workMs;
-  const working = Math.round(((active - waitMs) / active) * 100);
+/** The share of the working time spent waiting on SonarQube; the wait is held to `[0, workMs]`, so it is never below 0% or above 100%. */
+export function timeSplit(workMs: number | undefined, waitMs: number): string {
+  if (workMs === undefined || workMs <= 0) return UNKNOWN;
+  const active = workMs;
+  const waiting = Math.min(Math.max(waitMs, 0), active);
+  const working = Math.round(((active - waiting) / active) * 100);
   return `${working}% working, ${100 - working}% waiting`;
 }
 
@@ -643,7 +708,8 @@ function triageRows(night: Night, dash: (value: string) => string): [string, str
 
 function receipt(night: Night): Section {
   const { spend } = night;
-  const wait = sonarWaitMs(night.events, night.crashes);
+  const wait = sonarWaitMs(night.events, night.crashes, night.sessions);
+  const waitSum = sonarWaitSumMs(night.events, night.crashes);
   const down = downtimeMs(night.crashes);
   const dash = (value: string): string => (night.events.length === 0 ? UNKNOWN : value);
   const rows: [string, string][] = [
@@ -655,8 +721,9 @@ function receipt(night: Night): Section {
     ],
     ["First event to last event (includes idle time between runs)", night.runtimeMs === undefined ? UNKNOWN : formatDuration(night.runtimeMs)],
     ["Down after a crash", dash(formatDuration(down))],
-    ["Waiting on SonarQube", dash(formatDuration(wait))],
-    ["Working vs waiting (time we were up)", timeSplit(night, wait)],
+    ["Waiting on SonarQube (wall clock: at least one PR waiting)", dash(formatDuration(wait))],
+    ["Waiting on SonarQube, summed over PRs", dash(formatDuration(waitSum))],
+    ["Working vs waiting (time we were up)", timeSplit(night.workMs, wait)],
     ["Tirion runs", dash(String(spend.tirionRuns))],
     ...triageRows(night, dash),
     ["Tirion", dash(tirionSpend(spend))],

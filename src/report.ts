@@ -69,7 +69,7 @@ export function buildReport(input: ReportInput): BuiltReport {
 async function readTargets(configFile: string, warnings: string[]): Promise<ReportTarget[]> {
   try {
     const config = await loadConfig(configFile);
-    return config.targets.map((target) => ({ name: target.name, repo: target.repo, sonarProject: target.sonar_project }));
+    return config.targets.map((target) => ({ name: target.name, repo: target.repo, sonarProject: target.sonar_project, baseBranch: target.base_branch }));
   } catch (error) {
     warnings.push(`no links: ${error instanceof Error ? error.message : String(error)}`);
     return [];

@@ -106,7 +106,8 @@ describe("the morning report from the fixture ledger", () => {
     expect(receipt).toContain("| Omega (triage) | $0.01 · 12900 tokens |");
     expect(receipt).toContain("| Tirion | $0.69 · tokens unknown (Tirion reports USD only) |");
     expect(receipt).toContain("| Total spend | $0.71 |");
-    expect(receipt).toContain("| Waiting on SonarQube | 1h16m |");
+    expect(receipt).toContain("| Waiting on SonarQube (wall clock: at least one PR waiting) | 1h16m |");
+    expect(receipt).toContain("| Waiting on SonarQube, summed over PRs | 1h16m |");
     expect(receipt).toContain("| Working vs waiting (time we were up) | 82% working, 18% waiting |");
   });
 });
@@ -394,7 +395,7 @@ describe("the command", { timeout: 30_000 }, () => {
   it("writes runs/<date>/morning-report.md and .html", async () => {
     const root = await night();
     const lines: string[] = [];
-    const sonar = { getIssueClosure: vi.fn(), listAnalyses: vi.fn() };
+    const sonar = { getIssueClosure: vi.fn(), listAnalyses: vi.fn(), getGateHistory: vi.fn(), getBranchGate: vi.fn() };
     await reportCommand(["--date", FIXTURE_DATE], { root, env: {}, print: (line) => lines.push(line), sonar });
     const markdown = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.md"), "utf8");
     const html = await readFile(path.join(root, "runs", FIXTURE_DATE, "morning-report.html"), "utf8");

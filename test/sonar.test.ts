@@ -400,3 +400,53 @@ describe("getLatestAnalysisRevision", () => {
     expect(await bare.client.getLatestAnalysisRevision(PROJECT)).toBeUndefined();
   });
 });
+
+describe("getGateHistory", () => {
+  it("asks for alert_status on the branch and follows the pages", async () => {
+    const page = (index: number, history: object[]): Response =>
+      json(JSON.stringify({ paging: { pageIndex: index, pageSize: 2, total: 3 }, measures: [{ metric: "alert_status", history }] }));
+    const { client, calls } = makeClient((url) =>
+      url.searchParams.get("p") === "2"
+        ? page(2, [{ date: "2026-12-21T03:33:59+0000", value: "ERROR" }])
+        : page(1, [{ date: "2026-12-20T05:00:00+0000", value: "OK" }, { date: "2026-12-20T06:00:00+0000" }]),
+    );
+    expect(await client.getGateHistory(PROJECT, "main")).toEqual([
+      { date: "2026-12-20T05:00:00+0000", value: "OK" },
+      { date: "2026-12-21T03:33:59+0000", value: "ERROR" },
+    ]);
+    const first = calls[0]!.url;
+    expect(first.pathname).toBe("/api/measures/search_history");
+    expect([first.searchParams.get("component"), first.searchParams.get("metrics"), first.searchParams.get("branch"), first.searchParams.get("ps")]).toEqual([
+      PROJECT,
+      "alert_status",
+      "main",
+      "1000",
+    ]);
+    expect(calls.map((call) => call.url.searchParams.get("p"))).toEqual(["1", "2"]);
+  });
+
+  it("is empty when Sonar has no history, and retries a gateway error like the other calls", async () => {
+    const empty = JSON.stringify({ paging: { pageIndex: 1, pageSize: 1000, total: 0 }, measures: [{ metric: "alert_status", history: [] }] });
+    const { client, calls } = makeClient((_url, index) => (index === 0 ? json("{}", 503) : json(empty)));
+    expect(await client.getGateHistory(PROJECT, "main")).toEqual([]);
+    expect(calls).toHaveLength(2);
+  });
+});
+
+describe("getBranchGate", () => {
+  it("reads the live gate of a branch with its conditions", async () => {
+    const body = JSON.stringify({
+      projectStatus: {
+        status: "ERROR",
+        conditions: [{ status: "ERROR", metricKey: "new_duplicated_lines_density", comparator: "GT", errorThreshold: "3", actualValue: "12.0" }],
+      },
+    });
+    const { client, calls } = makeClient(() => json(body));
+    const gate = await client.getBranchGate(PROJECT, "main");
+    expect(gate.status).toBe("ERROR");
+    expect(gate.conditions[0]).toMatchObject({ metricKey: "new_duplicated_lines_density", actualValue: "12.0" });
+    expect(calls[0]!.url.searchParams.get("projectKey")).toBe(PROJECT);
+    expect(calls[0]!.url.searchParams.get("branch")).toBe("main");
+    expect(calls[0]!.url.searchParams.has("pullRequest")).toBe(false);
+  });
+});

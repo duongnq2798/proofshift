@@ -49,6 +49,12 @@ export interface PullRequestGate {
   conditions: GateCondition[];
 }
 
+/** One value of the `alert_status` (quality gate) history of a branch. */
+export interface GateHistoryPoint {
+  date: string;
+  value: string;
+}
+
 export interface PullRequestAnalysis {
   gateStatus: GateStatus;
   commitSha: string;
@@ -161,6 +167,16 @@ const AnalysisListSchema = z.object({
   analyses: z.array(z.object({ date: z.string(), revision: z.string().optional() })),
 });
 
+const GateHistorySchema = z.object({
+  paging: z.object({ pageIndex: z.number(), pageSize: z.number(), total: z.number() }),
+  measures: z.array(
+    z.object({
+      metric: z.string(),
+      history: z.array(z.object({ date: z.string(), value: z.string().optional() })).default([]),
+    }),
+  ),
+});
+
 const IssueStateSchema = z.object({
   issues: z.array(
     z.object({
@@ -266,6 +282,30 @@ export class SonarClient {
     });
     const { status, conditions } = GateSchema.parse(raw).projectStatus;
     return { status: toGateStatus(status), conditions };
+  }
+
+  /** The quality gate of a branch as it stands now (`api/qualitygates/project_status` with `branch`). */
+  async getBranchGate(project: string, branch: string): Promise<PullRequestGate> {
+    const raw = await this.getJson("/api/qualitygates/project_status", { projectKey: project, branch });
+    const { status, conditions } = GateSchema.parse(raw).projectStatus;
+    return { status: toGateStatus(status), conditions };
+  }
+
+  /**
+   * Every `alert_status` value of a branch, oldest first (`api/measures/search_history`): `OK` or `ERROR` as of each
+   * analysis date. The morning report reads the gate at a past time from it, so it says the same on a later day.
+   */
+  async getGateHistory(project: string, branch: string): Promise<GateHistoryPoint[]> {
+    const points: GateHistoryPoint[] = [];
+    for (let page = 1; ; page++) {
+      const params = { component: project, metrics: "alert_status", branch, ps: "1000", p: String(page) };
+      const body = GateHistorySchema.parse(await this.getJson("/api/measures/search_history", params));
+      const entries = body.measures.find((item) => item.metric === "alert_status")?.history ?? [];
+      for (const entry of entries) if (entry.value !== undefined) points.push({ date: entry.date, value: entry.value });
+      const { pageIndex, pageSize, total } = body.paging;
+      if (entries.length === 0 || pageIndex * pageSize >= total) break;
+    }
+    return points;
   }
 
   async getPullRequestAnalysis(project: string, prNumber: number): Promise<PullRequestAnalysis | undefined> {

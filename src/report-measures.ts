@@ -1,4 +1,5 @@
 import { parseKeyValues } from "./ledger-format.js";
+import { timeOf } from "./report-ledger.js";
 import { UNKNOWN } from "./report-types.js";
 import { REPORT_METRICS } from "./sonar.js";
 import type { LedgerEvent } from "./store.js";
@@ -16,6 +17,12 @@ export interface MeasureRow {
 export interface TargetMeasures {
   target: string;
   rows: MeasureRow[];
+  /** When the first `measures_start` and the last `measures_end` were logged (ms); undefined when there is none. */
+  startAt: number | undefined;
+  endAt: number | undefined;
+  /** The base branch gate the crew logged with them (`quality_gate=`), as written: `OK`, `ERROR`, `NONE` or `unknown`. */
+  gateStart: string | undefined;
+  gateEnd: string | undefined;
 }
 
 /** Sonar answers a rating as `1.0` to `5.0`; the screen shows A to E. */
@@ -34,10 +41,9 @@ function change(metric: string, before: string | undefined, after: string | unde
   return delta > 0 ? `+${delta}` : String(delta);
 }
 
-function measuresOf(events: readonly LedgerEvent[], kind: string, target: string): Map<string, string> | undefined {
+function eventOf(events: readonly LedgerEvent[], kind: string, target: string): LedgerEvent | undefined {
   const matching = events.filter((event) => event.kind === kind && parseKeyValues(event.detail).get("target") === target);
-  const chosen = kind === "measures_start" ? matching[0] : matching.at(-1);
-  return chosen === undefined ? undefined : parseKeyValues(chosen.detail);
+  return kind === "measures_start" ? matching[0] : matching.at(-1);
 }
 
 /**
@@ -49,9 +55,14 @@ export function collectMeasures(events: readonly LedgerEvent[]): TargetMeasures[
     .filter((event) => event.kind === "measures_start")
     .flatMap((event) => parseKeyValues(event.detail).get("target") ?? []);
   return [...new Set(started)].map((target) => {
-    const [start, end] = [measuresOf(events, "measures_start", target), measuresOf(events, "measures_end", target)];
+    const [startEvent, endEvent] = [eventOf(events, "measures_start", target), eventOf(events, "measures_end", target)];
+    const [start, end] = [startEvent, endEvent].map((event) => (event === undefined ? undefined : parseKeyValues(event.detail)));
     return {
       target,
+      startAt: startEvent === undefined ? undefined : timeOf(startEvent),
+      endAt: endEvent === undefined ? undefined : timeOf(endEvent),
+      gateStart: start?.get("quality_gate"),
+      gateEnd: end?.get("quality_gate"),
       rows: REPORT_METRICS.map((metric) => {
         const [before, after] = [start?.get(metric), end?.get(metric)];
         return { metric, before: show(metric, before), after: show(metric, after), change: change(metric, before, after) };

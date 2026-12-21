@@ -30,7 +30,7 @@ import { runIssue, type WorkflowDeps } from "./workflow.js";
 /** The Sonar calls the crew makes. `SonarClient` is the real one; the plug-test fixture brings a fake. */
 export type CrewSonar = Pick<
   SonarClient,
-  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis" | "getMeasures" | "getLatestAnalysisRevision"
+  "searchIssues" | "showRule" | "getPullRequestGate" | "getPullRequestAnalysis" | "getMeasures" | "getLatestAnalysisRevision" | "getBranchGate"
 >;
 
 /** Replaces the outside world: for the plug-test fixture and for tests. Unset means the real thing. */
@@ -196,6 +196,7 @@ function targetRuntime(shared: Shared, target: TargetConfig, sharedTirion: Tirio
     reconcile: workflow.reconcile,
     workflow,
     measures: () => sonar.getMeasures(target.sonar_project, REPORT_METRICS),
+    qualityGate: async () => (await sonar.getBranchGate(target.sonar_project, target.base_branch)).status,
   };
 }
 

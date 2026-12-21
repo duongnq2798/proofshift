@@ -17,6 +17,27 @@ export interface AnalysisFact {
   revision?: string | undefined;
 }
 
+/** One value of a base branch's quality gate history (`api/measures/search_history`, metric `alert_status`). */
+export interface GatePointFact {
+  date: string;
+  value: string;
+}
+
+/** A failing condition of the base branch's gate as it is now. */
+export interface GateConditionFact {
+  metricKey: string;
+  actualValue?: string | undefined;
+  comparator?: string | undefined;
+  errorThreshold?: string | undefined;
+}
+
+/** The base branch's quality gate as it is now (`api/qualitygates/project_status`). */
+export interface GateNowFact {
+  status: string;
+  /** The conditions that are in error. */
+  failing: GateConditionFact[];
+}
+
 /** One merged PR: its squash commit, and how many files it changed. */
 export interface PrFact {
   mergeCommit?: string | undefined;
@@ -34,6 +55,10 @@ export interface SonarFacts {
   analyses: Record<string, AnalysisFact[] | undefined>;
   /** By `prFactKey(target, number)`. */
   prs: Record<string, PrFact | undefined>;
+  /** The base branch's gate history, by target name. */
+  gateHistory?: Record<string, GatePointFact[] | undefined>;
+  /** The base branch's gate now, by target name; read only for a target whose gate ended the night red. */
+  gateNow?: Record<string, GateNowFact | undefined>;
 }
 
 export const prFactKey = (target: string, prNumber: number): string => `${target}#${prNumber}`;
@@ -43,6 +68,8 @@ export interface ReportTarget {
   name: string;
   repo: string;
   sonarProject: string;
+  /** The branch PRs merge into; `main` when the config does not say. */
+  baseBranch?: string;
 }
 
 export interface ReportInput {

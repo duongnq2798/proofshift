@@ -75,17 +75,71 @@ function spanMs(session: Session): number {
  * in the middle of a wait has an `idle` with no `idle_end`; that span ends at the run's last event.
  */
 export function idleMsOf(session: Session): number {
-  let total = 0;
+  return totalLength(idleSpans(session));
+}
+
+/** The idle waits of one run, as time spans (see `idleMsOf`). */
+function idleSpans(session: Session): Interval[] {
+  const spans: Interval[] = [];
   let since: number | undefined;
   for (const event of session.events) {
     const at = Math.min(timeOf(event), session.last);
     if (event.kind === "idle" && since === undefined) since = at;
     if (event.kind === "idle_end" && since !== undefined) {
-      total += Math.max(0, at - since);
+      spans.push({ start: since, end: Math.max(since, at) });
       since = undefined;
     }
   }
-  return since === undefined ? total : total + Math.max(0, session.last - since);
+  if (since !== undefined) spans.push({ start: since, end: Math.max(since, session.last) });
+  return spans;
+}
+
+/** The time spans that make up a run's working time: its wall-clock span without its idle waits. */
+function workingWindows(session: Session): Interval[] {
+  return subtractSpans([{ start: session.start, end: session.last }], idleSpans(session));
+}
+
+// ------------------------------------------------------------- time spans
+
+/** A span of time, in ms since the epoch. */
+interface Interval {
+  start: number;
+  end: number;
+}
+
+function totalLength(spans: readonly Interval[]): number {
+  return spans.reduce((sum, span) => sum + Math.max(0, span.end - span.start), 0);
+}
+
+/** The spans merged into disjoint ones, in order. */
+function unionSpans(spans: readonly Interval[]): Interval[] {
+  const sorted = spans.filter((span) => span.end > span.start).sort((a, b) => a.start - b.start);
+  const merged: Interval[] = [];
+  for (const span of sorted) {
+    const last = merged.at(-1);
+    if (last !== undefined && span.start <= last.end) last.end = Math.max(last.end, span.end);
+    else merged.push({ ...span });
+  }
+  return merged;
+}
+
+/** What is left of one span when a hole is cut out of it: up to two pieces. */
+function cut(span: Interval, hole: Interval): Interval[] {
+  const pieces: Interval[] = [];
+  if (hole.start > span.start) pieces.push({ start: span.start, end: Math.min(span.end, hole.start) });
+  if (hole.end < span.end) pieces.push({ start: Math.max(span.start, hole.end), end: span.end });
+  return pieces.filter((piece) => piece.end > piece.start);
+}
+
+function subtractSpans(spans: readonly Interval[], holes: readonly Interval[]): Interval[] {
+  return holes.reduce((left, hole) => left.flatMap((span) => cut(span, hole)), [...spans]);
+}
+
+/** The parts of `a` that are also in `b`; both lists are disjoint. */
+function intersectSpans(a: readonly Interval[], b: readonly Interval[]): Interval[] {
+  return a
+    .flatMap((x) => b.map((y) => ({ start: Math.max(x.start, y.start), end: Math.min(x.end, y.end) })))
+    .filter((span) => span.end > span.start);
 }
 
 /** The shift: the runs' wall-clock spans added up, idle waits included. The hours between runs are not in it. */
@@ -181,22 +235,47 @@ function waited(start: number, end: number, crashes: readonly Crash[]): number {
   return Math.max(0, end - start - down);
 }
 
-export function sonarWaitMs(events: readonly LedgerEvent[], crashes: readonly Crash[]): number {
+/** Each PR's own stay in SONAR_PENDING, one span per stay. */
+function pendingSpans(events: readonly LedgerEvent[]): Interval[] {
   const since = new Map<string, number>();
-  let total = 0;
+  const spans: Interval[] = [];
   for (const event of events) {
     if (event.kind !== "transition" || event.key === undefined) continue;
     const start = since.get(event.key);
     if (event.to === "SONAR_PENDING" && start === undefined) since.set(event.key, timeOf(event));
     if (event.from === "SONAR_PENDING" && event.to !== "SONAR_PENDING" && start !== undefined) {
-      total += waited(start, timeOf(event), crashes);
+      spans.push({ start, end: timeOf(event) });
       since.delete(event.key);
     }
   }
   // A PR still waiting when the ledger ends has waited until its last entry.
-  const end = Math.max(...events.map(timeOf));
-  for (const start of since.values()) total += waited(start, end, crashes);
-  return total;
+  const end = events.length === 0 ? 0 : Math.max(...events.map(timeOf));
+  for (const start of since.values()) spans.push({ start, end });
+  return spans;
+}
+
+/**
+ * The waits of every PR added up, crash downtime removed. PRs that wait at the same time are counted once each, so
+ * this can be longer than the time the crew was up: it is shown beside `sonarWaitMs`, never as a share of the shift.
+ */
+export function sonarWaitSumMs(events: readonly LedgerEvent[], crashes: readonly Crash[]): number {
+  return pendingSpans(events).reduce((sum, span) => sum + waited(span.start, span.end, crashes), 0);
+}
+
+/**
+ * The wall-clock time during which at least one PR was in SONAR_PENDING: the union of the PRs' waits, counted only
+ * inside the crew's working time (the runs' spans without their idle waits, and without the crash downtime between
+ * runs). A PR still pending when a run ended stops counting at that run's end and counts again from the next run's
+ * start. So it never exceeds `workingMs(sessions)`.
+ */
+export function sonarWaitMs(
+  events: readonly LedgerEvent[],
+  crashes: readonly Crash[],
+  sessions: readonly Session[] = splitSessions(events),
+): number {
+  const down = crashes.map((crash) => ({ start: crash.at, end: crash.restartedAt }));
+  const working = unionSpans(subtractSpans(sessions.flatMap(workingWindows), down));
+  return totalLength(intersectSpans(unionSpans(pendingSpans(events)), working));
 }
 
 // ----------------------------------------------------------------- spend

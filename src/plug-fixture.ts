@@ -229,6 +229,11 @@ export class FakeSonar implements CrewSonar {
     return Promise.resolve(Object.fromEntries(metrics.flatMap((metric) => (metric in values ? [[metric, values[metric]]] : []))));
   }
 
+  /** The fixture's base branch gate is green. */
+  getBranchGate(): Promise<PullRequestGate> {
+    return Promise.resolve({ status: "OK", conditions: [] });
+  }
+
   showRule(ruleKey: string): Promise<SonarRule> {
     return Promise.resolve({
       key: ruleKey,

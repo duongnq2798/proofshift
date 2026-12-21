@@ -39,6 +39,7 @@ We merged 3 PRs.
 | sqale_rating | B | B | unchanged |
 | reliability_rating | B | B | unchanged |
 | security_rating | A | unknown | unknown |
+| Quality gate (base branch) | unknown | unknown | unknown |
 
 After is Sonar's latest analysis of the base branch when the shift ended. Merges Sonar had not analysed yet are not in it.
 
@@ -76,7 +77,8 @@ We left 4 issues alone.
 | Working time (sum of the crew runs) | 6h58m |
 | First event to last event (includes idle time between runs) | 7h00m |
 | Down after a crash | 2m30s |
-| Waiting on SonarQube | 1h16m |
+| Waiting on SonarQube (wall clock: at least one PR waiting) | 1h16m |
+| Waiting on SonarQube, summed over PRs | 1h16m |
 | Working vs waiting (time we were up) | 82% working, 18% waiting |
 | Tirion runs | 9 |
 | Triage | model |
